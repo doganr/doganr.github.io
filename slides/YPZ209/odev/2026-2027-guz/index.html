@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İleri Programlama Ödev — Tablo Ligi: Kendi Mini pandas'ını Yaz</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/slides-common.css">
+    <style>
+        .reveal pre code .hljs-comment { color: #a8b3c7; font-style: normal; }
+        .cards-tight .concept-card { padding: 11px 16px; border-radius: 14px; }
+        .cards-tight .concept-card h4 { font-size: 0.64em; margin-bottom: 3px; }
+        .cards-tight .concept-card p { font-size: 0.52em; line-height: 1.45; }
+        .cards-mini .concept-card { padding: 9px 13px; }
+        .cards-mini .concept-card h4 { font-size: 0.58em; margin-bottom: 2px; }
+        .cards-mini .concept-card p { font-size: 0.46em; line-height: 1.45; }
+        .reveal .concept-card p { margin: 6px 0 0; }
+        .adim { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+            font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.85em; color: #0b1020; background: #93c5fd;
+            margin-right: 6px; vertical-align: middle; }
+        .bant { font-family: 'JetBrains Mono', monospace; font-size: 0.5em; color: #e2e8f0; display: inline-block;
+            background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px; padding: 8px 18px; }
+        .bant b { color: #fde047; }
+        .agirlik { display: flex; width: 980px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.42em; font-weight: 800; color: #0b1020; }
+        .agirlik div { padding: 9px 0; text-align: center; }
+        .kod-kutu { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: left; }
+        .dosya { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace;
+            font-size: 12px; line-height: 1.4; color: #cbd5e1; background: #2b2b2b; border: 1px solid rgba(255, 255, 255, 0.10);
+            border-bottom: none; border-radius: 8px 8px 0 0; padding: 3px 10px; }
+        .dosya::before { content: '📄'; font-size: 11px; }
+        .reveal .kod-kutu > pre { margin: 0; border-top-left-radius: 0; width: 100%; }
+        .reveal .kod-kutu > pre code { border-top-left-radius: 0; max-height: 560px; }
+        .reveal pre.kod { font-size: 0.36em; }
+        .cikti { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; color: #e2e8f0; white-space: pre;
+            background: #0b1222; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; padding: 12px 16px;
+            text-align: left; line-height: 1.5; }
+        .cikti .bas { display: block; color: #64748b; font-size: 13px; margin-bottom: 4px; }
+        .side { display: grid; gap: 10px; max-width: 360px; text-align: left; align-content: start; }
+        .side .concept-card { padding: 9px 13px; border-radius: 14px; }
+        .side .concept-card h4 { font-size: 0.56em; margin-bottom: 3px; }
+        .side .concept-card p { font-size: 0.44em; line-height: 1.45; }
+        .kz { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.86em; border-radius: 6px; padding: 0 6px;
+            margin: 2px 2px 0 0; background: rgba(147, 197, 253, 0.12); border: 1px solid rgba(147, 197, 253, 0.35); color: #bfdbfe; }
+        .svg-wrap svg { width: 100%; height: auto; display: block; }
+        .durum { display: flex; align-items: center; gap: 10px; font-family: -apple-system, 'Segoe UI', sans-serif; font-size: 16px;
+            color: #e6edf3; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 8px 14px; text-align: left; }
+        .durum .ok { color: #3fb950; font-weight: 800; } .durum .ad { font-weight: 700; } .durum .ac { color: #8b949e; }
+        .lig-tab { border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 0.46em; }
+        .lig-tab th, .lig-tab td { border: 1px solid rgba(255, 255, 255, 0.12); padding: 5px 14px; color: #e2e8f0; text-align: left; }
+        .lig-tab th { color: #93c5fd; background: rgba(96, 165, 250, 0.08); }
+        .liste { text-align: left; font-size: 0.5em; line-height: 1.6; color: #e2e8f0; }
+        .liste li { margin-bottom: 4px; }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- 1 · Kapak -->
+            <section data-background-gradient="radial-gradient(circle at 50% 38%, #0b1327 0%, #020617 72%)">
+                <div class="glow-sphere" style="width: 620px; height: 620px; top: -12%; left: -12%; background: #1e3a8a;"></div>
+                <div class="glow-sphere" style="width: 520px; height: 520px; bottom: -12%; right: -12%; background: #14532d; animation-delay: -5s;"></div>
+                <div class="oop-field">
+                    <span class="oop-tok" style="top:15%;left:9%;">__getitem__</span>
+                    <span class="oop-tok" style="top:70%;left:12%;animation-delay:-3s;">yield</span>
+                    <span class="oop-tok" style="top:27%;right:10%;animation-delay:-6s;">super()</span>
+                    <span class="oop-tok" style="top:64%;right:12%;animation-delay:-2s;">@classmethod</span>
+                    <span class="oop-tok" style="top:13%;right:31%;animation-delay:-8s;">ABC</span>
+                    <span class="oop-tok" style="bottom:13%;left:33%;animation-delay:-5s;">22.12.2026</span>
+                    <span class="oop-tok" style="top:45%;left:5%;animation-delay:-7s;">gizli test</span>
+                    <span class="oop-tok" style="bottom:17%;right:30%;animation-delay:-4s;">QAbstractTableModel</span>
+                </div>
+                <div class="flex flex-col items-center" style="position:relative;z-index:5;">
+                    <span class="week-number text-base mb-5">İleri Programlama · Ödev</span>
+                    <div class="cover-icon mb-6"><i data-lucide="table-2" style="width:54px;height:54px;"></i></div>
+                    <h1 class="mb-4 leading-tight font-black tracking-tighter text-white">Tablo <span class="grad-text">Ligi</span></h1>
+                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Kendi mini pandas'ını yaz · 5 kişilik takım ·
+                        Gizli test</p>
+                    <div class="code-tagline mt-6"><span class="blink">▌</span><span><span style="color:#66d9ef;">t</span>.<span
+                                style="color:#a6e22e;">grupla</span>(<span style="color:#e6db74;">"sube"</span>).<span
+                                style="color:#a6e22e;">topla</span>(<span style="color:#e6db74;">"tutar"</span>) &nbsp;<span
+                                style="color:#475569;"># bunu siz yazacaksınız</span></span></div>
+                </div>
+            </section>
+
+            <!-- 2 · Bu ödev -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="route" style="width:14px;height:14px;"></i> Bu Ödev</span>
+                <h2 class="text-3xl font-black mb-2 uppercase tracking-tighter text-white">Yarım Bir Kütüphaneyi <span
+                        class="code-note">Tamamla</span></h2>
+                <p class="code-note mb-4" style="font-size:0.48em;">H1'den H6'ya gördüğünüz her şeyi (sınıf, kalıtım, super(), polimorfizm,
+                    sihirli metotlar, ABC, iteratör, yield) tek bir gerçek projede, birlikte kullanacaksınız.</p>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight" style="max-width:1040px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4>🎯 Görev</h4>
+                        <p>Küçük bir veri analizi kütüphanesi: <code>Seri</code>, <code>Tablo</code>, <code>Grup</code>. İskelet hazır;
+                            <b>73 metodu</b> siz yazıyorsunuz. Her metodun üstünde hangi konuyu kullandığı yazıyor.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.45);"><h4>👥 Takım</h4>
+                        <p><b>5 kişilik takım, zorunlu.</b> Her takımın kendi gizli GitHub reposu var; herkes kendi hesabıyla commit
+                            atar.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4>🏆 Lig</h4>
+                        <p>Hakem <b>saatte bir</b> repoları tarar, <b>gizli testleri</b> çalıştırır; puanınız commit'in yanında ve lig
+                            tablosunda görünür.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.45);"><h4>📤 Teslim</h4>
+                        <p><code>final</code> etiketli commit, sonra derste <b>bireysel mülakat</b>.</p></div>
+                </div>
+                <div class="mt-5 fragment fade-in"><span class="bant">⏰ Son teslim: <b>22 Aralık 2026 Salı, 23:59</b> · Mülakat: 24 Aralık,
+                        ders saatinde</span></div>
+            </section>
+
+            <!-- 3 · Bitince -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Hedef</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Bitince <span class="code-note">Ne
+                        Yapabilecek?</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:680px;"><div class="kod-kutu"><span class="dosya">analiz.py</span>
+                        <pre class="kod"><code class="language-python" data-trim data-line-numbers="4|5|6|7-8|9">from cekirdek import oku_csv
+
+if __name__ == "__main__":
+    t = oku_csv("ornek_veri/satislar.csv")
+    t = t.ata(tutar=t["adet"] * t["fiyat"])
+    cay = t[(t["urun"] == "çay") &amp; ~t["indirimli"]]
+    ozet = cay.grupla("sube").topla("tutar")
+    ozet = ozet.sirala("tutar", azalan=True)
+    print(ozet.bas(4))</code></pre></div>
+                        <div class="cikti mt-3 fragment fade-up"><span class="bas">$ python analiz.py</span>sube      tutar  
+Araklı    4902.50
+Of        2818.40
+Sürmene   2198.49
+Akçaabat  1352.28</div></div>
+                    <div class="side" style="max-width:350px;">
+                        <div class="concept-card fragment fade-left"><h4>📄 CSV oku</h4><p>120 satırlık satış verisi; boş hücreler
+                            <code>None</code> olur.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>➗ Sütunla hesap</h4><p><code>t["adet"] * t["fiyat"]</code>: iki
+                            seri, tek satırda çarpılır.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🎭 Maskeyle süz</h4><p><code>==</code>, <code>&amp;</code>,
+                            <code>~</code> birer <b>maske</b> üretir.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧮 Grupla, sırala</h4><p>Şube başına toplam, büyükten küçüğe.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 · Sınıf haritası -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="network" style="width:14px;height:14px;"></i> Mimari</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Sınıf <span class="code-note">Haritası</span></h2>
+                <div class="svg-wrap" style="max-width:1080px;margin:0 auto;">
+                    <svg viewBox="0 0 1080 440" font-family="JetBrains Mono, monospace" font-size="15">
+                        <defs>
+                            <marker id="ucgen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+                                <path d="M1,1 L11,6 L1,11 z" fill="#020617" stroke="#94a3b8" stroke-width="1.4" /></marker>
+                            <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                                <path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker>
+                        </defs>
+                        <!-- kalıtım çizgileri -->
+                        <g stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ucgen)">
+                            <path d="M95,150 L190,84" /><path d="M250,150 L250,84" /><path d="M410,150 L310,84" />
+                            <path d="M545,350 L640,294" /><path d="M640,350 L670,294" /><path d="M745,350 L720,294" />
+                            <path d="M845,350 L760,294" /><path d="M950,350 L790,294" /><path d="M140,350 L140,294" />
+                        </g>
+                        <!-- kullanma çizgileri -->
+                        <g stroke="#64748b" stroke-width="1.4" fill="none" stroke-dasharray="6 5" marker-end="url(#ok)">
+                            <path d="M610,62 L340,62" /><path d="M770,62 L838,62" /><path d="M690,84 L690,150" /><path d="M690,194 L690,250" />
+                        </g>
+                        <g font-size="12" fill="#94a3b8">
+                            <text x="420" y="54">sütunları</text><text x="776" y="54">iter()</text>
+                            <text x="700" y="124">grupla()</text><text x="700" y="228">hesapla()</text>
+                        </g>
+                        <!-- seri.py -->
+                        <g>
+                            <rect x="160" y="40" width="180" height="44" rx="9" fill="rgba(147,197,253,0.12)" stroke="#93c5fd" stroke-width="2" />
+                            <text x="250" y="68" text-anchor="middle" fill="#e2e8f0" font-weight="800">Seri</text>
+                            <rect x="20" y="150" width="160" height="40" rx="9" fill="rgba(147,197,253,0.12)" stroke="#93c5fd" stroke-width="2" />
+                            <text x="100" y="176" text-anchor="middle" fill="#e2e8f0">SayisalSeri</text>
+                            <rect x="190" y="150" width="130" height="40" rx="9" fill="rgba(147,197,253,0.12)" stroke="#93c5fd" stroke-width="2" />
+                            <text x="255" y="176" text-anchor="middle" fill="#e2e8f0">MetinSeri</text>
+                            <rect x="330" y="150" width="170" height="40" rx="9" fill="rgba(147,197,253,0.12)" stroke="#93c5fd" stroke-width="2" />
+                            <text x="415" y="176" text-anchor="middle" fill="#e2e8f0">MantiksalSeri</text>
+                        </g>
+                        <!-- tablo.py -->
+                        <g>
+                            <rect x="610" y="40" width="160" height="44" rx="9" fill="rgba(196,181,253,0.12)" stroke="#c4b5fd" stroke-width="2" />
+                            <text x="690" y="68" text-anchor="middle" fill="#e2e8f0" font-weight="800">Tablo</text>
+                            <rect x="840" y="40" width="190" height="44" rx="9" fill="rgba(196,181,253,0.12)" stroke="#c4b5fd" stroke-width="2" />
+                            <text x="935" y="68" text-anchor="middle" fill="#e2e8f0">SatirGezgini</text>
+                        </g>
+                        <!-- grup.py + toplayicilar.py -->
+                        <g>
+                            <rect x="610" y="150" width="160" height="44" rx="9" fill="rgba(134,239,172,0.12)" stroke="#86efac" stroke-width="2" />
+                            <text x="690" y="178" text-anchor="middle" fill="#e2e8f0" font-weight="800">Grup</text>
+                            <rect x="600" y="250" width="200" height="44" rx="9" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
+                            <text x="700" y="270" text-anchor="middle" fill="#cbd5e1" font-weight="800">Toplayici</text>
+                            <text x="700" y="287" text-anchor="middle" fill="#94a3b8" font-size="11">ABC · çekirdek</text>
+                            <rect x="500" y="350" width="90" height="38" rx="8" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.6" />
+                            <text x="545" y="374" text-anchor="middle" fill="#cbd5e1" font-size="13">Toplam</text>
+                            <rect x="595" y="350" width="95" height="38" rx="8" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.6" />
+                            <text x="642" y="374" text-anchor="middle" fill="#cbd5e1" font-size="13">Ortalama</text>
+                            <rect x="700" y="350" width="90" height="38" rx="8" fill="rgba(134,239,172,0.12)" stroke="#86efac" stroke-width="1.6" />
+                            <text x="745" y="374" text-anchor="middle" fill="#e2e8f0" font-size="13">Say</text>
+                            <rect x="800" y="350" width="95" height="38" rx="8" fill="rgba(134,239,172,0.12)" stroke="#86efac" stroke-width="1.6" />
+                            <text x="847" y="374" text-anchor="middle" fill="#e2e8f0" font-size="13">EnBuyuk</text>
+                            <rect x="905" y="350" width="95" height="38" rx="8" fill="rgba(134,239,172,0.12)" stroke="#86efac" stroke-width="1.6" />
+                            <text x="952" y="374" text-anchor="middle" fill="#e2e8f0" font-size="13">Medyan…</text>
+                        </g>
+                        <!-- qt_model.py -->
+                        <g>
+                            <rect x="30" y="250" width="220" height="44" rx="9" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
+                            <text x="140" y="270" text-anchor="middle" fill="#cbd5e1" font-weight="800" font-size="13">QAbstractTableModel</text>
+                            <text x="140" y="287" text-anchor="middle" fill="#94a3b8" font-size="11">Qt · soyut</text>
+                            <rect x="50" y="350" width="180" height="40" rx="9" fill="rgba(251,146,60,0.12)" stroke="#fb923c" stroke-width="2" />
+                            <text x="140" y="376" text-anchor="middle" fill="#e2e8f0">TabloModeli</text>
+                            <text x="240" y="366" fill="#94a3b8" font-size="12">kaynak: sutunlar, len(), hucre()</text><text x="240" y="382" fill="#94a3b8" font-size="12">veren her nesne (ördek)</text>
+                        </g>
+                        <!-- açıklama -->
+                        <g font-size="12">
+                            <rect x="30" y="414" width="14" height="14" rx="3" fill="rgba(147,197,253,0.3)" stroke="#93c5fd" /><text x="50" y="426" fill="#cbd5e1">seri.py</text>
+                            <rect x="140" y="414" width="14" height="14" rx="3" fill="rgba(196,181,253,0.3)" stroke="#c4b5fd" /><text x="160" y="426" fill="#cbd5e1">tablo.py</text>
+                            <rect x="260" y="414" width="14" height="14" rx="3" fill="rgba(134,239,172,0.3)" stroke="#86efac" /><text x="280" y="426" fill="#cbd5e1">grup.py · toplayicilar.py</text>
+                            <rect x="490" y="414" width="14" height="14" rx="3" fill="rgba(251,146,60,0.3)" stroke="#fb923c" /><text x="510" y="426" fill="#cbd5e1">qt_model.py</text>
+                            <rect x="640" y="414" width="14" height="14" rx="3" fill="rgba(148,163,184,0.2)" stroke="#94a3b8" stroke-dasharray="3 2" /><text x="660" y="426" fill="#cbd5e1">hazır (çekirdek / Qt)</text>
+                            <text x="850" y="426" fill="#94a3b8">△ kalıtım · ⇢ kullanır</text>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- 5 · Konu haritası -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="map" style="width:14px;height:14px;"></i> Kazanımlar</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Hangi Konu <span class="code-note">Nerede?</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>H1 · Sınıf ve metot</h4>
+                        <p><code>say</code>, <code>toplam</code>, <code>bas</code>, <code>son</code>, <code>bos_satirlari_at</code>…
+                            İşlemler kaynağı değiştirmez (kapsülleme).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>H2 · Kalıtım</h4>
+                        <p>Ortak işler <code>Seri</code>'de bir kez; <code>MetinSeri</code> yalnız kendi işlerini ekler
+                            (<code>buyuk</code>, <code>icerir</code>).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>H3 · super()</h4>
+                        <p><code>MantiksalSeri.__init__</code> önce denetler, sonra atasına bırakır. <code>ozet()</code> atanınkini
+                            genişletir. Qt modeli de <code>super().__init__(parent)</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>H4 · Polimorfizm, ördek</h4>
+                        <p>Her seri türü kendi <code>bicimle</code>'si; <code>uygula</code> ve Qt modeli türe bakmaz, "o metodu var mı"ya
+                            bakar.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>H5 · Sihirli metotlar</h4>
+                        <p><code>__getitem__</code>, <code>+ − * /</code> ve ters hâlleri, <code>== &lt; ~ |</code>,
+                            <code>@classmethod</code>, <code>*args</code> / <code>**kwargs</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>H6 · ABC, iteratör, yield</h4>
+                        <p>Toplayıcılar soyut sınıfa uyar; <code>SatirGezgini</code> elle yazılmış iteratör; <code>Seri</code> ve
+                            <code>Grup</code> <code>yield</code> ile dolaşır.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🧾 Testler her kazanımı ayrı sayar: puanlarken hangi
+                    konuyu uygulayabildiğinizi tek tek görüyoruz.</p>
+            </section>
+
+            <!-- 6 · İskelet -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="file-code-2" style="width:14px;height:14px;"></i> İskelet</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Hazır Örnek, <span class="code-note">Sizin
+                        Göreviniz</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">tablo/seri.py (bir parça)</span>
+                        <pre class="kod"><code class="language-python" data-trim data-line-numbers="3-5|7-10">class SayisalSeri(Seri):
+
+    # HAZIR · değiştirme
+    def __add__(self, diger):        # hazır örnek
+        return self._islem(diger, _topla)
+
+    # GÖREV · Seviye 1 · H5.operator.ters
+    def __radd__(self, diger):
+        """1 + s (ve sum([s1, s2]))."""
+        raise NotImplementedError("Seviye 1 · ...")</code></pre></div>
+                        <div class="kod-kutu mt-3 fragment fade-up"><span class="dosya">ters.py</span>
+                        <pre class="kod"><code class="language-python" data-trim>from tablo import SayisalSeri
+
+if __name__ == "__main__":
+    s = SayisalSeri([1, 2, None])
+    print((s + 10).degerler)     # HAZIR: __add__
+    print((10 - s).degerler)     # GÖREV: __rsub__
+    print(sum([s, s]).degerler)  # GÖREV: __radd__</code></pre></div></div>
+                    <div class="side" style="max-width:370px;">
+                        <div class="concept-card fragment fade-left"><h4>✅ HAZIR · değiştirme</h4><p>Her görev ailesinde bir tane çalışan
+                            örnek var: <code>__add__</code> hazır, <code>__sub__</code>, <code>__radd__</code>… sizde.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🎯 GÖREV · Seviye · Kazanım</h4><p>İmza ve belge dizgisi
+                            (docstring) duruyor; gövdeyi siz yazıyorsunuz.</p></div>
+                        <div class="cikti fragment fade-up" style="font-size:16px;"><span class="bas">$ python ters.py  (bitince)</span>[11, 12, None]
+[9, 8, None]
+[2, 4, None]</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7 · Maske -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="filter" style="width:14px;height:14px;"></i> Örnek · Maske</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Karşılaştırma <span class="code-note">Maske
+                        Üretir</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">maske.py</span>
+                        <pre class="kod"><code class="language-python" data-trim data-line-numbers="4-6|7|8">from tablo import SayisalSeri
+
+if __name__ == "__main__":
+    s = SayisalSeri([4, 1, None, 7], ad="adet")
+    m = s &gt; 2                      # hazır: __gt__
+    print(m.degerler)
+    print(s[m].degerler)           # görev: maske
+    print(s[(s &gt; 2) &amp; (s &lt; 5)].degerler)</code></pre></div>
+                        <div class="cikti mt-3 fragment fade-up"><span class="bas">$ python maske.py</span>[True, False, False, True]
+[4, 7]
+[4]</div></div>
+                    <div class="side">
+                        <div class="concept-card fragment fade-left"><h4>🎭 Maske = MantiksalSeri</h4><p><code>s &gt; 2</code> bir
+                            <code>bool</code> değil, her değer için True/False taşıyan yeni bir seri.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🫙 Boş değer</h4><p><code>None</code> ile karşılaştırma hep
+                            <code>False</code>; <code>!=</code> ise her zaman <code>==</code>'nin tersi.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🔗 Birleştir</h4><p><code>&amp;</code> hazır;
+                            <code>|</code> ve <code>~</code> sizde. Aynı maske tabloyu da süzer: <code>t[t["adet"] &gt; 2]</code>.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8 · classmethod -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="factory" style="width:14px;height:14px;"></i> Örnek · @classmethod</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Satırlardan Tablo: <span class="code-note">cls(...)</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">kurma.py</span>
+                        <pre class="kod"><code class="language-python" data-trim data-line-numbers="9-10|11|12-13">from tablo import Tablo
+
+
+class Rapor(Tablo):
+    pass
+
+
+if __name__ == "__main__":
+    satirlar = [["Ali", 20], ["Ayşe"]]
+    t = Tablo.satirlardan(["ad", "yas"], satirlar)
+    print(t)
+    r = Rapor.satirlardan(["x"], [[1]])
+    print(type(r).__name__)</code></pre></div>
+                        <div class="cikti mt-3 fragment fade-up"><span class="bas">$ python kurma.py</span>ad    yas
+Ali   20 
+Ayşe     
+Rapor</div></div>
+                    <div class="side">
+                        <div class="concept-card fragment fade-left"><h4>🏭 Alternatif kurucu</h4><p>CSV satır satır gelir;
+                            <code>Tablo.satirlardan</code> onları sütunlara çevirir. <code>oku_csv</code> bunu kullanır.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧩 Kısa satır</h4><p>Eksik hücreler <code>None</code> olur
+                            (Ayşe'nin yaşı).</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧬 Neden cls?</h4><p><code>cls(...)</code> ile kurarsan alt
+                            sınıfta da doğru türü verir: <code>Rapor.satirlardan</code> → <code>Rapor</code>. Test bunu da sınar.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9 · ABC toplayıcı -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="sigma" style="width:14px;height:14px;"></i> Örnek · ABC</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Toplayıcı <span class="code-note">Sözleşmesi</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">aralik.py</span>
+                        <pre class="kod"><code class="language-python" data-trim data-line-numbers="5-9|13-14|15">from cekirdek import Toplayici
+from tablo import Tablo
+
+
+class Aralik(Toplayici):     # yalnız hesapla
+    def hesapla(self, degerler):
+        if not degerler:
+            return None
+        return max(degerler) - min(degerler)
+
+
+if __name__ == "__main__":
+    t = Tablo({"sube": ["Of", "Of", "Yomra", "Of"],
+               "adet": [3, 9, 4, None]})
+    print(t.grupla("sube").uygula(Aralik(), "adet"))</code></pre></div>
+                        <div class="cikti mt-3 fragment fade-up"><span class="bas">$ python aralik.py</span>sube   adet
+Of     6   
+Yomra  0   </div></div>
+                    <div class="side">
+                        <div class="concept-card fragment fade-left"><h4>📜 Sözleşme</h4><p><code>Toplayici</code> (çekirdekte, ABC)
+                            tek bir soyut metot ister: <code>hesapla(degerler)</code>. Boşlar ayıklanmış gelir.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧪 Sizinkiler</h4><p><code>Say</code>, <code>EnBuyuk</code>,
+                            <code>EnKucuk</code>, <code>Medyan</code>: hepsi bu kalıpta. Yazmazsanız <code>Say()</code> dediğiniz an ABC
+                            hata verir.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🦆 Ördek</h4><p><code>Grup.uygula</code> türe bakmaz:
+                            <code>hesapla</code>'sı olan her nesne olur.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10 · Qt -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="app-window" style="width:14px;height:14px;"></i> Örnek · Qt</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Tablon <span class="code-note">Pencerede</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:640px;">
+                        <img src="../../images/odev-tablo-qt.png" alt="Qt penceresinde satış tablosu"
+                            style="width:100%;border-radius:10px;border:1px solid rgba(148,163,184,0.3);margin:0;">
+                        <div class="kod-kutu mt-3 fragment fade-up"><span class="dosya">goster.py</span>
+                        <pre class="kod"><code class="language-python" data-trim>from cekirdek import oku_csv
+from tablo.qt_model import goster
+
+if __name__ == "__main__":
+    t = oku_csv("ornek_veri/satislar.csv")
+    goster(t.ata(tutar=t["adet"] * t["fiyat"]), "Satışlar")</code></pre></div></div>
+                    <div class="side">
+                        <div class="concept-card fragment fade-left"><h4>🧱 QAbstractTableModel</h4><p>H6'daki QAbstractButton gibi
+                            soyut bir Qt sınıfı. <code>rowCount</code>, <code>columnCount</code> hazır.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🎯 Sizin iki göreviniz</h4><p><code>__init__</code>: önce
+                            <code>super().__init__(parent)</code>. <code>data</code>: Qt her hücreyi sorar, siz
+                            <code>kaynak.hucre(satir, sutun)</code> döndürürsünüz.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>✓ ✗ 2.50</h4><p>Hücre metnini sütunun kendi
+                            <code>bicimle</code>'si üretir: polimorfizm.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 11 · Seviyeler -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="layers" style="width:14px;height:14px;"></i> Seviyeler</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Altı <span class="code-note">Seviye</span></h2>
+                <div class="agirlik mb-5">
+                    <div style="width:20%;background:#93c5fd;">S1 Seri · 20</div>
+                    <div style="width:20%;background:#7dd3fc;">S2 Maske · 20</div>
+                    <div style="width:25%;background:#c4b5fd;">S3 Tablo · 25</div>
+                    <div style="width:20%;background:#86efac;">S4 Grup · 20</div>
+                    <div style="width:10%;background:#fdba74;">S5 · 10</div>
+                    <div style="width:5%;background:#f9a8d4;">6</div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>1 · Seri</h4><p><code>len</code>, <code>[]</code>, <code>for</code>,
+                            dört işlem ve ters hâlleri, <code>toplam</code>, <code>ortalama</code>, <code>uygula</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>2 · Maskeler</h4><p><code>&lt; &lt;= == !=</code>, maskeyle süzme,
+                            <code>| ~</code>, boşlar, <code>MantiksalSeri</code> kurucusu.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>3 · Tablo</h4><p><code>satirlardan</code>, sütun/maske erişimi,
+                            <code>SatirGezgini</code>, <code>==</code>, <code>sec</code>, <code>ata</code>, <code>sirala</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>4 · Gruplama</h4><p><code>grupla</code>, toplayıcılar,
+                            <code>topla</code>, <code>ortalama</code>, <code>medyan</code>, <code>say</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>5 · Alt seriler + Qt</h4><p><code>MetinSeri</code>,
+                            <code>ozet</code> + <code>super()</code>, <code>bicimle</code>, <code>print(t)</code>, Qt modeli.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>6 · İleri</h4><p><code>birlestir</code>: iki tabloyu bir anahtar
+                            sütunla eşleştir.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🧱 Seviye 1 ilk günlerde bitmeli: diğer bütün
+                    seviyeler ona dayanıyor.</p>
+            </section>
+
+            <!-- 12 · Açık testler -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="flask-conical" style="width:14px;height:14px;"></i> Açık Testler</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Nerede Olduğunu <span class="code-note">Her
+                        An Gör</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div class="cikti" style="font-size:15px;line-height:1.38;"><span class="bas">$ python calistir_testler.py   (boş iskelet)</span>Seviye                     geçen
+  0 · Kurallar                 2/2   ✓
+  1 · Seri                     1/9   
+  2 · Maskeler                 0/6   
+  3 · Tablo                    0/9   
+  4 · Gruplama                 0/6   
+  5 · Alt seriler + Qt         1/7   
+  6 · İleri                    0/1   
+
+Kazanım                    davranış   yapı
+  H3.super.init                   0/1    0/1
+  H5.operator.ters                0/1      -
+  H6.abc                          0/1    0/1
+  H6.iterator                     0/1      -
+  …
+
+PUAN (seviye ağırlıklı): 3.65 / 100</div>
+                    <div class="side" style="max-width:420px;">
+                        <div class="concept-card fragment fade-left"><h4>🧪 Bilgisayarında</h4><p><code>python calistir_testler.py</code>:
+                            pytest gerekmez. Hangi görev eksik, hangi kazanım tamam, seviye seviye.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>☁️ Her push'ta</h4><p>Aynı testler GitHub'da da çalışır; sonuç
+                            commit'in yanına yazılır:</p>
+                            <div class="durum mt-2"><span class="ok">✓</span><span class="ad">Açık testler</span><span class="ac">63.5/100 ·
+                                S1 9/9 S2 4/6 …</span></div></div>
+                        <div class="concept-card fragment fade-left"><h4>⚠️ Açık testler yetmez</h4><p>Asıl puanı <b>gizli testler</b>
+                            verir: aynı kurallar, daha çok uç durum (Slayt 14).</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 13 · Lig -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="trophy" style="width:14px;height:14px;"></i> Lig</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Lig <span class="code-note">Nasıl İşler?</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">1</span>Push et</h4>
+                        <p><code>main</code>'e push ettiğin her commit sıraya girer.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">2</span>Hakem saatte bir</h4>
+                        <p>08:00–24:00 arası her saat, yeni commit'i olan takımları değerlendirir.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">3</span>Gizli testlerin %30'u</h4>
+                        <p>Her seviyeden sabit bir parça. Kalan %70 son değerlendirmede açılır.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4><span class="adim">4</span>Puan
+                            commit'in yanında</h4>
+                        <div class="durum mt-2" style="font-size:13px;"><span class="ok">✓</span><span class="ad">Lig</span><span
+                                class="ac">Puan 71.4 · S1 7/7 S2 5/6 … · bugün 2/5</span></div></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.45);"><h4><span class="adim">5</span>Günde
+                            en çok 5</h4>
+                        <p>Takım başına günde 5 değerlendirme. Her küçük değişikliği değil, anlamlı adımları push edin.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4><span class="adim">6</span>Lig
+                            tablosu</h4>
+                        <p>Yalnız takım <b>rumuzları</b> ve puanlar: <code>doganr.com/slides/YPZ209/lig</code></p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🤝 Kod paylaşmak yasak ve işe de yaramaz: bütün repolar
+                    benzerlik denetiminden geçer, kodunu verdiğin takım seni ligde geçebilir.</p>
+            </section>
+
+            <!-- 14 · Gizli testler -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="eye-off" style="width:14px;height:14px;"></i> Gizli Testler</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Gizli Testler <span class="code-note">Neyi
+                        Sınar?</span></h2>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4>📜 Belge dizgisinde yazan her kural</h4>
+                        <p>Sürpriz yok: her kural bir metodun docstring'inde ya da dosyanın başındaki <b>Kurallar</b> bölümünde yazıyor.
+                            Gizli test yalnız onu ölçer.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🫙 Boşlar</h4>
+                        <p><code>None</code> ile işlem → <code>None</code>; özetler boşları atlar; hiç dolu değer yoksa
+                            <code>toplam</code> 0, <code>ortalama</code> <code>None</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📏 Sınırlar</h4>
+                        <p>Boş seri, boş tablo, <code>bas(0)</code>, eşleşmeyen maske uzunluğu (<code>ValueError</code>), sıfıra
+                            bölme (<code>None</code>).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧬 Tür ve sıra</h4>
+                        <p>Dilim ve maske aynı türden seri verir; <code>sirala</code> <b>kararlı</b>, boşlar azalan sırada da sonda.</p></div>
+                </div>
+                <div class="mt-4 fragment fade-in"><span class="bant">🔍 Docstring'i dikkatle oku: <b>açık testleri geçen ama kuralı atlayan</b>
+                        kod gizli testte puan kaybeder.</span></div>
+            </section>
+
+            <!-- 15 · Kurallar -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="scale" style="width:14px;height:14px;"></i> Kurallar</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Serbest Olan, <span class="code-note">Yasak
+                        Olan</span></h2>
+                <div class="grid grid-cols-2 gap-4 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>✅ Serbest</h4>
+                        <p>• <code>tablo/</code> altındaki 5 dosyada <b>yeni yardımcı metot</b> eklemek.<br>• Düz Python: liste, sözlük,
+                            döngü, <code>sorted</code>, <code>sum</code>, <code>min</code>…<br>• Kendi deneme dosyalarınız (değerlendirilmez).<br>•
+                            Yapay zekâ araçları, beyan ederek (Slayt 19).</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.5);"><h4>⛔ Yasak</h4>
+                        <p>• <b>Yeni import</b>: typing, collections, abc, math… hiçbiri.<br>• <code>open</code>, <code>eval</code>,
+                            <code>exec</code>, <code>getattr</code> gibi adlar (tam liste <code>test_kurallar.py</code>'de).<br>•
+                            <code># HAZIR</code> kodu değiştirmek; <code>.github/</code> klasörü kilitli.<br>• Takımlar arasında kod
+                            paylaşmak.</p></div>
+                </div>
+                <div class="mt-4 fragment fade-in" style="max-width:1050px;margin-left:auto;margin-right:auto;"><span class="bant"
+                        style="font-size:0.44em;display:block;line-height:1.6;">⚖️ Hakem yalnız <b>tablo/ altındaki 5 dosyayı</b> alır;
+                        <code>cekirdek/</code> ve testler onun kendi kopyası. <b>Kurala uymayan kod hiç çalıştırılmaz</b>: o değerlendirmede
+                        puan 0.</span></div>
+            </section>
+
+            <!-- 16 · Takım -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="users" style="width:14px;height:14px;"></i> Takım</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Beş Kişi, <span class="code-note">Beş Rol</span></h2>
+                <div class="grid grid-cols-5 gap-3 text-left cards-mini" style="max-width:1140px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.5);"><h4>1 · Seri</h4>
+                        <p><code>seri.py</code> Seviye 1: <code>Seri</code>, <code>SayisalSeri</code>. <b>17 görev</b>, en önce bitmeli.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(125,211,252,0.5);"><h4>2 · Maske</h4>
+                        <p><code>seri.py</code> Seviye 2: karşılaştırma, <code>MantiksalSeri</code>. <b>11 görev</b>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.5);"><h4>3 · Tablo</h4>
+                        <p><code>tablo.py</code> Seviye 3 ve <code>SatirGezgini</code>. <b>14 görev</b>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>4 · Grup</h4>
+                        <p><code>grup.py</code> + <code>toplayicilar.py</code>. <b>15 görev</b>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(253,186,116,0.5);"><h4>5 · Gösterim</h4>
+                        <p>Seviye 5–6: alt seriler, <code>ozet</code>, <code>bicimle</code>, Qt, <code>birlestir</code>. <b>16 görev</b>.</p></div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight mt-4" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔑 Kendi hesabınla</h4><p>Herkes kendi GitHub hesabıyla commit atar.
+                            Mülakat soruları commit geçmişine göre hazırlanır.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔄 Sık çek, küçük gönder</h4><p>Önce <code>git pull</code>, sonra
+                            küçük commit'ler. Aynı dosyada çalışanlar farklı sınıflarda kalsın.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧠 Herkes her şeyden</h4><p>Mülakatta takım arkadaşının kodundan da
+                            soru gelir: birbirinizin kodunu okuyun.</p></div>
+                </div>
+            </section>
+
+            <!-- 17 · Teslim -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="flag" style="width:14px;height:14px;"></i> Teslim</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Final <span class="code-note">Etiketi</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="flex:1;max-width:560px;">
+                        <div class="cikti" style="font-size:20px;"><span class="bas">teslim etmek istediğin commit'teyken</span>git tag -f final
+git push -f origin final</div>
+                        <div class="durum mt-4" style="font-size:15px;"><span class="ok">🏷</span><span class="ad">final</span><span
+                                class="ac">→ 3fa9c21 · "Seviye 5 tamam"</span></div>
+                    </div>
+                    <div class="side" style="max-width:440px;">
+                        <div class="concept-card fragment fade-left"><h4>🏷 Etiket varsa</h4><p>Etiketin gösterdiği commit değerlendirilir. Bu
+                            commit <b>22 Aralık 23:59'dan önce</b> <code>main</code>'e push edilmiş olmalı.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>⏱ Etiket yoksa</h4><p>23:59'dan önceki <b>son push</b>.</p></div>
+                        <div class="concept-card fragment fade-left" style="border-color:rgba(248,113,113,0.5);"><h4>⛔ Geç teslim yok</h4>
+                            <p>23:59'dan sonraki push sayılmaz. Saati GitHub'ın kendi kaydı belirler; commit tarihini değiştirmek işe
+                                yaramaz.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 18 · Puanlama -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="graduation-cap" style="width:14px;height:14px;"></i> Notlandırma</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Ödev Notun <span class="code-note">Nasıl
+                        Hesaplanır?</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.5);"><h4>🏆 Sıralama · 40 puan</h4>
+                        <p>Takım puanı. Gizli testlerin <b>tamamı</b> (+ Seviye 4 tamsa ≤ 5 hız payı): boş iskelet <b>10</b>, sınıfın en
+                            iyisi <b>40</b>, arası doğrusal.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.5);"><h4>📄 Kod + rapor · 10 puan</h4>
+                        <p>Takım puanı. Okunur kod ve <code>RAPOR.md</code>: kim ne yaptı, nerede zorlandınız, yapay zekâ beyanı.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>🎤 Mülakat · 50 puan</h4>
+                        <p><b>Bireysel.</b> Üç soru, her biri 0–3 puan; toplam 9 puan 50'ye orantılanır (Slayt 19).</p></div>
+                </div>
+                <div class="mt-4 fragment fade-in" style="max-width:1000px;margin-left:auto;margin-right:auto;"><span class="bant"
+                        style="font-size:0.44em;display:block;line-height:1.6;">⏱ <b>Hız payı:</b> 200.000 satırlık gizli bir veride
+                        örnek çözüme göre ne kadar hızlısın? Sonuç yanlışsa hız payı yok.<br><b>Eşik kuralı:</b> mülakatta hem “kendi
+                        kodun” hem “canlı değişiklik” sorusundan 0 alanın sıralama ve kod + rapor puanları yarıya iner.</span></div>
+            </section>
+
+            <!-- 19 · Yapay zekâ + mülakat -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="mic" style="width:14px;height:14px;"></i> Yapay Zekâ · Mülakat</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Yapay Zekâ Serbest, <span class="code-note">Anlamak
+                        Şart</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">1</span>Kendi kodun</h4>
+                        <p>Yazdığın bir metot: ne yapıyor, neden böyle yazdın?</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">2</span>Arkadaşının kodu</h4>
+                        <p>Takımdan başka birinin yazdığı bir metot: oku ve anlat.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">3</span>Canlı değişiklik</h4>
+                        <p>Kodda küçük bir değişiklik: çalıştırmadan önce ne olacağını tahmin et, sonra yorumla.</p></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight mt-4" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4>🤖 Yapay zekâ</h4>
+                        <p>Yardımcı olarak serbest; <code>RAPOR.md</code>'de beyan zorunlu (hangi araç, hangi görev). Beyan puan
+                            kaybettirmez.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4>🎤 24 Aralık, ders saatinde</h4>
+                        <p>Takım takım gelirsiniz, sorular ve puan <b>bireysel</b>. Kodu kim yazmış olursa olsun her satırını
+                            açıklayabilmelisin.</p></div>
+                </div>
+            </section>
+
+            <!-- 20 · Takvim -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="timer" style="width:14px;height:14px;"></i> Takvim</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Önemli <span class="code-note">Tarihler</span></h2>
+                <div class="flex items-stretch justify-center gap-3 text-left cards-tight" style="max-width:1160px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="flex:1;"><h4>👥 Takım kaydı</h4>
+                        <p><b style="color:#7dd3fc;">4 Aralık Cuma, 23:59</b><br><a href="https://forms.gle/WJMnuyzo9PqNC8tu7" target="_blank" style="color:#7dd3fc;text-decoration:underline;">Kayıt formunu</a> takımdan bir kişi doldurur. Takımın yoksa sen doldur.</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(134,239,172,0.6);"><h4>🚀 Repolar + lig</h4>
+                        <p><b style="color:#86efac;">En geç 5 Aralık Cumartesi</b><br>Takım reposu açılır, lig başlar.</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(250,204,21,0.6);"><h4>⏰ Son teslim</h4>
+                        <p><b style="color:#fde047;">22 Aralık Salı, 23:59</b><br><code>final</code> etiketi ya da son push.</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(196,181,253,0.6);"><h4>🎤 Mülakat</h4>
+                        <p><b style="color:#c4b5fd;">24 Aralık Perşembe</b><br>Ders saatinde, takım takım.</p></div>
+                </div>
+                <p class="code-note mt-6 fragment fade-in" style="font-size:0.48em;">⏳ 18 gün var, ama son güne bırakma: günde 5
+                    değerlendirme hakkı birikmez.</p>
+            </section>
+
+            <!-- 21 · Takım kaydı -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="users" style="width:14px;height:14px;"></i> Takım Kaydı</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Takımını <span class="code-note">Kaydet</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdld9JC6AViB8II6mu7NjhpdnvH5xI6BT7KSaRpJRncEHtfsw/viewform?embedded=true" loading="lazy" title="Takım kayıt formu"
+                        style="width:620px;height:500px;border:0;border-radius:14px;background:#fff;">Form yükleniyor…</iframe>
+                    <div class="side" style="max-width:400px;">
+                        <div class="concept-card" style="display:flex;align-items:center;gap:12px;"><div style="line-height:0;border-radius:6px;overflow:hidden;flex:none;"><svg width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#020617" d="M2 2.5h7m5 0h3m1 0h1m2 0h1m2 0h7m-29 1h1m5 0h1m3 0h1m2 0h6m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h4m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h6m2 0h1m4 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h4m2 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m3 0h1m2 0h2m1 0h1m-21 1h1m2 0h1m1 0h2m1 0h2m1 0h2m6 0h1m1 0h1m1 0h1m-23 1h1m3 0h1m1 0h1m1 0h1m4 0h1m3 0h3m1 0h1m2 0h1m2 0h1m-29 1h2m1 0h1m2 0h4m6 0h5m2 0h5m-28 1h2m1 0h1m1 0h1m2 0h1m1 0h2m2 0h3m3 0h1m1 0h3m1 0h2m-28 1h2m1 0h1m2 0h2m9 0h1m1 0h2m1 0h1m2 0h1m1 0h2m-29 1h1m1 0h3m4 0h1m1 0h2m7 0h2m-21 1h9m1 0h1m4 0h1m3 0h2m1 0h1m1 0h4m-29 1h2m1 0h3m5 0h1m1 0h6m1 0h4m1 0h1m1 0h1m-27 1h1m1 0h4m1 0h1m3 0h3m1 0h4m1 0h1m1 0h1m3 0h1m-27 1h2m1 0h1m7 0h1m3 0h4m1 0h3m1 0h1m2 0h1m-29 1h1m2 0h1m1 0h3m3 0h1m1 0h1m2 0h1m1 0h1m2 0h3m3 0h2m-27 1h3m5 0h1m1 0h2m1 0h6m3 0h1m2 0h2m-29 1h1m1 0h1m2 0h4m1 0h1m3 0h2m1 0h1m1 0h6m1 0h1m-19 1h1m2 0h3m3 0h4m3 0h1m1 0h3m-29 1h7m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h1m1 0h1m1 0h2m5 0h2m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m1 0h3m2 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h4m4 0h3m1 0h1m-29 1h1m5 0h1m2 0h6m1 0h5m1 0h3m2 0h1m-28 1h7m1 0h1m2 0h2m2 0h1m4 0h1m2 0h3m1 0h1"/></g></svg></div>
+                            <p>Telefonla okut ya da aç:<br><a href="https://forms.gle/WJMnuyzo9PqNC8tu7" target="_blank" style="color:#7dd3fc;">forms.gle/<wbr>WJMnuyzo9PqNC8tu7</a></p></div>
+                        <div class="concept-card"><h4>👥 Kim doldurur?</h4><p>Takımdan bir kişi: 5 üyenin adı, numarası, GitHub kullanıcı adı.</p></div>
+                        <div class="concept-card"><h4>🙋 Takımın yok mu?</h4><p>Rumuza <code>TAKIMSIZ</code> yaz, yalnız kendini gir. Seni eksik bir takıma yerleştiririz.</p></div>
+                        <div class="concept-card"><h4>⏰ 4 Aralık 23:59</h4><p>Form kapanır. O saate kadar yanıtını düzenleyebilirsin.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 22 · Başlarken -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="rocket" style="width:14px;height:14px;"></i> Başlarken</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">İlk <span class="code-note">Bir Saat</span></h2>
+                <div class="flex items-start justify-center gap-6">
+                    <div class="cikti" style="font-size:17px;line-height:1.55;"><span class="bas">terminalde</span>git clone https://github.com/trabzonai/ypz209-tablo-tNN.git
+cd ypz209-tablo-tNN
+pip install -r gereksinimler.txt
+python calistir_testler.py
+
+<span style="color:#64748b;"># seri.py'de bir görev yaz, sonra:</span>
+git add tablo/seri.py
+git commit -m "Seri: __len__ ve __iter__"
+git push</div>
+                    <div class="side" style="max-width:420px;">
+                        <div class="concept-card fragment fade-left"><h4><span class="adim">1</span>GitHub</h4><p>Hesabın ve trabzonai
+                            üyeliğin hazır olsun. Davet e-postası geldiyse kabul et.</p></div>
+                        <div class="concept-card fragment fade-left"><h4><span class="adim">2</span>Takım</h4><p>Takımını <a href="https://forms.gle/WJMnuyzo9PqNC8tu7" target="_blank" style="color:#7dd3fc;">forms.gle/WJMnuyzo9PqNC8tu7</a> formuyla kaydet
+                            (4 Aralık 23:59). Repon en geç 5 Aralık'ta açılır.</p></div>
+                        <div class="concept-card fragment fade-left"><h4><span class="adim">3</span>Repo</h4><p>Klonla, kur, testleri
+                            çalıştır: başlangıç puanı 3.65.</p></div>
+                        <div class="concept-card fragment fade-left"><h4><span class="adim">4</span>İlk görev</h4><p><code>README.md</code>'yi
+                            oku, Seviye 1'den başla, ilk push'unu yap.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 23 · Kapanış -->
+            <section data-background-gradient="radial-gradient(circle at 50% 40%, #0b1327 0%, #020617 72%)">
+                <span class="chip mb-2"><i data-lucide="party-popper" style="width:14px;height:14px;"></i> Haydi Başla</span>
+                <h2 class="text-3xl font-black mb-4 uppercase tracking-tighter text-white">Bol Şans, <span class="code-note">En İyi Tablo
+                        Kazansın</span></h2>
+                <p class="code-note mb-5" style="font-size:0.52em;max-width:900px;margin-left:auto;margin-right:auto;">Önce iskeleti
+                    çalıştır ve 3.65'i gör. Sonra her gün bir seviye: açık testler yeşilleniyor mu, lig puanın artıyor mu?
+                    Docstring'i okuyan kazanır.</p>
+                <div class="code-tagline" style="display:inline-flex;"><span class="blink">▌</span><span><span style="color:#66d9ef;">puan</span> =
+                        <span style="color:#a6e22e;">gizli_testler</span>(<span style="color:#fde047;">takımın_kodu</span>) &nbsp;<span
+                            style="color:#475569;"># 22 Aralık 23:59</span></span></div>
+                <div class="mt-8"><a href="../../index.html" class="text-slate-400" style="font-size:0.5em;">← Ders Ana Sayfasına Dön</a></div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../../js/main.js"></script>
+    <script>
+        initReveal({
+            transition: 'slide', backgroundTransition: 'fade', margin: 0.06, slideNumber: 'c/t',
+            plugins: (typeof RevealHighlight !== 'undefined' ? [RevealHighlight] : [])
+        });
+    </script>
+</body>
+
+</html>
