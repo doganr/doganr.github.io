@@ -221,12 +221,12 @@
                         class="code-note">Her Sınıf Eşit Sayılır</span></h2>
                 <div class="math-box mb-2" style="max-width:860px;">\[ F_{1,k} = \frac{2\,P_k\,R_k}{P_k + R_k}
                     \qquad\qquad \text{makro-}F_1 = \frac{1}{6}\sum_{k=0}^{5} F_{1,k} \]</div>
-                <p class="code-note mb-4" style="font-size:0.46em;">H8 (Slayt 18) ile aynı F₁, her sınıf için ayrı: <b>P<sub>k</sub></b>
+                <p class="code-note mb-4" style="font-size:0.46em;">H8 (Slayt 24 ve 31) ile aynı F₁, her sınıf için ayrı: <b>P<sub>k</sub></b>
                     (kesinlik): “k” dediklerinin ne kadarı gerçekten k? <b>R<sub>k</sub></b> (duyarlılık): gerçek k'lerin ne kadarını
                     yakaladın?</p>
                 <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
                     <div class="concept-card fragment fade-up" style="border-color:rgba(251,191,36,0.5);"><h4>🤡 “Hepsine 0 de”</h4>
-                        <p>Doğruluk 0.27 olur, makro-F₁ yalnız <b>0.07</b>: beş sınıfın F₁'i sıfır. Doğruluk yanıltır (H8, Slayt 19).</p></div>
+                        <p>Doğruluk 0.27 olur, makro-F₁ yalnız <b>0.07</b>: beş sınıfın F₁'i sıfır. Doğruluk yanıltır (H8, Slayt 26).</p></div>
                     <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.5);"><h4>⚖️ Küçük sınıf da sayılır</h4>
                         <p>Eğitimde 1.651 satırı olan sınıf 5, 4.808 satırlı sınıf 0 kadar ağır basar: küçük sınıfı ihmal eden kaybeder.</p></div>
                     <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>🧮 Kendin ölç</h4>
@@ -273,7 +273,7 @@
                     “teste bakarak model seçme” tuzağının ta kendisi: açıkta yükselir, gizlide düşersin.</p>
                 <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
                     <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>✅ Doğrulamaya güven</h4>
-                        <p><code>train.csv</code>'den sınıf oranlarını koruyarak bir doğrulama seti (ya da k-kat, H8 Slayt 16) ayır;
+                        <p><code>train.csv</code>'den sınıf oranlarını koruyarak bir doğrulama seti (ya da k-kat, H8 Slayt 22) ayır;
                             kararlarını onunla ver.</p></div>
                     <div class="concept-card fragment fade-up" style="border-color:rgba(251,191,36,0.5);"><h4>🎢 Sarsıntı normal</h4>
                         <p>Gizli tablo açılınca sıralar değişir. Açık ve doğrulama skorun birbirine yakınsa modelin sağlamdır.</p></div>
@@ -346,7 +346,7 @@
                     <div class="concept-card fragment fade-up"><h4>🧪 Doğrulama <span class="wk">H8</span></h4>
                         <p>train.csv'nin %15–20'sini sınıf oranlarını koruyarak ayır; her kararı orada makro-F₁ ile ver.</p></div>
                     <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.5);"><h4>🛑 Frenler <span class="wk">H8</span></h4>
-                        <p>Ezberi frenle: <b>erken durdurma</b> (doğrulama en iyiyken dur) ve <b>L2</b> (<code>weight_decay</code>, ağırlık sönümü).</p></div>
+                        <p>Ezberi frenle: <b>erken durdurma</b>, <b>L2</b> (<code>weight_decay</code>) ve <b>dropout</b> (<code>nn.Dropout</code>; ölçerken <code>eval()</code>).</p></div>
                     <div class="concept-card fragment fade-up"><h4>🧱 Kapasite <span class="wk">H6</span></h4>
                         <p>Daha geniş ya da daha derin bir ÇKA dene; frensiz büyük ağ ezberler.</p></div>
                     <div class="concept-card fragment fade-up"><h4>📈 Eğrileri çiz <span class="wk">H8</span></h4>
