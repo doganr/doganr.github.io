@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İleri Programlama 6. Hafta — Soyut Sınıflar, Arayüzler &amp; İteratörler</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/slides-common.css">
+    <style>
+        /* önceki haftalardan gelen küçük bileşenler */
+        .wk { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.82em; color: #0b1020;
+            background: #93c5fd; border-radius: 6px; padding: 0 7px; margin-right: 6px; }
+        .err { color: #fca5a5; font-family: 'JetBrains Mono', monospace; }
+        .cards-tight .concept-card { padding: 11px 16px; border-radius: 14px; }
+        .cards-tight .concept-card h4 { font-size: 0.66em; margin-bottom: 3px; }
+        .cards-tight .concept-card p { font-size: 0.54em; line-height: 1.45; }
+        .sec-tag { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.4em; color: #64748b; line-height: 1.5; }
+        .reveal pre.two, .reveal pre.long { font-size: 0.35em; }
+        .qt-btn.mini { padding: 5px 11px; font-size: 13px; border-radius: 8px; font-weight: 700;
+            font-family: 'JetBrains Mono', ui-monospace, monospace; }
+        .qt-btn.sel { outline: 2px solid #fbbf24; outline-offset: 1px; }
+        .qt-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+        .qt-btn.red { background: #ef4444; }
+        .qt-btn.ghost { background: #2a2a44; color: #cbd5e1; }
+        .qt-btn.flash { animation: qtflash 0.45s ease; }
+        @keyframes qtflash { 0% { transform: scale(1); } 40% { transform: scale(1.06); filter: brightness(1.35); } 100% { transform: scale(1); } }
+        /* metot arama gezgini (H2'deki gibi) */
+        .mro-box { display: flex; justify-content: space-between; align-items: center; width: 300px; padding: 3px 14px;
+            border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03);
+            transition: background .15s, border-color .15s, opacity .2s; }
+        .mro-box code { font-size: 14px; color: #cbd5e1; background: none; padding: 0; }
+        .mro-box span { font-size: 11px; color: #64748b; }
+        .mro-box.ours { border-color: rgba(167, 139, 250, 0.55); }
+        .mro-box.look { border-color: #fbbf24; background: rgba(251, 191, 36, 0.13); }
+        .mro-box.hit { border-color: #22c55e; background: rgba(34, 197, 94, 0.22); }
+        .mro-box.hit code { color: #bbf7d0; }
+        .mro-box.off { opacity: 0.22; }
+        .mro-arrow { font-size: 9px; color: #475569; line-height: 1.1; }
+        .mro-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+        .out-ln { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 20px; color: #e2e8f0;
+            line-height: 1.7; white-space: pre-wrap; }
+        .out-ln .ok { color: #86efac; } .out-ln .bad { color: #fca5a5; } .out-ln .str { color: #fde68a; } .out-ln .cm { color: #64748b; }
+        /* canlı panel düzenleri */
+        .qt-body.wide { min-width: 300px; gap: 10px; padding: 20px 28px 24px; }
+        .qt-body.wide .qt-btn { min-width: 230px; border-radius: 12px; }
+        .qt-row { display: flex; gap: 10px; justify-content: center; }
+        .qt-field { background: #1e1e33; color: #f0f0f8; border: 2px solid #33335a; border-radius: 6px; padding: 6px 10px;
+            font-size: 14px; width: 230px; font-family: inherit; }
+        .qt-check { color: #f0f0f8; font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+        .qt-lbl { color: #f0f0f8; font-size: 17px; font-weight: 800; align-self: flex-start; }
+        .qt-off .qt-lbl, .qt-off .qt-check { color: #5b5b7a; }
+        .qt-off .qt-field { color: #6b6b8a; border-color: #26263f; background: #17172a; }
+        .qt-off .qt-btn.target { background: #3b3a5c; color: #8a8aac; }
+        .shape-canvas { display: block; border-radius: 10px; background: #12121f; }
+        /* yan kartlar (kodun yanındaki sütun) ve sıkı quiz */
+        .flex > .concept-card h4, .flex > .grid .concept-card h4 { font-size: 0.64em; margin-bottom: 4px; }
+        .flex > .concept-card p, .flex > .grid .concept-card p { font-size: 0.5em; line-height: 1.5; }
+        .flex > .concept-card, .flex > .grid .concept-card { padding: 13px 16px; }
+        .qz .quiz { margin-bottom: 6px; }
+        .qz .quiz-q { font-size: 0.6em; margin-bottom: 6px; }
+        .qz .quiz-opt { padding: 7px 14px; font-size: 0.54em; margin-bottom: 4px; }
+        .qz .quiz-fb { font-size: 0.52em; min-height: 1.3em; margin-top: 4px; }
+        /* Hafta 6: soyutluk denetçisi, yuvarlak buton, arayüz tablosu */
+        .chk-row { display: flex; gap: 18px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 21px; color: #e2e8f0; }
+        .chk-row label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+        .chk-row input { width: 18px; height: 18px; accent-color: #6c63ff; }
+        .yb { width: 120px; height: 120px; border-radius: 50%; border: none; color: #fff; font-weight: 800; font-size: 18px;
+            background: #6c63ff; cursor: pointer; transition: background .2s, transform .08s; font-family: inherit; }
+        .yb.on { background: #22c55e; }
+        .yb:active { transform: scale(0.96); }
+        .ay-tab { border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 17px; }
+        .reveal .ay-tab th, .reveal .ay-tab td { padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: center; color: #cbd5e1; }
+        .reveal .ay-tab th { color: #93c5fd; font-weight: 700; }
+        .reveal .ay-tab td:first-child { text-align: left; color: #e2e8f0; }
+        .ay-tab tr.sel td { background: rgba(251,191,36,0.10); }
+        .reveal .ay-tab td.t { color: #86efac; font-weight: 800; } .reveal .ay-tab td.f { color: #fca5a5; }
+        /* ---------- dosya etiketi: her kod bir program (H5) ---------- */
+        .kod-kutu { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: left; }
+        .dosya { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace;
+            font-size: 12px; line-height: 1.4; color: #cbd5e1; background: #2b2b2b; border: 1px solid rgba(255, 255, 255, 0.10);
+            border-bottom: none; border-radius: 8px 8px 0 0; padding: 3px 12px 2px; }
+        .dosya::before { content: '📄'; font-size: 11px; }
+        .reveal .kod-kutu > pre { margin: 0; border-top-left-radius: 0; }
+        .reveal .kod-kutu > pre code { border-top-left-radius: 0; }
+        .kod-kutu > .manual-code { border-top-left-radius: 0; }
+        .side { display: grid; gap: 10px; max-width: 340px; text-align: left; align-content: start; }
+        .side .concept-card { padding: 9px 13px; border-radius: 14px; }
+        .side .concept-card h4 { font-size: 0.56em; margin-bottom: 3px; }
+        .side .concept-card p { font-size: 0.43em; line-height: 1.45; }
+        .ref { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; color: #64748b; white-space: nowrap; }
+        .manual-code .cm { color: #75715e; }
+        .run-title.k { font-size: 13px; line-height: 1.4; margin-bottom: 6px; }
+        /* ---------- iteratör bloğu: konu rengi ---------- */
+        .c-it { color: #fcd34d; }
+        .chip.it { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: #fcd34d; }
+        .concept-card.it { border-color: rgba(251, 191, 36, 0.45); }
+        .concept-card.ok { border-color: rgba(52, 211, 153, 0.45); }
+        .concept-card.red { border-color: rgba(244, 63, 94, 0.45); }
+        /* ---------- adım adım kod (H5'teki tek kutu) ---------- */
+        .reveal .tk-code { font-size: 13.5px; line-height: 1.75; padding: 14px 18px; white-space: normal; }
+        .tk-ln { display: block; white-space: pre; border-left: 3px solid transparent; margin-left: -10px; padding-left: 7px;
+            transition: background .2s, border-color .2s; }
+        .tk-ln.on { background: rgba(125, 211, 252, 0.14); border-left-color: #7dd3fc; color: #fff; }
+        .tk-ln.on.g { background: rgba(251, 191, 36, 0.16); border-left-color: #fbbf24; }
+        .tk-ln.wait { border-left-color: #fbbf24; border-left-style: dashed; }
+        .tk-ln.done { color: #94a3b8; }
+        .tk-say { min-height: 3.3em; font-size: 13px; line-height: 1.55; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; }
+        .tk-say b { color: #fff; }
+        .tk-say .bad, .konsol .bad { color: #fca5a5; }
+        .play-row { display: flex; gap: 8px; align-items: center; justify-content: center; }
+        .konsol { font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; color: #e2e8f0; white-space: pre;
+            min-height: 8.2em; text-align: left; }
+        .konsol .yeni { color: #fde68a; }
+        /* ---------- iteratörün parmağı ---------- */
+        .it-raf { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
+        .it-kutu { width: 92px; padding: 9px 0; border-radius: 12px; text-align: center; font-family: 'JetBrains Mono', monospace;
+            font-size: 17px; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04);
+            transition: all .25s; }
+        .it-kutu.verildi { color: #64748b; border-style: dashed; }
+        .it-kutu.sirada { border-color: #fbbf24; background: rgba(251, 191, 36, 0.14); color: #fff; }
+        .it-kutu.son { color: #64748b; border-style: dotted; width: 70px; }
+        .it-kutu.son.sirada { border-color: #fbbf24; background: rgba(251, 191, 36, 0.08); }
+        .it-kutu.patla { border-color: #f43f5e !important; background: rgba(244, 63, 94, 0.14) !important; color: #fca5a5 !important; }
+        .it-ok { display: flex; gap: 10px; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #fbbf24; }
+        .it-ok span { width: 92px; text-align: center; visibility: hidden; }
+        .it-ok span.son { width: 70px; }
+        .it-ok span.on { visibility: visible; }
+        .durum { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; padding: 3px 10px;
+            border-radius: 8px; background: #334155; color: #e2e8f0; }
+        .durum.calisiyor { background: #a16207; color: #fff; } .durum.bekliyor { background: #1e40af; color: #dbeafe; }
+        .durum.bitti { background: #7f1d1d; color: #fee2e2; }
+        /* ---------- sıkı quiz: seçenekler yan yana (H5) ---------- */
+        .qz3 .quiz { max-width: 1000px; margin-bottom: 8px; }
+        .qz3 .quiz-q { font-size: 0.56em; margin-bottom: 5px; }
+        .qz3 .quiz-opts { display: flex; gap: 8px; }
+        .qz3 .quiz-opt { flex: 1; width: auto; margin: 0; padding: 7px 12px; font-size: 0.5em; }
+        .qz3 .quiz-fb { font-size: 0.48em; min-height: 1.3em; margin-top: 4px; }
+        .cards-mini .concept-card { padding: 10px 14px; }
+        .cards-mini .concept-card h4 { font-size: 0.6em; margin-bottom: 3px; }
+        .cards-mini .concept-card p { font-size: 0.47em; line-height: 1.45; }
+        @media (prefers-reduced-motion: reduce) { .it-kutu, .tk-ln { transition: none; } }
+    </style>
+</head>
+
+<body>
+
+    <div class="reveal">
+        <img src="../images/logo.png" class="watermark" alt="Logo">
+        <div class="slides">
+
+            <!-- 1. kapak -->
+            <section data-background-gradient="radial-gradient(circle at 50% 38%, #0b1327 0%, #020617 72%)">
+                <div class="glow-sphere"
+                    style="width: 620px; height: 620px; top: -12%; left: -12%; background: #1e3a8a;"></div>
+                <div class="glow-sphere"
+                    style="width: 520px; height: 520px; bottom: -12%; right: -12%; background: #581c87; animation-delay: -5s;">
+                </div>
+                <div class="oop-field">
+                    <span class="oop-tok" style="top:15%;left:9%;">ABC</span>
+                    <span class="oop-tok" style="top:70%;left:13%;animation-delay:-3s;">@abstractmethod</span>
+                    <span class="oop-tok" style="top:27%;right:10%;animation-delay:-6s;">Protocol</span>
+                    <span class="oop-tok" style="top:64%;right:13%;animation-delay:-2s;">QAbstractButton</span>
+                    <span class="oop-tok" style="top:13%;right:31%;animation-delay:-8s;">söz</span>
+                    <span class="oop-tok" style="bottom:13%;left:33%;animation-delay:-5s;">arayüz</span>
+                    <span class="oop-tok" style="top:45%;left:5%;animation-delay:-7s;">yield</span>
+                    <span class="oop-tok" style="bottom:17%;right:31%;animation-delay:-4s;">__next__</span>
+                </div>
+                <div class="flex flex-col items-center" style="position:relative;z-index:5;">
+                    <span class="week-number text-base mb-5">İleri Programlama · Hafta 06</span>
+                    <div class="cover-icon mb-6"><i data-lucide="file-signature" style="width:54px;height:54px;"></i></div>
+                    <h1 class="mb-4 leading-tight font-black tracking-tighter text-white">Söz Ver,<br><span
+                            class="grad-text">Çocuk Yazsın</span></h1>
+                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Soyut Sınıflar, Arayüzler &amp; İteratörler</p>
+                    <div class="code-tagline mt-6"><span class="blink">▌</span><span><span style="color:#a6e22e;">@abstractmethod</span>
+                            &nbsp;<span style="color:#475569;"># yazmayan kurulamaz</span></span></div>
+                </div>
+            </section>
+
+            <!-- 2. harita -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="route" style="width:14px;height:14px;"></i> Bu Hafta</span>
+                <h2 class="text-3xl font-black mb-3 uppercase tracking-tighter text-white">Polimorfizm Bir <span
+                        style="color:#93c5fd;">Söz İster</span></h2>
+                <p class="code-note mb-5">H4'te döngü <code>s.alan()</code>'a <b>güvendi</b>. Önce Python'un her
+                    <code>for</code>'da tuttuğu sözü açıyoruz, sonra kendi sözlerimizi yazıyoruz.</p>
+                <div class="grid grid-cols-4 gap-3 text-left">
+                    <div class="concept-card it fragment fade-up"><h4>1 · İteratör</h4><p><code>for</code>'un perde arkası:
+                        <code>__iter__</code> / <code>__next__</code> ve onları yazan <code>yield</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>2 · ABC</h4><p><code>ABC</code> +
+                        <code>@abstractmethod</code>: söz tutulmadan nesne yok.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>3 · Qt'de</h4><p><code>QAbstractButton</code> kurulamaz;
+                        ondan kendi butonumuzu türeteceğiz.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.35);"><h4>4 · Arayüz</h4>
+                        <p>Hiç gövde yok, yalnız söz: <code>Protocol</code> ve <code>collections.abc</code>.</p></div>
+                </div>
+                <p class="code-note mt-6 fragment fade-in">Sonunda: soyut <code>Sekil</code>'lere uyan, <code>for</code> ile
+                    dönülebilen ve çizen bir panel.</p>
+            </section>
+
+            <!-- 3. hatirla -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="history" style="width:14px;height:14px;"></i> Hatırla · Hafta 4–5</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Boş Bırakılan <span
+                        style="color:#93c5fd;">Metotlar</span></h2>
+                <div class="grid grid-cols-4 gap-3 text-left cards-mini" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card it fragment fade-up"><h4>🧺 H5 · <code>__iter__</code></h4><p>
+                        <code>return iter(self.sayaclar)</code> dedik. <code>iter()</code> ne verdi, <code>for</code> onunla ne
+                        yaptı? Bu hafta açıyoruz.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🎨 H4 · <code>Cizim.ciz()</code></h4><p>Atada
+                        <code>pass</code>; “çocuklar ezecek” dedik. Ezmeyen çocuk ne çizer? Hiçbir şey.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,63,94,0.45);"><h4>🦆 H4 · Ördek</h4>
+                        <p>Metot yoksa <code>AttributeError</code>, ama ancak çağrıldığı <b>anda</b>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.35);"><h4>🤷 H5 ·
+                        NotImplemented</h4><p>Bir <b>değer</b>di. Bu hafta kardeşi <code>NotImplementedError</code>'u, bir
+                        <b>hatayı</b> göreceğiz.</p></div>
+                </div>
+                <div class="glass-card mx-auto p-5 mt-5 fragment fade-in" style="max-width:860px;text-align:left;">
+                    <p style="font-size:0.6em;line-height:1.5;color:#cbd5e1;">İki soru: <code>for</code> perde arkasında ne yapıyor? Ve “bu metodu
+                        yazmadın” uyarısını nesne <b>kurulurken</b> nasıl alırız?</p>
+                </div>
+            </section>
+
+            <!-- 4. perde -->
+            <section data-prevent-swipe data-background-color="#020617">
+                <span class="chip it mb-2"><i data-lucide="footprints" style="width:14px;height:14px;"></i> Etkileşimli · İteratör · 1</span>
+                <h2 class="text-2xl font-black mb-1 tracking-tighter text-white"><code class="c-it">for</code> Döngüsünün <span
+                        class="c-it">Perde Arkası</span></h2>
+                <p class="code-note mb-3" style="font-size:0.5em;"><code>for ad in takim:</code> yazınca Python önce
+                    <code>iter()</code>, sonra her turda <code>next()</code> çağırır. Bunu elle yapalım: <b>▶ 1 adım</b>.</p>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="width:520px;">
+                        <div class="kod-kutu"><span class="dosya">perde.py</span>
+                        <div class="manual-code tk-code" id="pd-code">
+<span class="tk-ln" data-l="1"><span class="tk">if</span> __name__ == <span class="st">"__main__"</span>:</span>
+<span class="tk-ln" data-l="2">    takim = [<span class="st">"Ali"</span>, <span class="st">"Ayşe"</span>, <span class="st">"Can"</span>]</span>
+<span class="tk-ln" data-l="3">    it = iter(takim)                <span class="cm"># for'un ilk işi</span></span>
+<span class="tk-ln" data-l="4">    print(type(it).__name__)        <span class="cm"># list_iterator</span></span>
+<span class="tk-ln" data-l="5">    print(next(it))                 <span class="cm"># Ali</span></span>
+<span class="tk-ln" data-l="6">    print(next(it))                 <span class="cm"># Ayşe</span></span>
+<span class="tk-ln" data-l="7">    print(next(it))                 <span class="cm"># Can</span></span>
+<span class="tk-ln" data-l="8">    next(it)                        <span class="cm"># sıra kalmadı</span></span>
+<span class="tk-ln" data-l="9">    <span class="cm"># StopIteration</span></span>
+                        </div></div>
+                        <div class="play-row mt-3">
+                            <button type="button" class="qt-btn mini ghost" id="pd-back">◀ geri</button>
+                            <button type="button" class="qt-btn mini" id="pd-step" style="background:#a16207;">▶ 1 adım</button>
+                            <button type="button" class="qt-btn mini reset" id="pd-reset" title="baştan">↺</button>
+                            <span class="code-note" id="pd-n" style="font-size:12px;"></span>
+                        </div>
+                    </div>
+                    <div style="width:520px;text-align:left;">
+                        <div class="run-panel" style="min-width:0;padding:10px 16px 8px;">
+                            <div class="run-title k"># takim (liste) ve it'in parmağı</div>
+                            <div class="it-raf" id="pd-raf"><div class="it-kutu">Ali</div><div class="it-kutu">Ayşe</div><div
+                                class="it-kutu">Can</div><div class="it-kutu son">—</div></div>
+                            <div class="it-ok" id="pd-ok"><span>▲ it</span><span>▲ it</span><span>▲ it</span><span class="son">▲ it</span></div>
+                        </div>
+                        <div class="run-panel mt-3" style="min-width:0;padding:10px 16px;">
+                            <div class="run-title k">$ python perde.py</div>
+                            <div class="konsol" id="pd-out" style="min-height:6.6em;"></div>
+                        </div>
+                        <div class="run-panel mt-3" style="min-width:0;padding:10px 16px;"><div class="tk-say" id="pd-say"></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. tukenme -->
+            <section>
+                <span class="chip it mb-3"><i data-lucide="bookmark" style="width:14px;height:14px;"></i> İteratör · 2</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Iterable <span class="c-it">≠</span>
+                    Iterator</h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:620px;"><div class="kod-kutu"><span class="dosya">tukenme.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="2-4|5-7|8|9">if __name__ == "__main__":
+    takim = ["Ali", "Ayşe", "Can"]
+    print(list(takim))              # ['Ali', 'Ayşe', 'Can']
+    print(list(takim))              # ['Ali', 'Ayşe', 'Can']
+    it = iter(takim)
+    print(list(it))                 # ['Ali', 'Ayşe', 'Can']
+    print(list(it))                 # []
+    print(iter(it) is it)           # True
+    print(iter(takim) is iter(takim))   # False</code></pre></div></div>
+                    <div class="side" style="max-width:360px;">
+                        <div class="concept-card fragment fade-left"><h4>📚 Iterable: kitap</h4><p>Veriyi tutar. <code>iter()</code>
+                            her çağrıda <b>yeni</b> bir okuyucu verir; o yüzden liste iki kez de baştan döner. Liste, <code>str</code>,
+                            <code>dict</code>, <code>range</code>.</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>🔖 Iterator: ayraç</h4><p><code>next()</code> verir,
+                            yerini hatırlar, bir kez <b>tükenir</b>: ikinci <code>list(it)</code> boş. Kendi <code>iter()</code>'i
+                            kendisidir.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧭 Kural</h4><p>Birden çok kez dönülecekse elinde
+                            <b>Iterable</b> olsun; iteratör tek kullanımlık.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. gerisayim -->
+            <section data-background-color="#020617">
+                <span class="chip it mb-3"><i data-lucide="timer" style="width:14px;height:14px;"></i> İteratör · 3 · Elle</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Sözleşmeyi Elle Yazalım: <code
+                        class="c-it">GeriSayim</code></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:620px;"><div class="kod-kutu"><span class="dosya">geri_sayim.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-3|4-5|6-10|12-15">class GeriSayim:
+    def __init__(self, n):
+        self.n = n
+    def __iter__(self):             # for önce bunu çağırır
+        return self
+    def __next__(self):             # her turda bir değer
+        if self.n &lt;= 0:
+            raise StopIteration     # “bitti” sinyali
+        self.n -= 1
+        return self.n + 1
+
+if __name__ == "__main__":
+    print([s for s in GeriSayim(3)])   # [3, 2, 1]
+    print(list(GeriSayim(4)))       # [4, 3, 2, 1]
+    print(sum(GeriSayim(4)))        # 10</code></pre></div></div>
+                    <div class="side" style="max-width:350px;">
+                        <div class="concept-card it fragment fade-left"><h4>🔁 <code>__iter__</code></h4><p>İteratör olduğu için
+                            kendini döndürür: <code>return self</code>.</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>⏭️ <code>__next__</code></h4><p>Ya sıradaki değeri
+                            döndürür ya da <code>raise StopIteration</code> ile “bitti” der. <code>raise</code>'in ayrıntısı
+                            <span class="wk">H7</span>.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🎁 Hepsi çalıştı</h4><p>Liste üreticisindeki
+                            <code>for</code>, <code>list()</code>, <code>sum()</code>: hepsi aynı iki metodu çağırır.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. takimiter -->
+            <section>
+                <span class="chip it mb-3"><i data-lucide="library-big" style="width:14px;height:14px;"></i> İteratör · 4 · Kap</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Iterable Kap: <span class="c-it">Her
+                        <code>for</code>'a Yeni Okuyucu</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:620px;"><div class="kod-kutu"><span class="dosya">takim_iter.py</span>
+                        <pre class="long" style="font-size:0.31em;"><code class="language-python" data-trim data-line-numbers="3-12|14-18|20-23">from collections.abc import Iterable
+
+class TakimOkuyucu:                 # Iterator: konumu tutar
+    def __init__(self, uyeler):
+        self.uyeler, self.i = uyeler, 0
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.i &gt;= len(self.uyeler):
+            raise StopIteration
+        self.i += 1
+        return self.uyeler[self.i - 1]
+
+class Takim:                        # Iterable: okuyucu verir
+    def __init__(self, uyeler):
+        self.uyeler = list(uyeler)
+    def __iter__(self):             # her çağrıda YENİ okuyucu
+        return TakimOkuyucu(self.uyeler)
+
+if __name__ == "__main__":
+    t = Takim(["Ali", "Can"])
+    print(isinstance(t, Iterable))  # True
+    print(list(t), list(t))         # ['Ali', 'Can'] ['Ali', 'Can']</code></pre></div></div>
+                    <div class="side" style="max-width:360px;">
+                        <div class="concept-card fragment fade-left"><h4>📚 <code>Takim</code> = kitap</h4><p>Üyeleri tutar;
+                            <code>__iter__</code> her çağrıda <b>yeni</b> okuyucu verir: iki <code>list(t)</code> de dolu.
+                            <code>Iterable</code> adı nereden geliyor? (Slayt 32)</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>🔖 <code>TakimOkuyucu</code> = ayraç</h4><p>Konumu
+                            (<code>self.i</code>) o tutar ve tükenir; kitap tükenmez.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧺 H5'teki <code>SayacKutusu</code></h4><p>
+                            <code>return iter(self.sayaclar)</code>: kendi okuyucusunu yazmak yerine listeninkini ödünç aldı.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. yield -->
+            <section data-background-color="#020617">
+                <span class="chip it mb-3"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Üreteç · 1</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code class="c-it">yield</code>: Sözleşmeyi
+                    <span class="c-it">Python Yazar</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">uretec.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="3-6|9|10-11|12-14">from collections.abc import Iterator
+
+def geri_say(n):                    # üreteç fonksiyonu
+    while n &gt; 0:
+        yield n                     # değeri ver, burada bekle
+        n -= 1
+
+if __name__ == "__main__":
+    g = geri_say(3)                 # gövde henüz çalışmadı
+    print(type(g).__name__)         # generator
+    print(isinstance(g, Iterator))  # True
+    print(next(g))                  # 3
+    print(list(g))                  # [2, 1]
+    print(list(g))                  # []</code></pre></div></div>
+                    <div class="side" style="max-width:350px;">
+                        <div class="concept-card it fragment fade-left"><h4>✂️ 10 satır → 4 satır</h4><p>Aynı geri sayım
+                            (Slayt 6). Gövdede <code>yield</code> geçen her fonksiyon bir <b>üreteç</b> fonksiyonudur.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧾 Python ne yazdı?</h4><p><code>__iter__</code>,
+                            <code>__next__</code>, <code>StopIteration</code>: hepsi hazır. <code>g</code> gerçek bir
+                            <code>Iterator</code> ve o da tükenir.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>💤 Çağırınca çalışmaz</h4><p><code>geri_say(3)</code>
+                            gövdeyi çalıştırmaz, bir üreteç nesnesi döndürür. Gövde ilk <code>next()</code>'te başlar.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. bekle -->
+            <section data-prevent-swipe>
+                <span class="chip it mb-2"><i data-lucide="pause-circle" style="width:14px;height:14px;"></i> Etkileşimli · Üreteç · 2</span>
+                <h2 class="text-2xl font-black mb-1 tracking-tighter text-white"><code class="c-it">yield</code> <span
+                        class="c-it">Nerede Bekler?</span></h2>
+                <p class="code-note mb-3" style="font-size:0.5em;"><b>▶ 1 adım</b>: <span style="color:#7dd3fc;">mavi</span> satır
+                    çağıranın, <span style="color:#fcd34d;">sarı</span> satır üretecin. Kesik çizgi: üretecin beklediği yer.</p>
+                <div class="flex items-start justify-center gap-6">
+                    <div style="width:500px;">
+                        <div class="kod-kutu"><span class="dosya">bekle.py</span>
+                        <div class="manual-code tk-code" id="bk-code">
+<span class="tk-ln" data-l="1"><span class="tk">def</span> <span class="fn">uret</span>():</span>
+<span class="tk-ln" data-l="2">    print(<span class="st">"  gövde başladı"</span>)</span>
+<span class="tk-ln" data-l="3">    <span class="tk">yield</span> <span class="st">"A"</span></span>
+<span class="tk-ln" data-l="4">    print(<span class="st">"  devam ediyor"</span>)</span>
+<span class="tk-ln" data-l="5">    <span class="tk">yield</span> <span class="st">"B"</span></span>
+<span class="tk-ln" data-l="6">    print(<span class="st">"  gövde bitti"</span>)</span>
+<span class="tk-ln" data-l="7"> </span>
+<span class="tk-ln" data-l="8"><span class="tk">if</span> __name__ == <span class="st">"__main__"</span>:</span>
+<span class="tk-ln" data-l="9">    g = uret()</span>
+<span class="tk-ln" data-l="10">    print(<span class="st">"üreteç kuruldu"</span>)</span>
+<span class="tk-ln" data-l="11">    print(next(g))</span>
+<span class="tk-ln" data-l="12">    print(next(g))</span>
+<span class="tk-ln" data-l="13">    next(g)</span>
+<span class="tk-ln" data-l="14">    <span class="cm"># StopIteration</span></span>
+                        </div></div>
+                        <div class="play-row mt-3">
+                            <button type="button" class="qt-btn mini ghost" id="bk-back">◀ geri</button>
+                            <button type="button" class="qt-btn mini" id="bk-step" style="background:#a16207;">▶ 1 adım</button>
+                            <button type="button" class="qt-btn mini reset" id="bk-reset" title="baştan">↺</button>
+                            <span class="code-note" id="bk-n" style="font-size:12px;"></span>
+                        </div>
+                    </div>
+                    <div style="width:520px;text-align:left;">
+                        <div class="run-panel" style="min-width:0;padding:10px 16px;">
+                            <div class="run-title k">g'nin durumu: <span class="durum" id="bk-d">—</span></div>
+                        </div>
+                        <div class="run-panel mt-3" style="min-width:0;padding:10px 16px;">
+                            <div class="run-title k">$ python bekle.py</div>
+                            <div class="konsol" id="bk-out" style="min-height:9.8em;"></div>
+                        </div>
+                        <div class="run-panel mt-3" style="min-width:0;padding:10px 16px;"><div class="tk-say" id="bk-say"></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. iteryield -->
+            <section data-background-color="#020617">
+                <span class="chip it mb-3"><i data-lucide="wand-2" style="width:14px;height:14px;"></i> Üreteç · 3 · Kapta</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code class="c-it">__iter__</code> İçinde
+                    <code class="c-it">yield</code></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">takim.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="3-7|8-10|12-17">from collections.abc import Iterable
+
+class Takim:
+    def __init__(self, uyeler):
+        self.uyeler = list(uyeler)
+    def __len__(self):
+        return len(self.uyeler)
+    def __iter__(self):             # üreteç metodu
+        for u in self.uyeler:
+            yield u
+
+if __name__ == "__main__":
+    t = Takim(["Ayşe", "Ali", "Can"])
+    print(isinstance(t, Iterable))  # True
+    print(list(t), len(t))          # ['Ayşe', 'Ali', 'Can'] 3
+    print(sorted(t))                # ['Ali', 'Ayşe', 'Can']
+    print(max(t, key=len))          # Ayşe</code></pre></div></div>
+                    <div class="side" style="max-width:360px;">
+                        <div class="concept-card it fragment fade-left"><h4>✂️ Okuyucu sınıfı gitti</h4><p>
+                            <code>TakimOkuyucu</code>'ya gerek kalmadı (Slayt 7). Her <code>for</code>
+                            <code>__iter__</code>'ı çağırır, her çağrı <b>yeni</b> bir üreteç kurar.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🎁 Python'un dili işledi</h4><p><code>list</code>,
+                            <code>len</code>, <code>sorted</code>, <code>max</code>: hepsi <code>Takim</code>'la çalıştı.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>↪️ Daha da kısa</h4><p>9–10. satırların yerine tek satır:
+                            <code>yield from self.uyeler</code>. Sonuç aynı.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 11. tembel -->
+            <section>
+                <span class="chip it mb-3"><i data-lucide="battery-charging" style="width:14px;height:14px;"></i> Üreteç · 4 · Tembellik</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Liste mi, <span class="c-it">Üreteç mi?</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">tembel.py</span>
+                        <pre class="long" style="font-size:0.33em;"><code class="language-python" data-trim data-line-numbers="4-9|12-13|14-16|17-18">import tracemalloc
+from itertools import count, islice
+
+def bellek(uret):                   # kurulurken en çok bellek
+    tracemalloc.start()
+    nesne = uret()
+    tepe = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    return nesne, tepe
+
+if __name__ == "__main__":
+    liste, b1 = bellek(lambda: [x * x for x in range(1_000_000)])
+    gen, b2 = bellek(lambda: (x * x for x in range(1_000_000)))
+    print(f"liste:  {b1:,} bayt")   # liste:  40,448,200 bayt
+    print(f"üreteç: {b2:,} bayt")   # üreteç: 400 bayt
+    print(sum(gen) == sum(liste))   # True
+    kareler = (n * n for n in count(1))   # sonsuz!
+    print(list(islice(kareler, 5)))       # [1, 4, 9, 16, 25]</code></pre></div></div>
+                    <div class="side" style="max-width:350px;">
+                        <div class="concept-card fragment fade-left"><h4>📦 <code>[ ... ]</code> liste</h4><p>Bir milyon kare
+                            <b>şimdi</b> hesaplanıp saklanır: ~40 MB, sayılar dahil.</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>💤 <code>( ... )</code> üreteç ifadesi</h4><p>Hiçbir
+                            değer hesaplanmadı: 400 bayt. <code>sum</code> istedikçe üretir; toplam aynı.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>♾️ Sonsuz da olur</h4><p><code>count(1)</code> hiç bitmez;
+                            liste olsa bellek biterdi; <code>islice</code> ilk 5'ini alır. <code>re.finditer</code>
+                            (<span class="wk">H8</span>) de iteratör döndürür.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 12. qtgen -->
+            <section data-prevent-swipe data-background-color="#020617">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <span class="chip it"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Qt'de · Üreteç</span>
+                    <span class="live-badge"><span class="live-dot"></span> tıkla: her tık bir next()</span>
+                </div>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Her Tıkta Bir <code
+                        class="c-it">next()</code></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:600px;"><div class="kod-kutu"><span class="dosya">gezgin.py</span>
+                        <pre class="long" style="font-size:0.3em;"><code class="language-python" data-trim data-line-numbers="4-7|9-13|14-19|21-25">import sys
+from PySide6.QtWidgets import QApplication, QPushButton
+
+def sekiller():                     # üreteç: sırayla ver
+    yield "Kare · alan 9"
+    yield "Daire · alan 3.14"
+    yield "Ucgen · alan 10.0"
+
+class Gezgin(QPushButton):
+    def __init__(self):
+        super().__init__("Sonraki ▶")
+        self.gen = sekiller()       # bir kez kur, sakla
+        self.clicked.connect(self.sonraki)
+    def sonraki(self):
+        metin = next(self.gen, None)    # bitince None
+        if metin is None:
+            metin = "Bitti"
+            self.setEnabled(False)
+        self.setText(metin)
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    g = Gezgin()
+    g.show()
+    sys.exit(app.exec())</code></pre></div></div>
+                    <div class="flex flex-col items-center gap-4" style="width:420px;">
+                        <div class="qt-app">
+                            <div class="titlebar"><span class="adot" style="background:#ff5f56"></span><span class="adot"
+                                    style="background:#ffbd2e"></span><span class="adot"
+                                    style="background:#27c93f"></span><span class="atitle">Gezgin — canlı</span></div>
+                            <div class="qt-body" style="padding:26px 34px;"><button type="button" class="qt-btn" id="gz-btn"
+                                    style="min-width:250px;font-size:18px;">Sonraki ▶</button></div>
+                        </div>
+                        <div class="run-panel" style="min-width:0;width:420px;padding:10px 16px;">
+                            <div class="run-title k"># self.sonraki() her tıkta:</div>
+                            <div class="konsol" id="gz-log" style="min-height:5.2em;font-size:13px;"></div>
+                        </div>
+                        <div class="concept-card it" style="width:420px;text-align:left;padding:10px 14px;"><p style="font-size:0.42em;line-height:1.5;">
+                            <code>next(self.gen, None)</code>: üreteç bitince hata yerine <code>None</code> döner.
+                            <code>StopIteration</code>'ı yakalamak <span class="wk">H7</span>.
+                            <button type="button" class="qt-btn mini reset" id="gz-reset" title="yeni Gezgin()" style="margin-left:6px;">↺ yeniden kur</button></p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 13. quiz3 -->
+            <section class="qz3">
+                <span class="chip mb-3" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Mini Quiz · 1/3</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">İteratörler ve Üreteçler</h2>
+                <div class="quiz fragment" data-ok="İteratör tükendi; ikinci list() boş liste verir. Hata yok: list() bitişi StopIteration'dan anlar."
+                    data-no="it bir iteratör: ilk list() onu tüketti, ikincisi [] verir. Liste olsaydı yine [1, 2] gelirdi.">
+                    <div class="quiz-q">1) <code>it = iter([1, 2])</code>; <code>list(it)</code> çağrıldı. İkinci <code>list(it)</code> ne verir?</div>
+                    <div class="quiz-opts">
+                        <button type="button" class="quiz-opt" data-correct="0"><code>[1, 2]</code></button>
+                        <button type="button" class="quiz-opt" data-correct="1"><code>[]</code></button>
+                        <button type="button" class="quiz-opt" data-correct="0"><code>StopIteration</code> hatası</button>
+                    </div>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+                <div class="quiz fragment" data-ok="Üreteç fonksiyonunu çağırmak yalnız nesneyi kurar; gövde ilk next()'te başlar."
+                    data-no="g = f() gövdeden tek satır çalıştırmaz; gövde ilk next(g)'de başlar ve ilk yield'de bekler.">
+                    <div class="quiz-q">2) <code>def f(): print("a"); yield 1</code> var. <code>g = f()</code> satırı ekrana ne yazar?</div>
+                    <div class="quiz-opts">
+                        <button type="button" class="quiz-opt" data-correct="0"><code>a</code></button>
+                        <button type="button" class="quiz-opt" data-correct="0"><code>a</code> ve <code>1</code></button>
+                        <button type="button" class="quiz-opt" data-correct="1">Hiçbir şey</button>
+                    </div>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+                <div class="quiz fragment" data-ok="Her çağrıda yeni bir okuyucu (ya da yield'li üreteç) dönerse her for baştan başlar."
+                    data-no="self döndüren kap ilk for'da tükenir. __iter__ her çağrıda yeni bir iteratör ya da üreteç vermeli.">
+                    <div class="quiz-q">3) Kendi kap sınıfında iki ayrı <code>for</code> da baştan dönsün. <code>__iter__</code> ne yapmalı?</div>
+                    <div class="quiz-opts">
+                        <button type="button" class="quiz-opt" data-correct="0"><code>return self</code></button>
+                        <button type="button" class="quiz-opt" data-correct="1">Her çağrıda yeni iteratör / <code>yield</code></button>
+                        <button type="button" class="quiz-opt" data-correct="0"><code>raise StopIteration</code></button>
+                    </div>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <!-- 14. sorun -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="eye-off" style="width:14px;height:14px;"></i> Sorun</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Unuttuk, <span
+                        style="color:#fda4af;">Kimse Fark Etmedi</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:630px;"><div class="kod-kutu"><span class="dosya">sorun.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-3|5-9|11-13|15-17">class Sekil:
+    def alan(self):
+        return 0                    # “varsayılan” cevap
+
+class Kare(Sekil):
+    def __init__(self, a):
+        self.a = a
+    def alan(self):
+        return self.a ** 2
+
+class Ucgen(Sekil):                 # alan() yazmayı unuttuk
+    def __init__(self, t, h):
+        self.t, self.h = t, h
+
+if __name__ == "__main__":
+    print(Kare(3).alan())           # 9
+    print(Ucgen(4, 5).alan())       # 0</code></pre></div></div>
+                    <div class="concept-card fragment fade-left" style="max-width:330px;">
+                        <h4>😶 Sessiz yanlış</h4>
+                        <p>Üçgenin alanı 0 çıktı; ne hata ne uyarı. Bu sonuç bir rapora, bir faturaya girebilir.</p>
+                        <p class="mt-3" style="color:#7dd3fc;">Atadaki “varsayılan” gövde, unutkanlığı <b>gizledi</b>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 15. nie -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="alarm-clock" style="width:14px;height:14px;"></i> Çözüm · 1</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code style="color:#93c5fd;">NotImplementedError</code>:
+                    <span style="color:#93c5fd;">Geç Ama Gürültülü</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:650px;"><div class="kod-kutu"><span class="dosya">nie.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-3|5-6|8-10|11-12">class Sekil:
+    def alan(self):
+        raise NotImplementedError("alan() yazılmalı")
+
+class Ucgen(Sekil):
+    pass                         # yine unuttuk
+
+if __name__ == "__main__":
+    u = Ucgen()                  # nesne kuruldu…
+    print(type(u).__name__)      # Ucgen
+    u.alan()                     # …hata ancak çağrıda
+    # NotImplementedError: alan() yazılmalı</code></pre></div></div>
+                    <div class="grid gap-3 text-left" style="max-width:330px;">
+                        <div class="concept-card fragment fade-left" style="border-color:rgba(52,211,153,0.45);"><h4>✅ Artık
+                            sessiz değil</h4><p>Unutulan metot çağrılınca açık bir hata.</p></div>
+                        <div class="concept-card fragment fade-left" style="border-color:rgba(244,63,94,0.45);"><h4>⏰ Ama
+                            geç</h4><p>Nesne kurulabildi; hata o metot çağrılana kadar, belki günler sonra çıkar.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 16. abc -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="file-signature" style="width:14px;height:14px;"></i> Çözüm · 2</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code style="color:#93c5fd;">ABC</code> +
+                    <code style="color:#93c5fd;">@abstractmethod</code></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">soz.py</span>
+                        <pre class="long" style="font-size:0.33em;"><code class="language-python" data-trim data-line-numbers="1-7|9-13|15-18">from abc import ABC, abstractmethod
+
+class Sekil(ABC):                   # soyut sınıf
+    @abstractmethod
+    def alan(self): ...             # söz: çocuk yazacak
+    @abstractmethod
+    def cevre(self): ...
+
+class Kare(Sekil):
+    def __init__(self, a):
+        self.a = a
+    def alan(self):
+        return self.a ** 2          # cevre() eksik
+
+if __name__ == "__main__":
+    Kare(3)
+    # TypeError: Can't instantiate abstract class Kare
+    #   without an implementation for abstract method 'cevre'</code></pre></div></div>
+                    <div class="grid gap-3 text-left" style="max-width:330px;">
+                        <div class="concept-card fragment fade-left"><h4>📜 Söz</h4><p><code>@abstractmethod</code>: “bu metodun
+                            gövdesi çocukta olacak”.</p></div>
+                        <div class="concept-card fragment fade-left" style="border-color:rgba(52,211,153,0.45);"><h4>🚪 Kurulurken
+                            denetim</h4><p>Söz tutulmamışsa nesne <b>doğmaz</b>; hata eksik metodu adıyla söyler. <code>Sekil()</code>
+                            de kurulmaz: “…abstract methods 'alan', 'cevre'”.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 17. sablon -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="layout-template" style="width:14px;height:14px;"></i> Soyut ≠ Boş</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Soyut Sınıfın <span
+                        style="color:#93c5fd;">Somut Metotları</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">sekil.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-7|8-10|12-18|20-22">from abc import ABC, abstractmethod
+
+class Sekil(ABC):
+    @abstractmethod
+    def alan(self): ...
+    @abstractmethod
+    def cevre(self): ...
+    def ozet(self):                 # SOMUT: sözlere güvenir
+        ad = type(self).__name__
+        return f"{ad}: alan {self.alan()}, çevre {self.cevre()}"
+
+class Kare(Sekil):
+    def __init__(self, a):
+        self.a = a
+    def alan(self):
+        return self.a ** 2
+    def cevre(self):
+        return 4 * self.a
+
+if __name__ == "__main__":
+    print(Kare(3).ozet())               # Kare: alan 9, çevre 12
+    print(isinstance(Kare(3), Sekil))   # True</code></pre></div></div>
+                    <div class="concept-card fragment fade-left" style="max-width:320px;">
+                        <h4>🧩 Şablon metot</h4>
+                        <p><code>ozet()</code> atada ve <b>somut</b>; çocukların tutacağı sözlere (<code>alan</code>,
+                            <code>cevre</code>) güvenerek yazıldı.</p>
+                        <p class="mt-3" style="color:#7dd3fc;">H4'teki <code>paintEvent → ciz()</code> kalıbının aynısı; adı
+                            <span class="wk">H14</span>'te. Python'un kendi <code>Iterator</code>'ı da böyle
+                            (Slayt 18).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 18. abciter -->
+            <section data-background-color="#020617">
+                <span class="chip it mb-3"><i data-lucide="file-signature" style="width:14px;height:14px;"></i> Tanıdık Bir Söz</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code class="c-it">Iterator</code> Bir ABC:
+                    <span class="c-it">Biri Söz, Biri Hediye</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:690px;"><div class="kod-kutu"><span class="dosya">abc_iterator.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1|3-10|12-13|15-19|20-22">from collections.abc import Iterator
+
+class GeriSayim(Iterator):          # sözleşmeyi ilan et
+    def __init__(self, n):
+        self.n = n
+    def __next__(self):
+        if self.n &lt;= 0:
+            raise StopIteration
+        self.n -= 1
+        return self.n + 1           # __iter__ yazmadık
+
+class Unutkan(Iterator):            # __next__ yok
+    pass
+
+if __name__ == "__main__":
+    g = GeriSayim(3)
+    print(iter(g) is g)             # True
+    print(list(g))                  # [3, 2, 1]
+    print(Iterator.__abstractmethods__)   # frozenset({'__next__'})
+    Unutkan()
+    # TypeError: Can't instantiate abstract class Unutkan
+    #   without an implementation for abstract method '__next__'</code></pre></div></div>
+                    <div class="side" style="max-width:340px;">
+                        <div class="concept-card fragment fade-left"><h4>📐 <code>__next__</code> soyut</h4><p>Soyut sınıftakiyle aynı (Slayt 16):
+                            yazmayan (<code>Unutkan</code>) kurulamaz; hata eksik metodu adıyla söyler.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🧩 <code>__iter__</code> somut</h4><p><code>ozet()</code> gibi
+                            (Slayt 17): atada hazır, <code>return self</code>. Biz yazmadık, geldi.</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>🏷️ Ad koymak</h4><p>Sözleşmeyi ABC'den türeyerek
+                            ilan ettik; ama ilansız <code>GeriSayim</code> (Slayt 6) da bir <code>Iterator</code>
+                            sayılır: Python biçime bakar.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 19. denetci -->
+            <section data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> Etkileşimli · Söz Denetçisi</span>
+                <h2 class="text-2xl font-black mb-1 tracking-tighter text-white"><code style="color:#93c5fd;">Kare</code> Hangi
+                    Metotları <span style="color:#93c5fd;">Yazdı?</span></h2>
+                <p class="code-note mb-4" style="font-size:0.5em;">Kutuları işaretle, <code>Kare()</code>'yi kurmayı dene: söz
+                    tutulmadıysa hangi ileti gelir?</p>
+                <div class="flex items-start justify-center gap-8">
+                    <div class="run-panel" style="min-width:470px;">
+                        <div class="run-title"># class Kare(Sekil):</div>
+                        <code class="runline">def __init__(self): self.a = 3</code>
+                        <code class="runline" id="dn-l1">def alan(self): return self.a ** 2</code>
+                        <code class="runline" id="dn-l2">def cevre(self): return 4 * self.a</code>
+                        <div class="chk-row mt-4">
+                            <label><input type="checkbox" id="dn-alan"> alan()</label>
+                            <label><input type="checkbox" id="dn-cevre"> cevre()</label>
+                            <button type="button" class="qt-btn" id="dn-kur" style="background:#22c55e;font-size:19px;">Kare().ozet()</button>
+                        </div>
+                    </div>
+                    <div class="run-panel" style="min-width:500px;max-width:500px;">
+                        <div class="run-title">&gt;&gt;&gt; Kare().ozet()</div>
+                        <div class="out-ln" id="dn-out" style="min-height:6em;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 20. kavram -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="boxes" style="width:14px;height:14px;"></i> Kavramlar</span>
+                <h2 class="text-2xl font-black mb-6 uppercase tracking-tighter text-white">Somut, Soyut, <span
+                        style="color:#93c5fd;">Arayüz</span></h2>
+                <div class="grid grid-cols-3 gap-4 text-left">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(52,211,153,0.45);"><h4>🧱 Somut sınıf</h4>
+                        <p>Bütün metotlarının gövdesi var; nesnesi kurulur. <code>Kare</code>, <code>QPushButton</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📐 Soyut sınıf</h4><p>Yarım kalıp: bazı metotlar söz,
+                        bazıları somut. Nesnesi kurulmaz, <b>türetilir</b>. <code>Sekil</code>,
+                        <code>QAbstractButton</code>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.35);"><h4>🔌 Arayüz</h4>
+                        <p>Yalnız sözler, hiç gövde yok: “şu metotları taşıyan her şey”. Python'da anahtar sözcüğü yok.</p></div>
+                </div>
+                <p class="code-note mt-8 fragment fade-in">Elektrik prizi bir arayüzdür: fişin markası değil, <b>biçimi</b>
+                    uyuyorsa takılır.</p>
+            </section>
+
+            <!-- 21. quiz1 -->
+            <section class="qz">
+                <span class="chip mb-3" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Mini Quiz · 2/3</span>
+                <h2 class="text-2xl font-black mb-6 uppercase tracking-tighter text-white">Ne Zaman Yakalanır?</h2>
+                <div class="quiz fragment" data-ok="ABC denetimi nesne kurulurken yapılır: Kare(3) → TypeError."
+                    data-no="@abstractmethod ile söz tutulmamışsa hata nesne kurulurken gelir, çağrıda değil.">
+                    <div class="quiz-q">1) <code>Sekil(ABC)</code>'nin <code>cevre</code>'sini yazmayan <code>Kare</code> için hata ne zaman?</div>
+                    <button type="button" class="quiz-opt" data-correct="1"><code>Kare(3)</code> kurulurken</button>
+                    <button type="button" class="quiz-opt" data-correct="0"><code>cevre()</code> çağrılınca</button>
+                    <button type="button" class="quiz-opt" data-correct="0">Hiç; Python izin verir</button>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+                <div class="quiz fragment" data-ok="Soyut sınıfın somut metotları olabilir: ozet() gibi."
+                    data-no="Soyut sınıf yarım kalıptır: soyut metotların yanında somut metotlar da taşır.">
+                    <div class="quiz-q">2) Soyut bir sınıfta gövdesi olan, somut bir metot olabilir mi?</div>
+                    <button type="button" class="quiz-opt" data-correct="0">Hayır, hepsi soyut olmalı</button>
+                    <button type="button" class="quiz-opt" data-correct="1">Evet; sözlere güvenerek çalışır</button>
+                    <button type="button" class="quiz-opt" data-correct="0">Yalnız <code>__init__</code> olabilir</button>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <!-- 22. qtsoyut -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="square-dashed" style="width:14px;height:14px;"></i> Qt'de</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code style="color:#93c5fd;">QAbstractButton()</code>
+                    <span style="color:#fda4af;">Kurulamaz</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:724px;"><div class="kod-kutu"><span class="dosya">qt_soyut.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-3|5-8|9-11">from PySide6.QtWidgets import (QAbstractButton, QCheckBox,
+                               QPushButton, QRadioButton,
+                               QToolButton)
+
+if __name__ == "__main__":
+    cocuklar = [QPushButton, QCheckBox, QRadioButton, QToolButton]
+    print([issubclass(c, QAbstractButton) for c in cocuklar])
+    # [True, True, True, True]
+    QAbstractButton()
+    # NotImplementedError: 'QAbstractButton' represents
+    #   a C++ abstract class and cannot be instantiated</code></pre></div></div>
+                    <div class="concept-card fragment fade-left" style="max-width:320px;">
+                        <h4>🧬 H2'nin sözü</h4>
+                        <p>H2'de “bu hatayı H6'da göreceğiz” demiştik. <code>QAbstractButton</code>, bütün butonların
+                            <b>soyut</b> atası: tıklama, metin, işaretlenme hazır; yalnız <b>çizim</b> eksik.</p>
+                        <p class="mt-3" style="color:#7dd3fc;">Dört somut çocuğu eksik parçayı kendince yazar.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 23. yuvarlak -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="circle" style="width:14px;height:14px;"></i> Kendi Butonumuz</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Soyut Atadan <span
+                        style="color:#93c5fd;">Yuvarlak Buton</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:640px;"><div class="kod-kutu"><span class="dosya">yuvarlak.py</span>
+                        <pre class="long" style="font-size:0.295em;"><code class="language-python" data-trim data-line-numbers="1-4|6-7|8-15|17-23|24-26">import sys
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QPainter
+from PySide6.QtWidgets import QAbstractButton, QApplication
+
+class YuvarlakButon(QAbstractButton):   # soyut ata
+    def paintEvent(self, olay):          # eksik parça
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        renk = "#22c55e" if self.isChecked() else "#6c63ff"
+        p.setBrush(QColor(renk))
+        p.drawEllipse(self.rect().adjusted(4, 4, -4, -4))
+        p.setPen(QColor("white"))
+        p.drawText(self.rect(), Qt.AlignCenter, self.text())
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    y = YuvarlakButon()
+    y.setText("Aç")
+    y.setCheckable(True)                 # QAbstractButton'dan hazır
+    y.click()                            # tıklama da hazır
+    print(y.isChecked())                 # True
+    y.resize(120, 120)
+    y.show()
+    sys.exit(app.exec())</code></pre></div></div>
+                    <div class="fragment fade-left flex flex-col items-center gap-2">
+                        <span class="arrow-cta">Sonuç ↓</span>
+                        <div class="flex gap-3">
+                            <div class="app-frame"><div class="titlebar"><span class="adot" style="background:#ff5f56"></span><span
+                                class="adot" style="background:#ffbd2e"></span><span class="adot" style="background:#27c93f"></span></div>
+                                <img src="images/gui_yuvarlak_kapali.png" alt="Kapalı" style="width:150px;"></div>
+                            <div class="app-frame"><div class="titlebar"><span class="adot" style="background:#ff5f56"></span><span
+                                class="adot" style="background:#ffbd2e"></span><span class="adot" style="background:#27c93f"></span></div>
+                                <img src="images/gui_yuvarlak_acik.png" alt="Açık" style="width:150px;"></div>
+                        </div>
+                        <p class="code-note" style="font-size:0.46em;max-width:320px;">Biz yalnız <code>paintEvent</code>'i yazdık;
+                            <code>click</code>, <code>setCheckable</code>, <code>clicked</code> sinyali soyut atadan geldi.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 24. canliyb -->
+            <section data-prevent-swipe data-background-color="#020617">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <span class="chip"><i data-lucide="play" style="width:14px;height:14px;"></i> Canlı</span>
+                    <span class="live-badge"><span class="live-dot"></span> tıkla: işaretli / işaretsiz</span>
+                </div>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Kim Ne <span
+                        style="color:#7dd3fc;">Yaptı?</span></h2>
+                <div class="flex items-center justify-center gap-10">
+                    <div class="run-panel" style="min-width:470px;">
+                        <div class="run-title"># bir tıklamada sırayla:</div>
+                        <code class="runline" id="yb-l0">QAbstractButton: fare olayını yakala</code>
+                        <code class="runline" id="yb-l1">QAbstractButton: toggle() → isChecked()</code>
+                        <code class="runline" id="yb-l2">QAbstractButton: clicked sinyalini yay</code>
+                        <code class="runline" id="yb-l3">YuvarlakButon.paintEvent: yeniden çiz</code>
+                        <div class="run-badge">isChecked(): <b id="yb-st">False</b> · tıklama: <b id="yb-n">0</b></div>
+                    </div>
+                    <div class="qt-app">
+                        <div class="titlebar"><span class="adot" style="background:#ff5f56"></span><span class="adot"
+                                style="background:#ffbd2e"></span><span class="adot"
+                                style="background:#27c93f"></span><span class="atitle">YuvarlakButon — canlı</span></div>
+                        <div class="qt-body" style="padding:30px 60px;"><button type="button" class="yb" id="yb-btn">Aç</button></div>
+                    </div>
+                </div>
+                <p class="code-note mt-6">Dört satırdan üçü <b>soyut atanın</b>; biz yalnız sonuncuyu yazdık. Soyut sınıfın işi
+                    bu: işin çoğunu hazır vermek, eksik parçayı istemek.</p>
+            </section>
+
+            <!-- 25. bos -->
+            <section>
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="ghost" style="width:14px;height:14px;"></i> Dürüst Not</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Eksik Parçayı Yazmazsan: <span
+                        style="color:#fda4af;">Görünmez Buton</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:672px;"><div class="kod-kutu"><span class="dosya">bos.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="4-5|8-9|10-13|14-15">import sys
+from PySide6.QtWidgets import QAbstractButton, QApplication
+
+class BosButon(QAbstractButton):
+    pass                              # paintEvent yazmadık
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    b = BosButon()                    # kurulur: itiraz yok
+    b.setText("Gör beni")
+    b.setCheckable(True)
+    b.click()                         # tıklanır da
+    print(b.text(), b.isChecked())    # Gör beni True
+    b.show()                          # pencere açılır ama BOŞ
+    sys.exit(app.exec())</code></pre></div></div>
+                    <div class="concept-card fragment fade-left" style="max-width:330px;">
+                        <h4>🤐 Qt sessiz</h4>
+                        <p><code>QAbstractButton()</code> doğrudan kurulamıyordu; ama <b>çocuğu</b>, eksik parça yazılmadan
+                            kurulabildi. Pencere açılır, buton tıklanır, ama ekranda hiçbir şey yok.</p>
+                        <p class="mt-3" style="color:#7dd3fc;">Hata iletisi de yok: Qt, Python'un ABC denetimini yapmıyor.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 26. meta1 -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="swords" style="width:14px;height:14px;"></i> Qt + ABC</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">İkisini Karıştırınca: <span
+                        style="color:#fda4af;">Metaclass Çatışması</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">cakisma.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-2|4-5|6-8">from abc import ABC
+from PySide6.QtWidgets import QWidget
+
+class Cizim(QWidget, ABC):            # iki ayrı “fabrika”
+    pass
+# TypeError: metaclass conflict: the metaclass of a derived
+#   class must be a (non-strict) subclass of the metaclasses
+#   of all its bases</code></pre></div></div>
+                    <div class="grid gap-3 text-left" style="max-width:350px;">
+                        <div class="concept-card fragment fade-left"><h4>🏭 Metaclass</h4><p>Sınıfları üreten “sınıf fabrikası”.
+                            <code>ABC</code>'ninki <code>ABCMeta</code>, Qt'ninki Shiboken'in <code>ObjectType</code>'ı.</p></div>
+                        <div class="concept-card fragment fade-left" style="border-color:rgba(244,63,94,0.45);"><h4>⚔️ İki
+                            fabrika</h4><p>Python bir sınıfı iki farklı fabrikaya birden ürettiremez: hata daha sınıf
+                            <b>tanımlanırken</b> gelir.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 27. meta2 -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="shield" style="width:14px;height:14px;"></i> Pratik Çözüm</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Fabrikaları Birleştir, <span
+                        style="color:#93c5fd;">Denetimi Kendin Yap</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:680px;"><div class="kod-kutu"><span class="dosya">denetim.py</span>
+                        <pre class="long" style="font-size:0.29em;"><code class="language-python" data-trim data-line-numbers="5-6|8-16|9-14|18-19|21-25">import sys
+from abc import ABCMeta, abstractmethod
+from PySide6.QtWidgets import QApplication, QWidget
+
+class QABCMeta(ABCMeta, type(QWidget)):   # iki fabrikayı birleştir
+    pass
+
+class Cizim(QWidget, metaclass=QABCMeta):
+    def __init__(self):
+        eksik = type(self).__abstractmethods__
+        if eksik:                         # Qt denetlemiyor, biz
+            raise TypeError(f"{type(self).__name__} soyut: "
+                            f"{', '.join(sorted(eksik))} yazılmadı")
+        super().__init__()
+    @abstractmethod
+    def ciz(self, p): ...
+
+class Eksik(Cizim):                       # ciz() yok
+    pass
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    print(Eksik.__abstractmethods__)      # frozenset({'ciz'})
+    Eksik()
+    # TypeError: Eksik soyut: ciz yazılmadı</code></pre></div></div>
+                    <div class="side" style="max-width:330px;">
+                        <div class="concept-card fragment fade-left"><h4>🔗 Birleşik fabrika</h4><p>Çatışma gider; <code>ABCMeta</code> eksikleri bulur.</p></div>
+                        <div class="concept-card red fragment fade-left"><h4>⚠️ Ama kimse bakmaz</h4><p>Nesneyi Shiboken kurar ve o listeye
+                            bakmaz: 9–14. satırlar olmasa <code>Eksik()</code> <b>kurulurdu</b>.</p></div>
+                        <div class="concept-card ok fragment fade-left"><h4>🧭 Daha sade yol</h4><p>Soyut <code>Sekil</code>'i widget'ın
+                            <b>içine</b> koy (has-a); projede böyle.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 28. ucyol -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="plug" style="width:14px;height:14px;"></i> Arayüz</span>
+                <h2 class="text-2xl font-black mb-6 uppercase tracking-tighter text-white">Python'da <code
+                        style="color:#93c5fd;">interface</code> <span style="color:#93c5fd;">Yok, Üç Yolu Var</span></h2>
+                <div class="grid grid-cols-3 gap-4 text-left">
+                    <div class="concept-card fragment fade-up"><h4>📐 Yalnız soyut ABC</h4><p>Bütün metotları
+                        <code>@abstractmethod</code> olan bir ABC. Uyan sınıf ondan <b>türer</b>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(52,211,153,0.45);"><h4>🔌 Protocol</h4>
+                        <p>“Şu metotları taşıyan her şey.” Türemek <b>gerekmez</b>; biçim uyması yeter.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.35);"><h4>🦆 Ördek
+                        tipleme</h4><p>Hiç yazmadan: çağır, varsa çalışır (H4). En esnek, en geç uyaran.</p></div>
+                </div>
+                <p class="code-note mt-8 fragment fade-in">Java/C#'taki <code>interface</code>'e en çok <code>Protocol</code>
+                    benzer; ama sınıfın onu ilan etmesi gerekmez.</p>
+            </section>
+
+            <!-- 29. protocol -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="plug-zap" style="width:14px;height:14px;"></i> typing.Protocol</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Biçim Uyuyorsa <span
+                        style="color:#93c5fd;">Takılır</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">protokol.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1-3|5-7|9-13|15-19">import sys
+from typing import Protocol, runtime_checkable
+from PySide6.QtWidgets import QApplication, QPushButton
+
+@runtime_checkable
+class Artirilabilir(Protocol):        # arayüz: yalnız söz
+    def artir(self) -&gt; None: ...
+
+class Zamanlayici:                    # H4: atası yok
+    def __init__(self):
+        self.saniye = 0
+    def artir(self):
+        self.saniye += 1
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    print(isinstance(Zamanlayici(), Artirilabilir))   # True
+    print(isinstance(QPushButton(), Artirilabilir))   # False
+    print(isinstance(3, Artirilabilir))               # False</code></pre></div></div>
+                    <div class="grid gap-3 text-left" style="max-width:330px;">
+                        <div class="concept-card fragment fade-left"><h4>🧬 Kalıtım yok</h4><p><code>Zamanlayici</code>
+                            <code>Artirilabilir</code>'den türemedi; yine de “bir Artirilabilir”.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🔎 runtime_checkable</h4><p><code>isinstance</code>
+                            yalnız metot <b>adlarına</b> bakar, imzaya değil. Asıl denetim editörde (mypy).</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 30. dortyol -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="columns-3" style="width:14px;height:14px;"></i> Yan Yana</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Dört Yol, <span
+                        style="color:#93c5fd;">Hata Ne Zaman?</span></h2>
+                <div class="glass-card mx-auto" style="max-width:1060px;padding:16px 22px;">
+                    <table style="width:100%;font-size:0.46em;border-collapse:collapse;text-align:left;" class="code-note">
+                        <tr style="color:#93c5fd;"><th style="padding:5px 10px;"></th><th>türemek şart mı?</th><th>eksik metot ne zaman fark edilir?</th><th>Qt widget'ıyla</th></tr>
+                        <tr style="border-top:1px solid rgba(255,255,255,0.1);"><td style="padding:6px 10px;color:#e2e8f0;">gövdesiz bırakmak</td><td>evet</td><td style="color:#fca5a5;">hiç (sessiz yanlış)</td><td>çalışır</td></tr>
+                        <tr style="border-top:1px solid rgba(255,255,255,0.1);"><td style="padding:6px 10px;color:#e2e8f0;">NotImplementedError</td><td>evet</td><td style="color:#fde68a;">metot çağrılınca</td><td>çalışır</td></tr>
+                        <tr style="border-top:1px solid rgba(255,255,255,0.1);"><td style="padding:6px 10px;color:#e2e8f0;">ABC + @abstractmethod</td><td>evet</td><td style="color:#86efac;">nesne kurulurken</td><td style="color:#fca5a5;">çatışma; birleşik metaclass korumaz</td></tr>
+                        <tr style="border-top:1px solid rgba(255,255,255,0.1);"><td style="padding:6px 10px;color:#e2e8f0;">Protocol</td><td style="color:#86efac;">hayır</td><td>editörde (mypy); isinstance ile istersen</td><td style="color:#86efac;">sorunsuz</td></tr>
+                        <tr style="border-top:1px solid rgba(255,255,255,0.1);"><td style="padding:6px 10px;color:#e2e8f0;">ördek tipleme</td><td style="color:#86efac;">hayır</td><td style="color:#fde68a;">çağrılınca (AttributeError)</td><td style="color:#86efac;">sorunsuz</td></tr>
+                    </table>
+                </div>
+                <p class="code-note mt-5 fragment fade-in">Erken yakalamak = ucuz düzeltmek. Kendi saf Python sınıflarında ABC, Qt
+                    tarafında Protocol ya da has-a.</p>
+            </section>
+
+            <!-- 31. quiz2 -->
+            <section class="qz">
+                <span class="chip mb-3" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Mini Quiz · 3/3</span>
+                <h2 class="text-2xl font-black mb-6 uppercase tracking-tighter text-white">Qt ve Arayüzler</h2>
+                <div class="quiz fragment" data-ok="İki metaclass aynı sınıfta birleşemez: TypeError metaclass conflict."
+                    data-no="QWidget'in ve ABC'nin metaclass'ları farklı: class X(QWidget, ABC) → metaclass conflict.">
+                    <div class="quiz-q">1) <code>class Cizim(QWidget, ABC): pass</code> ne verir?</div>
+                    <button type="button" class="quiz-opt" data-correct="0">Soyut bir widget</button>
+                    <button type="button" class="quiz-opt" data-correct="1"><code>TypeError</code>: metaclass conflict</button>
+                    <button type="button" class="quiz-opt" data-correct="0">Hiçbir şey; normal sınıf</button>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+                <div class="quiz fragment" data-ok="Protocol yapısaldır: metot adları uyuyorsa isinstance True."
+                    data-no="Protocol'de kalıtım gerekmez; Zamanlayici'nın artir()'ı olduğu için True.">
+                    <div class="quiz-q">2) <code>Zamanlayici</code> <code>Artirilabilir</code>'den türemedi. <code>isinstance(Zamanlayici(), Artirilabilir)</code>?</div>
+                    <button type="button" class="quiz-opt" data-correct="1"><code>True</code></button>
+                    <button type="button" class="quiz-opt" data-correct="0"><code>False</code></button>
+                    <button type="button" class="quiz-opt" data-correct="0"><code>TypeError</code></button>
+                    <div class="quiz-fb" role="status" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <!-- 32. cabc -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="library" style="width:14px;height:14px;"></i> Hazır Arayüzler</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white"><code style="color:#93c5fd;">collections.abc</code>:
+                    <span style="color:#93c5fd;">Python'un Sözleşmeleri</span></h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:670px;"><div class="kod-kutu"><span class="dosya">takim.py</span>
+                        <pre class="long"><code class="language-python" data-trim data-line-numbers="1|3-9|11-16">from collections.abc import Iterable, Iterator, Sized
+
+class Takim:                        # kalıtım YOK
+    def __init__(self, uyeler):
+        self.uyeler = list(uyeler)
+    def __len__(self):
+        return len(self.uyeler)
+    def __iter__(self):
+        yield from self.uyeler
+
+if __name__ == "__main__":
+    t = Takim(["Ali", "Can"])
+    print(isinstance(t, Sized))            # True
+    print(isinstance(t, Iterable))         # True
+    print(isinstance(t, Iterator))         # False
+    print(isinstance(iter(t), Iterator))   # True</code></pre></div></div>
+                    <div class="side" style="max-width:350px;">
+                        <div class="concept-card fragment fade-left"><h4>📏 Türemeden uydu</h4><p><code>Takim</code> hiçbir
+                            ABC'den türemedi; <code>__len__</code> ve <code>__iter__</code> yazdı, Python onu <code>Sized</code> ve
+                            <code>Iterable</code> sayar.</p></div>
+                        <div class="concept-card it fragment fade-left"><h4>📚 Kitap ≠ ayraç</h4><p><code>Takim</code> bir
+                            <code>Iterable</code>; <code>iter(t)</code> ise bir <code>Iterator</code> (Slayt 5).</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🏷️ Adlar</h4><p>Dunder metotlar Python'un örtük
+                            arayüzleri; <code>collections.abc</code> onlara ad verir.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 33. aytab -->
+            <section data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="table-2" style="width:14px;height:14px;"></i> Etkileşimli · Kim Hangi Sözü Tutuyor?</span>
+                <h2 class="text-2xl font-black mb-1 tracking-tighter text-white"><code style="color:#93c5fd;">isinstance</code>,
+                    <span style="color:#93c5fd;">Arayüzlere Karşı</span></h2>
+                <p class="code-note mb-4" style="font-size:0.5em;">Bir satıra tıkla: her hücre bir
+                    <code>isinstance(nesne, arayüz)</code> sonucu.</p>
+                <div class="flex items-start justify-center gap-8">
+                    <table class="ay-tab" id="ay-tab"></table>
+                    <div class="run-panel" style="min-width:400px;max-width:400px;">
+                        <div class="run-title" id="ay-head"># bir satır seç</div>
+                        <div class="out-ln" id="ay-out" style="min-height:7em;font-size:17px;line-height:1.55;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 34. hatalar -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="triangle-alert" style="width:14px;height:14px;"></i> Dikkat</span>
+                <h2 class="text-3xl font-black mb-5 uppercase tracking-tighter text-white">Sık Yapılan Hatalar</h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card red fragment fade-up">
+                        <h4>🔖 Kapta <code>return self</code></h4><p>Kap kendini döndürürse ilk <code>for</code>'da tükenir,
+                        ikinci <code>for</code> boş döner. Kap her seferinde yeni okuyucu versin.</p></div>
+                    <div class="concept-card red fragment fade-up">
+                        <h4>♻️ Üreteci iki kez dönmek</h4><p><code>g = f()</code> bir kez tükenir. Yeniden dönmek için
+                        <code>f()</code>'yi yeniden çağır ya da sonucu <code>list</code>'e al.</p></div>
+                    <div class="concept-card red fragment fade-up">
+                        <h4>🧷 <code>ABC</code>'yi unutmak</h4><p><code>class Sekil:</code> + <code>@abstractmethod</code>: dekoratör
+                        yalnız işaret koyar, okuyan <code>ABCMeta</code>. <code>Sekil()</code> itirazsız kurulur.</p></div>
+                    <div class="concept-card red fragment fade-up">
+                        <h4>🔤 Adı farklı yazmak</h4><p>Çocukta <code>Alan()</code> yazarsan <code>alan</code> hâlâ eksik; sınıf
+                        soyut kalır.</p></div>
+                    <div class="concept-card red fragment fade-up">
+                        <h4>⚔️ Qt + ABC</h4><p><code>class X(QWidget, ABC)</code> çatışır; birleşik metaclass da kurulumu
+                        engellemez. Has-a ya da elle denetim.</p></div>
+                    <div class="concept-card red fragment fade-up">
+                        <h4>🤷 İki “Not”</h4><p><code>return NotImplemented</code> operatörde (H5), <code>raise
+                        NotImplementedError</code> eksik gövdede. Yer değiştirmez.</p></div>
+                </div>
+                <p class="code-note mt-5 fragment fade-in">Kural: tek kullanımlık olanı iki kez kullanma; söz <b>erken</b> denetlensin.</p>
+            </section>
+
+            <!-- 35. ozet -->
+            <section>
+                <h2 class="text-3xl font-black mb-6 uppercase tracking-tighter text-white">Bu Hafta Ne Öğrendik?</h2>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight" style="max-width:1060px;margin:0 auto;">
+                    <div class="concept-card it fragment fade-up"><p>✅ <code>for</code> = <code>iter()</code> + <code>next()</code> … <code>StopIteration</code></p></div>
+                    <div class="concept-card it fragment fade-up"><p>✅ Iterable her seferinde yeni okuyucu verir; Iterator bir kez tükenir</p></div>
+                    <div class="concept-card it fragment fade-up"><p>✅ <code>yield</code>: üreteç sözleşmeyi yazar, tembel çalışır; <code>__iter__</code>'da da kullanılır</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Gövdesiz metot sessizce yanlış verir; <code>NotImplementedError</code> geç uyarır</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ <code>ABC</code> + <code>@abstractmethod</code>: söz tutulmadan nesne kurulamaz</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Soyut sınıfın somut metotları sözlere güvenir (şablon metot)</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ <code>QAbstractButton</code> soyut; Qt + ABC'de denetimi kurucuda kendin yap</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Arayüz: yalnız sözler; <code>Protocol</code> ve <code>collections.abc</code> türemeden uyar</p></div>
+                </div>
+            </section>
+
+            <!-- 36. proje -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="dumbbell" style="width:14px;height:14px;"></i> Ders Sonu Uygulama · Proje</span>
+                <h2 class="text-3xl font-black mb-3 uppercase tracking-tighter text-white">Proje: Sözleşmeli Şekil Paneli</h2>
+                <p class="code-note mb-3" style="font-size:0.54em;">Sözleşme saf Python'da: soyut <code>Sekil</code> ve
+                    ilk şekil <code>Kare</code>.</p>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:620px;"><div class="kod-kutu"><span class="dosya">sekiller.py</span>
+                        <pre class="long" style="font-size:0.32em;"><code class="language-python" data-trim data-line-numbers="1-8|10-17|19-20">from abc import ABC, abstractmethod
+from PySide6.QtCore import QRectF
+
+class Sekil(ABC):                    # sözleşme: saf Python
+    @abstractmethod
+    def alan(self): ...
+    @abstractmethod
+    def ciz(self, p, w, h): ...
+
+class Kare(Sekil):
+    renk = "#7dd3fc"
+    def __init__(self, a):
+        self.a = a
+    def alan(self):
+        return self.a ** 2
+    def ciz(self, p, w, h):
+        p.drawRect(QRectF(.2*w, .2*h, .6*w, .6*h))
+
+if __name__ == "__main__":
+    print(Kare(3).alan())            # 9</code></pre></div></div>
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="app-frame"><div class="titlebar"><span class="adot" style="background:#ff5f56"></span><span
+                            class="adot" style="background:#ffbd2e"></span><span class="adot" style="background:#27c93f"></span><span
+                            class="atitle">Panel</span></div><img src="images/gui_proje_hedef.png" alt="Kare, Daire, Ucgen ve alanları"
+                            style="width:290px;"></div>
+                        <div class="concept-card" style="max-width:340px;text-align:left;">
+                            <h4>🎯 Hedef</h4>
+                            <p><code>Daire(1)</code>, <code>Ucgen(4, 5)</code> ekle; üçü <code>for</code>'la dönülen bir
+                                <code>Panel</code>'de dursun; çiz, alanları yaz: 9, 3.14, 10.0. ~40 dk.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 37. projekutu -->
+            <section>
+                <span class="chip mb-3" style="background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:#fda4af;">
+                    <i data-lucide="package" style="width:14px;height:14px;"></i> Proje · Widget Tarafı</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Kutu Şekli <span
+                        style="color:#93c5fd;">İçerir</span>, Şekil Olmaz</h2>
+                <div class="flex items-start justify-center gap-8">
+                    <div style="flex:1;max-width:660px;"><div class="kod-kutu"><span class="dosya">kutu.py</span>
+                        <pre class="long" style="font-size:0.32em;"><code class="language-python" data-trim data-line-numbers="1-5|7-10|11-16|18-24">import sys
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QPainter
+from PySide6.QtWidgets import QApplication, QWidget
+from sekiller import Kare
+
+class SekilKutusu(QWidget):          # has-a: Sekil'i İÇERİR
+    def __init__(self, sekil):
+        super().__init__()
+        self.sekil = sekil           # soyut türden bir nesne
+    def paintEvent(self, olay):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(self.sekil.renk))
+        self.sekil.ciz(p, self.width(), self.height())
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    kutu = SekilKutusu(Kare(3))
+    print(kutu.sekil.alan())         # 9
+    kutu.resize(160, 160)
+    kutu.show()
+    sys.exit(app.exec())</code></pre></div></div>
+                    <div class="grid gap-3 text-left" style="max-width:320px;">
+                        <div class="concept-card fragment fade-left"><h4>🧩 has-a</h4><p><code>SekilKutusu</code> bir
+                            <code>Sekil</code> <b>değil</b>, bir <code>Sekil</code> taşıyor. Tek metaclass, çatışma yok.</p></div>
+                        <div class="concept-card fragment fade-left"><h4>🔁 H4'le bağ</h4><p>16. satır polimorfik: kutu şeklin
+                            türünü bilmez, <code>ciz</code>'i çağırır; hangi şekilse onunki çalışır.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 38. adim -->
+            <section data-background-color="#020617">
+                <h2 class="text-3xl font-black mb-5 uppercase tracking-tighter text-white">Adım Adım Nasıl İlerleyeceksin?</h2>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight" style="max-width:1060px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>1 · Sözleşme <span class="ref">örnek: Slayt 16</span></h4><p><code>Sekil(ABC)</code>:
+                        <code>alan()</code> ve <code>ciz(p, w, h)</code> soyut. Test: <code>Sekil()</code> TypeError vermeli.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>2 · Şekiller <span class="ref">örnek: Slayt 36, H4</span></h4><p><code>Daire(r)</code> ve
+                        <code>Ucgen(t, h)</code>; her biri <code>renk</code> ve iki metodu yazsın (<code>p.drawEllipse</code>,
+                        <code>p.drawPolygon</code>).</p></div>
+                    <div class="concept-card it fragment fade-up"><h4>3 · Panel <span class="ref">örnek: Slayt 10</span></h4><p><code>Panel</code>
+                        şekilleri bir listede tutsun; <code>__iter__</code>'ı <code>yield</code> ile yaz. Test:
+                        <code>[s.alan() for s in panel]</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>4 · Pencere <span class="ref">örnek: Slayt 37</span></h4><p><code>for s in panel:</code>
+                        her şekle bir <code>SekilKutusu</code> ve altına bir <code>QLabel</code>: <code>f"alan = {s.alan()}"</code>.</p></div>
+                </div>
+                <p class="code-note mt-5 fragment fade-in" style="font-size:0.52em;">✅ Kontrol: <code>ciz</code>'i unutan bir şekil
+                    kurulurken <code>TypeError</code> vermeli; <code>list(panel)</code> iki kez çağrılınca ikisi de üç şekil dönmeli.</p>
+            </section>
+
+            <!-- 39. ileri -->
+            <section>
+                <h2 class="text-3xl font-black mb-6 uppercase tracking-tighter text-white">İleri Görevler <span
+                        style="color:#93c5fd;">Erken Bitirdiysen</span></h2>
+                <div class="grid grid-cols-3 gap-4 text-left">
+                    <div class="concept-card fragment fade-up"><h4>⭐ Soyut özellik</h4><p><code>@property</code> +
+                        <code>@abstractmethod</code> ile soyut bir <code>ad</code> özelliği: her şekil adını kendisi versin.</p></div>
+                    <div class="concept-card it fragment fade-up"><h4>⭐⭐ Sonraki düğmesi</h4><p>Tek kutu ve bir düğme: bir kez
+                        <code>it = iter(panel)</code>, her tıkta <code>next(it, None)</code> ile sıradaki şekil; bitince düğme
+                        kapansın (Slayt 12).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⭐⭐⭐ Protocol paneli</h4><p><code>Cizilebilir(Protocol)</code>
+                        tanımla; <code>SekilKutusu</code> ABC yerine bunu beklesin. Şekiller ABC'den türemesin.</p></div>
+                </div>
+                <p class="code-note mt-8 fragment fade-in">Hepsinde aynı soru: sözü kim veriyor, kim tutuyor, kim denetliyor?</p>
+            </section>
+
+            <!-- 40. sonraki -->
+            <section data-background-color="#020617">
+                <div class="flex flex-col items-center">
+                    <span class="chip mb-6"><i data-lucide="arrow-right-circle" style="width:14px;height:14px;"></i> Sonraki Hafta</span>
+                    <h2 class="text-4xl font-black mb-4 tracking-tighter text-white">İstisna Yönetimi <span class="grad-text">&amp;
+                        Hata Ayıklama</span></h2>
+                    <p class="code-note mb-6" style="max-width:800px;">Bu hafta onlarca <code>TypeError</code> ve bir
+                        <code>StopIteration</code> gördük. Gelecek hafta onları <b>yakalayacağız</b>: <code>try / except / finally</code>,
+                        kendi hata sınıflarımız ve bir Qt formunda kullanıcıya düzgün hata göstermek.</p>
+                    <a href="../index.html" class="nav-link">← Ders Ana Sayfası</a>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        initReveal({
+            transition: 'slide',
+            backgroundTransition: 'fade',
+            margin: 0.06,
+            slideNumber: 'c/t',
+            plugins: (typeof RevealHighlight !== 'undefined' ? [RevealHighlight] : [])
+        });
+    </script>
+    <script>
+        // ===== CANLI ETKİLEŞİMLER (Hafta 6) =====
+        (function () {
+            function stop(e) { e.stopPropagation(); }
+            function $(id) { return document.getElementById(id); }
+            function flash(el, ms) { if (!el) return; el.classList.add('active'); setTimeout(function () { el.classList.remove('active'); }, ms || 380); }
+            function bump(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+            // ---------------------------------------------------------------- Söz denetçisi (iletiler Python'dan)
+            (function () {
+                if (!$('dn-kur')) return;
+                var DENETCI = {"00": {"ok": false, "cikti": "TypeError: Can't instantiate abstract class Kare without an implementation for abstract methods 'alan', 'cevre'"}, "01": {"ok": false, "cikti": "TypeError: Can't instantiate abstract class Kare without an implementation for abstract method 'alan'"}, "10": {"ok": false, "cikti": "TypeError: Can't instantiate abstract class Kare without an implementation for abstract method 'cevre'"}, "11": {"ok": true, "cikti": "Kare: alan 9, çevre 12"}};
+                function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+                function satir(id, var_) { var el = $(id); el.style.opacity = var_ ? '1' : '0.3'; el.style.textDecoration = var_ ? 'none' : 'line-through'; }
+                function guncelle() { satir('dn-l1', $('dn-alan').checked); satir('dn-l2', $('dn-cevre').checked); }
+                ['dn-alan', 'dn-cevre'].forEach(function (id) {
+                    $(id).addEventListener('click', stop);
+                    $(id).addEventListener('change', function () { guncelle(); $('dn-out').innerHTML = '<span class="cm"># sınıf değişti; yeniden kurmayı dene</span>'; });
+                });
+                $('dn-kur').addEventListener('click', function (e) {
+                    stop(e); this.blur(); bump(this);
+                    var k = ($('dn-alan').checked ? '1' : '0') + ($('dn-cevre').checked ? '1' : '0');
+                    var d = DENETCI[k];
+                    $('dn-out').innerHTML = d.ok ? '<span class="ok">' + esc(d.cikti) + '</span>'
+                        : '<span class="bad">' + esc(d.cikti) + '</span>\n<span class="cm"># nesne hiç oluşmadı; ozet() çağrılamadı</span>';
+                });
+                guncelle();
+                $('dn-out').innerHTML = '<span class="cm"># kutuları işaretle, sonra butona bas</span>';
+            })();
+
+            // ---------------------------------------------------------------- Canlı YuvarlakButon: kim ne yaptı?
+            (function () {
+                if (!$('yb-btn')) return;
+                var acik = false, n = 0, timers = [];
+                function sifirla() { for (var i = 0; i < 4; i++) $('yb-l' + i).classList.remove('active'); }
+                $('yb-btn').addEventListener('click', function (e) {
+                    stop(e); this.blur();
+                    timers.forEach(clearTimeout); timers = []; sifirla();
+                    acik = !acik; n += 1;
+                    var btn = this;
+                    [0, 1, 2, 3].forEach(function (i) {
+                        timers.push(setTimeout(function () {
+                            sifirla(); $('yb-l' + i).classList.add('active');
+                            if (i === 1) $('yb-st').textContent = acik ? 'True' : 'False';
+                            if (i === 2) $('yb-n').textContent = n;
+                            if (i === 3) btn.classList.toggle('on', acik);
+                        }, 320 * i));
+                    });
+                    timers.push(setTimeout(sifirla, 320 * 4 + 500));
+                });
+            })();
+
+            // ---------------------------------------------------------------- Arayüz tablosu (isinstance sonuçları Python'dan)
+            (function () {
+                if (!$('ay-tab')) return;
+                var VERI = {"sira": ["Zamanlayici()", "SayacButonu()", "QPushButton()", "Takim([...])", "[1, 2, 3]", "iter([1, 2, 3])", "geri_say(3)", "42"], "tab": {"Zamanlayici()": {"Artirilabilir": true, "Sized": false, "Iterable": false, "Iterator": false}, "SayacButonu()": {"Artirilabilir": true, "Sized": false, "Iterable": false, "Iterator": false}, "QPushButton()": {"Artirilabilir": false, "Sized": false, "Iterable": false, "Iterator": false}, "Takim([...])": {"Artirilabilir": false, "Sized": true, "Iterable": true, "Iterator": false}, "[1, 2, 3]": {"Artirilabilir": false, "Sized": true, "Iterable": true, "Iterator": false}, "iter([1, 2, 3])": {"Artirilabilir": false, "Sized": false, "Iterable": true, "Iterator": true}, "geri_say(3)": {"Artirilabilir": false, "Sized": false, "Iterable": true, "Iterator": true}, "42": {"Artirilabilir": false, "Sized": false, "Iterable": false, "Iterator": false}}}, ARAYUZ = VERI.tab;
+                var NEDEN = {
+                    'Zamanlayici()': 'artir() var, atası yok: biçim uyuyor.\n__len__ / __iter__ yok.',
+                    'SayacButonu()': 'class SayacButonu(QPushButton) + artir():\nQt widget\'ı da olsa biçim uyuyor.',
+                    'QPushButton()': 'artir() yok; __len__ / __iter__ de yok.',
+                    'Takim([...])': '__len__ → Sized, __iter__ → Iterable.\n__next__ yok: kendisi Iterator değil (kitap).',
+                    '[1, 2, 3]': 'list de bir kitap: Sized ve Iterable,\nama Iterator değil.',
+                    'iter([1, 2, 3])': 'ayraç: __next__ var → Iterator.\nUzunluğu yok → Sized değil.',
+                    'geri_say(3)': 'üreteç: Python __iter__ + __next__ yazdı\n→ Iterator.',
+                    '42': 'int: dört sözün hiçbirini tutmuyor.'
+                };
+                var ad = ['Artirilabilir', 'Sized', 'Iterable', 'Iterator'];
+                function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+                var h = '<tr><th style="text-align:left;">nesne</th>' + ad.map(function (a) { return '<th>' + a + '</th>'; }).join('') + '</tr>';
+                VERI.sira.forEach(function (k) {
+                    h += '<tr data-k="' + esc(k).replace(/"/g, '&quot;') + '" style="cursor:pointer;"><td>' + esc(k) + '</td>' + ad.map(function (a) {
+                        return ARAYUZ[k][a] ? '<td class="t">✓</td>' : '<td class="f">✗</td>';
+                    }).join('') + '</tr>';
+                });
+                $('ay-tab').innerHTML = h;
+                $('ay-tab').querySelectorAll('tr[data-k]').forEach(function (tr) {
+                    tr.addEventListener('click', function (e) {
+                        stop(e);
+                        var k = tr.getAttribute('data-k');
+                        $('ay-tab').querySelectorAll('tr').forEach(function (r) { r.classList.toggle('sel', r === tr); });
+                        $('ay-head').textContent = '>>> x = ' + k;
+                        $('ay-out').innerHTML = ad.map(function (a) {
+                            var v = ARAYUZ[k][a];
+                            return ('isinstance(x, ' + a + ')').padEnd(29) + ' → ' + (v ? '<span class="ok">True</span>' : '<span class="bad">False</span>');
+                        }).join('\n') + '\n\n<span class="cm">' + esc(NEDEN[k] || '') + '</span>';
+                    });
+                });
+            })();
+
+            // ================================================================ Hafta 6 · iteratörler
+            function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+            function btn(el, fn) { el.addEventListener('click', function (e) { stop(e); this.blur(); fn.call(this, e); }); }
+
+            // ---------------------------------------------------------------- for'un perde arkası (sıra ve çıktılar gerçek izden)
+            (function () {
+                if (!$('pd-code')) return;
+                var A = [{"l": 2, "k": null, "out": "", "bad": false, "s": "Bir <b>Iterable</b>: içinde veri var ama sıra tutmaz."}, {"l": 3, "k": 0, "out": "", "bad": false, "s": "<b>iter(takim)</b> bir <b>iteratör</b> verdi; parmağı ilk elemanda. <code>for</code>'un ilk işi bu."}, {"l": 4, "k": 0, "out": "list_iterator", "bad": false, "s": "İteratörün türü <b>list_iterator</b>: listenin kendi okuyucusu."}, {"l": 5, "k": 1, "out": "Ali", "bad": false, "s": "<b>next(it)</b> sıradakini verdi, parmak bir adım ilerledi."}, {"l": 6, "k": 2, "out": "Ayşe", "bad": false, "s": "Yine <b>next(it)</b>: iteratör kaldığı yeri hatırlıyor."}, {"l": 7, "k": 3, "out": "Can", "bad": false, "s": "Son eleman verildi; parmak listenin sonunda."}, {"l": 8, "k": 3, "out": "StopIteration", "bad": true, "s": "Verecek bir şey kalmadı: <span class=\"bad\">StopIteration</span>. <code>for</code> bu sinyali görünce <b>sessizce durur</b>; elle çağırınca hatayı görürüz."}], adim = 0;
+                var kutu = $('pd-raf').children, ok = $('pd-ok').children;
+                function ciz() {
+                    var a = adim > 0 ? A[adim - 1] : null;
+                    $('pd-code').querySelectorAll('.tk-ln').forEach(function (ln) {
+                        var n = +ln.dataset.l, on = !!a && a.l === n, bitti = false;
+                        for (var i = 0; i < adim - 1; i++) if (A[i].l === n) bitti = true;
+                        ln.classList.toggle('on', on); ln.classList.toggle('done', bitti && !on);
+                    });
+                    var k = a ? a.k : null;
+                    for (var i = 0; i < kutu.length; i++) {
+                        kutu[i].style.opacity = adim >= 1 ? '1' : '0.25';
+                        kutu[i].classList.toggle('verildi', k !== null && i < k);
+                        kutu[i].classList.toggle('sirada', k !== null && i === k);
+                        kutu[i].classList.toggle('patla', !!a && !!a.bad && i === k);
+                        ok[i].classList.toggle('on', k !== null && i === k);
+                    }
+                    var out = [];
+                    for (var j = 0; j < adim; j++) if (A[j].out) out.push('<span class="' + (A[j].bad ? 'bad' : (j === adim - 1 ? 'yeni' : '')) + '">' + esc(A[j].out) + '</span>');
+                    $('pd-out').innerHTML = out.length ? out.join('\n') : '<span style="color:#64748b;"># henüz çıktı yok</span>';
+                    $('pd-say').innerHTML = a ? a.s : '<span style="color:#64748b;">▶ 1 adım ile satırları sırayla çalıştır; üstte iteratörün parmağını izle.</span>';
+                    $('pd-n').textContent = adim + '/' + A.length;
+                    $('pd-back').disabled = adim === 0; $('pd-step').disabled = adim === A.length;
+                }
+                btn($('pd-step'), function () { if (adim < A.length) { adim++; ciz(); } });
+                btn($('pd-back'), function () { if (adim > 0) { adim--; ciz(); } });
+                btn($('pd-reset'), function () { adim = 0; ciz(); });
+                ciz();
+            })();
+
+            // ---------------------------------------------------------------- yield nerede bekler? (sıra ve çıktılar gerçek izden)
+            (function () {
+                if (!$('bk-code')) return;
+                var A = [{"l": 9, "kim": "cagiran", "d": "kuruldu", "out": "", "s": "<b>g = uret()</b>: üreteç nesnesi kuruldu, ama gövdeden <b>tek satır</b> çalışmadı."}, {"l": 10, "kim": "cagiran", "d": "kuruldu", "out": "üreteç kuruldu", "s": "Çağıran kendi işini yapıyor; üreteç hâlâ başlamadı."}, {"l": 11, "kim": "cagiran", "d": "uyanıyor", "out": "", "s": "<b>next(g)</b>: üreteç ilk kez uyanıyor."}, {"l": 2, "kim": "uretec", "d": "çalışıyor", "out": "  gövde başladı", "s": "Gövde ilk satırından başladı."}, {"l": 3, "kim": "uretec", "d": "beklemede · satır 3", "out": "A", "s": "<b>yield \"A\"</b>: değeri verdi ve <b>burada bekliyor</b>. Çağıranın <code>print</code>'i A'yı yazdı."}, {"l": 12, "kim": "cagiran", "d": "beklemede · satır 3", "out": "", "s": "İkinci <b>next(g)</b>: kaldığı yerden devam etsin."}, {"l": 4, "kim": "uretec", "d": "çalışıyor", "out": "  devam ediyor", "s": "Satır 4'ten <b>devam</b>: baştan başlamadı."}, {"l": 5, "kim": "uretec", "d": "beklemede · satır 5", "out": "B", "s": "<b>yield \"B\"</b>: yine verdi, yine bekliyor."}, {"l": 13, "kim": "cagiran", "d": "beklemede · satır 5", "out": "", "s": "Üçüncü <b>next(g)</b>."}, {"l": 6, "kim": "uretec", "d": "bitti", "out": "  gövde bitti", "s": "Gövde sona erdi; artık verecek değer yok."}, {"l": 13, "kim": "cagiran", "d": "bitti", "out": "StopIteration", "bad": true, "s": "Gövde bitince Python <span class=\"bad\">StopIteration</span>'ı kendisi fırlatır; <code>for</code> olsaydı sessizce dururdu."}], adim = 0;
+                function sinif(d) { return d.indexOf('beklemede') === 0 ? 'bekliyor' : (d === 'bitti' ? 'bitti' : (d === 'kuruldu' ? '' : 'calisiyor')); }
+                function ciz() {
+                    var a = adim > 0 ? A[adim - 1] : null;
+                    var bekleyen = (a && a.d.indexOf('beklemede') === 0) ? +a.d.replace(/\D/g, '') : null;
+                    $('bk-code').querySelectorAll('.tk-ln').forEach(function (ln) {
+                        var n = +ln.dataset.l, on = !!a && a.l === n;
+                        ln.classList.toggle('on', on); ln.classList.toggle('g', on && a.kim === 'uretec');
+                        ln.classList.toggle('wait', bekleyen === n && !on);
+                    });
+                    $('bk-d').textContent = a ? a.d : 'henüz yok'; $('bk-d').className = 'durum ' + (a ? sinif(a.d) : '');
+                    var out = [];
+                    for (var j = 0; j < adim; j++) if (A[j].out) {
+                        var c = A[j].bad ? 'bad' : (A[j].kim === 'uretec' && A[j].out.indexOf('  ') === 0 ? 'c-it' : (j === adim - 1 ? 'yeni' : ''));
+                        out.push('<span class="' + c + '">' + esc(A[j].out) + '</span>');
+                    }
+                    $('bk-out').innerHTML = out.length ? out.join('\n') : '<span style="color:#64748b;"># henüz çıktı yok</span>';
+                    $('bk-say').innerHTML = a ? a.s : '<span style="color:#64748b;">▶ 1 adım: önce çağıran çalışır; üreteç ilk next()\'te uyanır.</span>';
+                    $('bk-n').textContent = adim + '/' + A.length;
+                    $('bk-back').disabled = adim === 0; $('bk-step').disabled = adim === A.length;
+                }
+                btn($('bk-step'), function () { if (adim < A.length) { adim++; ciz(); } });
+                btn($('bk-back'), function () { if (adim > 0) { adim--; ciz(); } });
+                btn($('bk-reset'), function () { adim = 0; ciz(); });
+                ciz();
+            })();
+
+            // ---------------------------------------------------------------- Qt: her tıkta next() (metinler gezgin.py'den)
+            (function () {
+                if (!$('gz-btn')) return;
+                var SEKILLER = ["Kare · alan 9", "Daire · alan 3.14", "Ucgen · alan 10.0"], i = 0, log = [];
+                function yaz() { $('gz-log').innerHTML = log.length ? log.join('\n') : '<span style="color:#64748b;"># henüz tıklanmadı</span>'; }
+                btn($('gz-btn'), function () {
+                    if (this.disabled) return; bump(this);
+                    var v = i < SEKILLER.length ? SEKILLER[i] : null; i++;
+                    if (v === null) { this.textContent = 'Bitti'; this.disabled = true;
+                        log.push('next(self.gen, None) → <span class="bad">None</span>  · düğme kapandı'); }
+                    else { this.textContent = v; log.push('next(self.gen, None) → <span class="yeni">' + esc("'" + v + "'") + '</span>'); }
+                    yaz();
+                });
+                btn($('gz-reset'), function () { i = 0; log = []; $('gz-btn').disabled = false; $('gz-btn').textContent = 'Sonraki ▶'; yaz(); });
+                yaz();
+            })();
+
+            // Mini quizler
+            document.querySelectorAll('.quiz').forEach(function (q) {
+                var fb = q.querySelector('.quiz-fb');
+                q.querySelectorAll('.quiz-opt').forEach(function (opt) {
+                    opt.addEventListener('click', function (e) {
+                        stop(e);
+                        if (q.classList.contains('answered')) return;
+                        q.classList.add('answered');
+                        q.querySelectorAll('.quiz-opt').forEach(function (o) { if (o.dataset.correct === '1') o.classList.add('correct'); });
+                        if (opt.dataset.correct === '1') { fb.textContent = '✅ ' + (q.dataset.ok || 'Doğru!'); fb.style.color = '#86efac'; }
+                        else { opt.classList.add('wrong'); fb.textContent = '❌ ' + (q.dataset.no || 'Doğru cevap yeşil işaretlendi.'); fb.style.color = '#fca5a5'; }
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
