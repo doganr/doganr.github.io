@@ -1,44 +1,1232 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yapay Sinir Ağları 12. Hafta - Reveal.js</title>
+    <title>Yapay Sinir Ağları 12. Hafta — LVQ ve Kümeleme</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/slides-common.css">
+    <style>
+        .math-box { background: rgba(147, 197, 253, 0.06); border: 1px solid rgba(147, 197, 253, 0.22);
+            border-radius: 16px; padding: 12px 22px; margin: 0 auto; }
+        .katex { color: #e8eefc; }
+        .math-box { font-size: 0.6em; }
+        .math-box .katex-display { margin: 0.2em 0; }
+        .svg-wrap { max-width: 940px; margin: 0 auto; }
+        .svg-wrap svg { width: 100%; height: auto; }
+        .dtab { border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 0.5em; }
+        .dtab th, .dtab td { border: 1px solid rgba(255,255,255,0.12); padding: 5px 14px; color: #e2e8f0; text-align: left; }
+        .dtab th { color: #93c5fd; background: rgba(96,165,250,0.08); }
+        .dtab td.ok { color: #86efac; font-weight: 800; }
+        .dtab td.bad { color: #fca5a5; }
+        .dtab.nowrap-t td, .dtab.nowrap-t th { white-space: nowrap; padding: 4px 12px; }
+        .reveal pre code .hljs-comment { color: #a8b3c7; font-style: normal; }
+        .runbtn { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.5em; cursor: pointer;
+            background: rgba(108,99,255,0.16); color: #c7d2fe; border: 1px solid #6c63ff; border-radius: 999px;
+            padding: 6px 16px; transition: background 0.15s; }
+        .runbtn:hover { background: rgba(108,99,255,0.32); }
+        .runbtn.on { background: #6c63ff; color: #fff; }
+        .play-row { display: grid; grid-template-columns: 74px 1fr 58px; align-items: center; gap: 10px; margin: 5px 0; }
+        .play-row label { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.52em;
+            color: #c4b5fd; text-align: left; }
+        .play-row input[type=range] { width: 100%; accent-color: #6c63ff; }
+        .play-row .val { font-family: 'JetBrains Mono', monospace; font-size: 0.52em; color: #e2e8f0; text-align: right; }
+        .wk { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: #0b1020;
+            background: #93c5fd; border-radius: 6px; padding: 0 6px; font-weight: 800; }
+        .cite { font-family: 'JetBrains Mono', monospace; font-size: 0.42em; color: #64748b; line-height: 1.5; }
+        .cards-tight .concept-card { padding: 12px 16px; }
+        .cards-tight .concept-card h4 { font-size: 0.66em; margin-bottom: 3px; }
+        .cards-tight .concept-card p { font-size: 0.54em; line-height: 1.45; }
+        .cards-mini .concept-card { padding: 10px 14px; }
+        .cards-mini .concept-card h4 { font-size: 0.6em; }
+        .cards-mini .concept-card p { font-size: 0.48em; line-height: 1.45; }
+        .cards-xs .concept-card { padding: 8px 14px; }
+        .cards-xs .concept-card h4 { font-size: 0.52em; margin-bottom: 2px; }
+        .cards-xs .concept-card p { font-size: 0.43em; line-height: 1.42; }
+        .w8quiz .quiz { margin-bottom: 4px; }
+        .w8quiz .quiz-q { font-size: 0.56em; margin-bottom: 5px; }
+        .w8quiz .quiz-opt { padding: 6px 13px; margin-bottom: 4px; font-size: 0.52em; }
+        .w8quiz .quiz-fb { font-size: 0.48em; min-height: 1.2em; margin-top: 4px; }
+        #w8sum .concept-card { padding: 6px 14px; min-height: 0; }
+        #w8sum .concept-card p { font-size: 0.5em; line-height: 1.4; margin: 8px 0; }
+        /* okunuş notu: özel karakteri ilk gördükleri yerde */
+        .say { font-family: 'JetBrains Mono', monospace; font-size: 0.42em; color: #94a3b8; margin: -4px auto 10px; }
+        .say b { color: #fde047; font-size: 1.2em; font-weight: 700; } .say i { color: #e2e8f0; font-style: normal; }
+        .say .sp { color: #475569; margin: 0 6px; }
+        /* sembol ↔ sayı renkleri: w mavi, x mor, d yeşil, y sarı, η turuncu, r pembe, net camgöbeği */
+        .cw { color: #93c5fd; } .cx { color: #c4b5fd; } .cd { color: #86efac; } .cy { color: #fde047; }
+        .ce { color: #fdba74; } .cr { color: #f9a8d4; } .cn { color: #67e8f9; }
+        /* gizli katman çıktısı h: açık turkuaz */
+        .ch { color: #5eead4; }
+        /* adım adım paneli */
+        .st-math { font-family: 'JetBrains Mono', monospace; font-size: 0.37em; line-height: 1.55; color: #cbd5e1;
+            background: rgba(147,197,253,0.06); border: 1px solid rgba(147,197,253,0.22); border-radius: 12px;
+            padding: 8px 12px; min-height: 9.6em; }
+        .st-math b { color: #fff; } .st-math .g { color: #86efac; } .st-math .r { color: #fca5a5; }
+        .st-math .y { color: #fbbf24; } .st-math .m { color: #64748b; }
+        .reveal .st-eq { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 1em; }
+        .reveal .st-eq th { text-align: left; font-weight: 600; color: #64748b; padding: 0 6px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+        .reveal .st-eq td { padding: 1px 6px; vertical-align: top; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; }
+        .reveal .st-eq td:first-child { color: #e2e8f0; border-right: 1px solid rgba(255,255,255,0.12); }
+        .reveal .st-eq td:nth-child(2) { white-space: normal; }
+        .reveal .st-eq td:last-child { border-left: 1px solid rgba(255,255,255,0.12); }
+        .reveal .wro .dtab th, .reveal .wro .dtab td { padding: 3px 8px; }
+        /* sıkı kart: Reveal'in p / h4 boşluklarını daralt (yalnız gereken slaytlarda) */
+        .cmp .concept-card h4 { margin: 0 0 3px; } .cmp .concept-card p { margin: 0; }
+        /* karışıklık matrisi */
+        .cmx { border-collapse: collapse; margin: 0 auto; font-family: "JetBrains Mono", monospace; }
+        .cmx th, .cmx td { border: 1px solid rgba(255,255,255,0.14); padding: 6px 14px; text-align: center; color: #e2e8f0; }
+        .cmx th { color: #94a3b8; font-weight: 600; background: rgba(148,163,184,0.06); }
+        .cmx td.tp { background: rgba(52,211,153,0.16); color: #86efac; font-weight: 800; }
+        .cmx td.tn { background: rgba(52,211,153,0.08); color: #86efac; font-weight: 800; }
+        .cmx td.fp, .cmx td.fn { background: rgba(244,63,94,0.12); color: #fca5a5; font-weight: 800; }
+        .cmx small { display: block; font-size: 0.7em; font-weight: 400; color: #94a3b8; }
+        .reveal .st-eq tr.now td { background: rgba(251,191,36,0.08); }
+        /* elle hesap tablosu: ileri geçiş sütunları */
+        .hf { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 auto 10px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.48em; color: #e2e8f0; }
+        .hf .seg { padding: 5px 12px; border-radius: 10px; }
+        .hf .seg.fwd { border: 1px solid rgba(103,232,249,0.45); background: rgba(103,232,249,0.06); }
+        .hf .seg.out { border: 1px solid rgba(253,224,71,0.45); background: rgba(253,224,71,0.06); }
+        .hf .ar { color: #64748b; } .hf .ar.big { font-size: 1.3em; color: #94a3b8; }
+        .htab tr.grp th { font-size: 0.85em; letter-spacing: 0.04em; border-bottom: none; padding-bottom: 2px; }
+        .htab th.fwd { color: #67e8f9; border-bottom: 2px solid rgba(103,232,249,0.5) !important; }
+        .htab th.out { color: #fde047; border-bottom: 2px solid rgba(253,224,71,0.5) !important; }
+        .htab td.out { background: rgba(253,224,71,0.05); }
+        .htab tr.sum td { color: #86efac; font-weight: 700; background: rgba(34,197,94,0.06); }
+        /* etkileşimli tuval + panel düzeni */
+        .wbox { display: flex; gap: 22px; align-items: flex-start; justify-content: center; }
+        .wcv { border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); display: block; touch-action: none; }
+        .wpanel { text-align: left; }
+        .wbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+        .wbtns .runbtn { font-size: 0.4em; padding: 5px 12px; }
+        .wbtns .lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.36em; color: #64748b; align-self: center; margin-right: 2px; }
+        .wro { font-family: 'JetBrains Mono', monospace; font-size: 0.4em; color: #cbd5e1; line-height: 1.6;
+            background: rgba(147,197,253,0.06); border: 1px solid rgba(147,197,253,0.22); border-radius: 12px; padding: 8px 12px; }
+        .wro b { color: #fff; } .wro .g { color: #86efac; } .wro .r { color: #fca5a5; } .wro .y { color: #fde047; } .wro .m { color: #64748b; }
+        .wleg { font-family: 'JetBrains Mono', monospace; font-size: 0.34em; color: #94a3b8; margin-top: 6px; }
+        .wpanel .play-row { grid-template-columns: 150px 1fr 54px; }
+        .wpanel .play-row label { font-size: 0.42em; }
+        .wpanel .play-row .val { font-size: 0.42em; }
+        .wpanel .dtab { margin: 6px 0 0; }
+        /* widget altı not: sol alttaki slayt numarasına binmesin */
+        .reveal .slides section > p.wnote { max-width: 1010px; margin-left: auto; margin-right: auto; }
+        /* zaman çizelgesi kartları */
+        .yr { display: block; font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #fde047; font-size: 1.15em; margin-bottom: 2px; }
+        .duo { display: flex; gap: 14px; justify-content: center; align-items: flex-start; }
+        .duo .ttl { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.42em; margin-bottom: 4px; }
+        .nnsvg text { font-family: 'JetBrains Mono', monospace; }
+        /* Hafta 8 ekleri: harita kodu, matris vurguları, yatay quiz seçenekleri */
+        .cards-xs .concept-card p.rcode { font-family: 'JetBrains Mono', monospace; font-size: 0.38em; color: #fde047;
+            background: rgba(2,6,23,0.55); border-radius: 6px; padding: 3px 7px; margin-top: 6px; }
+        .cards-xs .concept-card p.rref { font-size: 0.36em; color: #93c5fd; margin-top: 4px; }
+        .reveal .dtab tr.now td { background: rgba(251,191,36,0.10); }
+        .cmx td.q { color: #64748b; }
+        .cmx td.dim { opacity: 0.35; }
+        .cmx td.hn { box-shadow: inset 0 0 0 3px #fde047; }
+        .cmx td.hd { box-shadow: inset 0 0 0 2px rgba(253,224,71,0.45); }
+        .w8quiz .quiz-opts { display: flex; gap: 6px; }
+        .reveal .wro .dtab { line-height: 1.3; }
+        .reveal .wro .dtab th, .reveal .wro .dtab td { padding: 2px 8px; }
+        .w8quiz .quiz-opts .quiz-opt { width: auto; flex: 1 1 0; margin-bottom: 0; text-align: center; }
+        .en { color: #94a3b8; font-style: italic; font-weight: 400; }
+        .dtab th .en { font-size: 0.85em; }
+        /* Hafta 12: sınıf renkleri (mavi, gül, turkuaz), prototip w sarı */
+        .k0 { color: #60a5fa; } .k1 { color: #fb7185; } .k2 { color: #2dd4bf; } .cpw { color: #fde047; }
+        .reveal p.ttl { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.42em; margin: 0 0 4px; text-align: center; }
+        .reveal .math-box { width: fit-content !important; max-width: 1160px !important; margin-left: auto !important; margin-right: auto !important; }
+        .reveal .dtab.fitw { font-size: 0.37em !important; }
+        .reveal .dtab.fitw th, .reveal .dtab.fitw td { padding: 4px 9px; }
+        .reveal .dtab td.num, .reveal .dtab th.num { text-align: right; }
+        .reveal .dtab tr.hl td { background: rgba(250,204,21,0.08); }
+    </style>
 </head>
+
 <body>
+
     <div class="reveal">
         <img src="../images/logo.png" class="watermark" alt="Logo">
         <div class="slides">
-            <section data-background-color="#020617">
-                <div class="glow-sphere" style="width: 600px; height: 600px; top: -10%; left: -10%; background: #1e3a8a;"></div>
-                <div class="glow-sphere" style="width: 500px; height: 500px; bottom: -10%; right: -10%; background: #881337; animation-delay: -5s;"></div>
-                <div class="flex flex-col items-center">
-                    <span class="week-number text-lg mb-4">Hafta 12</span>
-                    <h1 class="text-5xl md:text-6xl mb-6 leading-tight font-extrabold tracking-tighter text-white">Öğrenmeli Vektör Kuantalama (LVQ)</h1>
-                    <div class="h-1 w-20 bg-gradient-to-r from-blue-700 to-rose-900 rounded-full mb-8"></div>
-                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Yapay Sinir Ağları · YPZ312</p>
+            <!-- 1. KAPAK -->
+            <section data-background-gradient="radial-gradient(circle at 50% 38%, #0b1327 0%, #020617 72%)">
+                <div class="glow-sphere" style="width: 620px; height: 620px; top: -12%; left: -12%; background: #1e3a8a;"></div>
+                <div class="glow-sphere" style="width: 520px; height: 520px; bottom: -12%; right: -12%; background: #881337; animation-delay: -5s;"></div>
+                <div class="oop-field">
+                    <span class="oop-tok" style="top:15%;left:9%;">± η(x − w)</span>
+                    <span class="oop-tok" style="top:70%;left:12%;animation-delay:-3s;">prototip</span>
+                    <span class="oop-tok" style="top:27%;right:10%;animation-delay:-6s;">Voronoi</span>
+                    <span class="oop-tok" style="top:64%;right:13%;animation-delay:-2s;">k-means++</span>
+                    <span class="oop-tok" style="top:13%;right:31%;animation-delay:-8s;">silüet</span>
+                    <span class="oop-tok" style="bottom:13%;left:33%;animation-delay:-5s;">K = ?</span>
+                    <span class="oop-tok" style="top:45%;left:5%;animation-delay:-7s;">J = Σ‖x − c‖²</span>
+                    <span class="oop-tok" style="bottom:17%;right:31%;animation-delay:-4s;">ölü prototip</span>
+                </div>
+                <div class="flex flex-col items-center" style="position:relative;z-index:5;">
+                    <span class="week-number text-base mb-5">Yapay Sinir Ağları · Hafta 12</span>
+                    <div class="cover-icon mb-6"><i data-lucide="target" style="width:54px;height:54px;"></i></div>
+                    <h1 class="mb-4 leading-tight font-black tracking-tighter text-white">LVQ ve <span
+                            class="grad-text">Kümeleme</span></h1>
+                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Öğretmenli Rekabet · Prototip · k-means ·
+                        Küme Kalitesi</p>
+                    <div class="code-tagline mt-6"><span class="blink">▌</span><span>w ← w <span style="color:#86efac;">+</span>/<span
+                            style="color:#fca5a5;">−</span> η (x − w)
+                        &nbsp;<span style="color:#475569;"># doğru türse yaklaş, yanlışsa uzaklaş</span></span></div>
                 </div>
             </section>
+            <!-- 2. BU HAFTA -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="route" style="width:14px;height:14px;"></i> Bu Hafta</span>
+                <h2 class="text-3xl font-black mb-3 uppercase tracking-tighter text-white">Prototiple <span
+                        class="code-note">Düşünmek</span></h2>
+                <p class="code-note mb-4">H10'dan beri ağın içinde “merkez” dediğimiz vektörler var. Bu hafta onlara doğrudan
+                    <b>prototip</b> diyoruz: bir sınıfın ya da bir kümenin temsilcisi. Yeni bir x, en yakın prototipin cevabını alır.
+                    İki soru: etiket varken prototipi nasıl öğretiriz, etiket yokken nasıl buluruz?</p>
+                <div class="grid grid-cols-4 gap-3 text-left cards-tight">
+                    <div class="concept-card fragment fade-up"><h4>🎯 1 · LVQ</h4><p>Kazanan prototip doğru türdeyse yaklaşır, yanlış
+                        türdeyse uzaklaşır. Gradyan yok, tek satırlık kural.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⚠️ 2 · Tuzaklar</h4><p>Kötü başlangıç, sabit η, veriden itilip
+                        ölen prototip. Iris'te etiket ne kazandırır?</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧩 3 · Kümeleme</h4><p>Etiket yoksa: k-means'in amacı J, iki adımı,
+                        yerel minimum ve k-means++ başlangıcı.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.35);"><h4>📏 4 · Ne kadar iyi?</h4><p>J,
+                        silüet, saflık: önce formül ve elle örnek. Sonra K seçimi ve hiyerarşik kümeleme.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.5em;">🗺️ H3 Hebb → H10 k-means ile merkez → H11 SOM →
+                    <b>H12 LVQ ve kümeleme</b> → H13 Hopfield ve ART. Hepsi bir arada kod: Slayt 19.</p>
+            </section>
+            <!-- 3. HATIRLA -->
             <section data-background-color="#020617">
-                <div class="glass-card items-center text-center mx-auto p-10" style="max-width: 640px;">
-                    <i data-lucide="hammer" class="text-rose-500 mb-4" style="width: 48px; height: 48px;"></i>
-                    <h2 class="text-3xl font-black text-white mb-4">İçerik Yakında</h2>
-                    <p class="bio-text mb-6">Bu haftanın slayt içeriği hazırlanmaktadır ve dönem boyunca güncellenecektir.</p>
+                <span class="chip mb-3"><i data-lucide="history" style="width:14px;height:14px;"></i> Hatırla · Hafta 3, 10, 11</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Hep Aynı <span
+                        class="code-note">Hareket</span></h2>
+                <div class="math-box mb-3">\[ \Delta\mathbf{w} = \eta \cdot r \cdot \mathbf{x} \qquad\longrightarrow\qquad
+                    \Delta\mathbf{w}_{j^*} = \eta\,(\mathbf{x} - \mathbf{w}_{j^*}) \]</div>
+                <p class="say">🔈 okunuş: <b>r</b> öğrenme sinyali (H3 · Slayt 5)<span class="sp">·</span><b>j*</b> “je yıldız”: kazanan, x'e
+                    en yakın nöron<span class="sp">·</span>sağdaki: kazananı x'e doğru bir adım çek</p>
+                <div class="grid grid-cols-3 gap-4 text-left cards-mini mt-3" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card" style="border-color:rgba(52,211,153,0.45);"><h4>🧲 H3 · Hebb</h4>
+                        <p>Etiket yok: ağırlık, girdiyle çıktının uyumunu pekiştirir. Doğru mu yanlış mı bilmez.</p></div>
+                    <div class="concept-card" style="border-color:rgba(147,197,253,0.45);"><h4>📍 H10 · k-means ile merkez</h4>
+                        <p>RBF'nin tümseklerini verinin olduğu yere koyduk (H10 · Slayt 13). Etiket yalnız çıkış denklemine girdi.</p></div>
+                    <div class="concept-card" style="border-color:rgba(251,191,36,0.45);"><h4>🗺️ H11 · Rekabet ve SOM</h4>
+                        <p>Kazanan x'e yaklaşır (komşularıyla). Iris haritası türleri etiket görmeden %96.7 saflıkla ayırdı.</p></div>
+                </div>
+                <p class="code-note mt-3 fragment fade-in" style="font-size:0.5em;">Üçünde de öğretmen yoktu. Etiket elimizde olsaydı? Aynı
+                    kazanan, ama <b>işaretli</b> adım: doğru türse yaklaş, yanlış türse uzaklaş.</p>
+            </section>
+            <!-- 4. LVQ KURALI -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="target" style="width:14px;height:14px;"></i> Kuram · LVQ1</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Öğretmenli <span class="code-note">Rekabet</span></h2>
+                <div class="math-box">\[ j^* = \arg\min_j \lVert \mathbf{x} - \mathbf{w}_j \rVert,\qquad
+                    \mathbf{w}_{j^*} \leftarrow \mathbf{w}_{j^*} + s\,\eta(t)\,(\mathbf{x} - \mathbf{w}_{j^*}),\qquad
+                    s = \begin{cases} +1 & \ell_{j^*} = d \\ -1 & \ell_{j^*} \neq d \end{cases} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b class="cpw">w<sub>j</sub></b> j. prototip <span class="en">(codebook vector)</span><span
+                        class="sp">·</span><b>ℓ<sub>j</sub></b> “le”: prototipin türü, baştan biz veririz<span class="sp">·</span><b>d</b> örneğin
+                    türü<span class="sp">·</span><b>s</b> işaret: doğruysa yaklaş, yanlışsa uzaklaş<span class="sp">·</span><b>η(t)</b> zamanla
+                    azalan adım</p>
+                <div class="grid grid-cols-4 gap-3 text-left cards-xs mt-2" style="max-width:1160px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🏆 Yalnız kazanan</h4><p>Her örnekte tek prototip kıpırdar: x'e en
+                        yakın olan. Diğerleri yerinde kalır (H11'in rekabeti).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🗳️ Karar</h4><p>y(x) = ℓ<sub>j*</sub>: en yakın prototipin türü.
+                        Sınır, farklı türden iki prototipin orta dikmesi: bölgeler Voronoi hücreleri.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧲 H3'ün kuralı</h4><p>Δw = η · r · x'te r = s ∈ {+1, −1}, girdi
+                        yerine fark (x − w). Etiket yalnız işareti belirler.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.45);"><h4>📛 Adı</h4><p>Öğrenen vektör
+                        nicemleme <span class="en">(learning vector quantization)</span>. Kohonen, SOM'u sınıflamaya uyarlarken önerdi.</p></div>
+                </div>
+                <p class="cite" style="font-size:0.32em;">Kohonen, T. (1990). The self-organizing map. Proc. IEEE 78(9), 1464–1480</p>
+            </section>
+            <!-- 5. KİM NEYİ ÖĞRENİR? -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i> Kuram · Parametreler ve Aktivasyon</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Kim Neyi <span class="code-note">Öğrenir?</span></h2>
+                <table class="dtab fitw" style="line-height:1.35;">
+                    <tr><th></th><th>ne yapar</th><th>nasıl belirlenir</th><th>eğitimde</th><th>RBF'deki karşılığı (H10)</th></tr>
+                    <tr><td class="cpw">w<sub>j</sub> prototip</td><td>türün temsilcisi, yeri</td><td>LVQ kuralı: işaretli adım</td><td>öğrenilir</td><td>merkez c<sub>j</sub> (orada etiketsiz)</td></tr>
+                    <tr><td>ℓ<sub>j</sub> türü</td><td>kazanınca verilecek cevap</td><td>biz atarız: her türe m prototip</td><td>sabit</td><td>çıkış ağırlığı w<sub>j</sub> (orada öğrenilir)</td></tr>
+                    <tr><td>K = m × tür</td><td>prototip sayısı</td><td>doğrulama seçer</td><td>sabit</td><td>tümsek sayısı K</td></tr>
+                    <tr><td>η(t)</td><td>adım boyu</td><td>azalan takvim, ör. η₀(1 − t/T)</td><td>sabit takvim</td><td>öğrenme oranı</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>⚡ Aktivasyon var mı?</h4><p>σ yok. Her nöronun “çıkışı” uzaklık
+                        ‖x − w<sub>j</sub>‖; en küçüğü kazanır, kazanan hepsini alır <span class="en">(winner-take-all)</span>. Çıkış:
+                        kazananın türü, basamak gibi kesin.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔗 Zincir kuralı var mı?</h4><p>LVQ1'de yok. Kural sezgisel: bir
+                        hatanın gradyanı olarak türetilmedi, argmin de türevlenmez. Bu yüzden hatayı küçülteceği garanti değil
+                        (Slayt 9).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📐 Gradyanlı akrabası</h4><p>GLVQ: μ = (d⁺ − d⁻) / (d⁺ + d⁻)
+                        maliyetini küçültür; d⁺ doğru türden, d⁻ yanlış türden en yakın prototipe uzaklık. Gradyanı LVQ'ya benzer bir
+                        çek–it adımı verir.</p></div>
+                </div>
+                <p class="cite" style="font-size:0.32em;">Sato, A. ve Yamada, K. (1995). Generalized learning vector quantization. NIPS 8, 423–429</p>
+            </section>
+            <!-- 6. ELLE LVQ -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="pencil" style="width:14px;height:14px;"></i> Sayısal Örnek · Elle</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">LVQ'yu Elle <span class="code-note">Çalıştır</span></h2>
+                <div class="wbox" style="align-items:center;">
+                    <svg viewBox="0 0 350 220" style="width:420px;height:264px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.12);border-radius:14px;"
+                        aria-label="İki prototip, iki örnek; birinci adımdan önce ve sonra sınır">
+                        <line x1="200" y1="0" x2="200" y2="220" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+                        <line x1="163.1" y1="0" x2="190.6" y2="220" stroke="#fde047" stroke-width="2"/>
+                        <line x1="100" y1="120" x2="60" y2="150" stroke="#fca5a5" stroke-width="1.5" marker-end="url(#ar12)"/>
+                        <line x1="60" y1="150" x2="95" y2="145" stroke="#86efac" stroke-width="1.5" marker-end="url(#ar12)"/>
+                        <defs><marker id="ar12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/></marker></defs>
+                        <rect x="93" y="113" width="14" height="14" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/>
+                        <rect x="292" y="112" width="16" height="16" fill="#fb7185"/>
+                        <rect x="53" y="143" width="14" height="14" fill="none" stroke="#60a5fa" stroke-width="2"/>
+                        <rect x="88" y="138" width="14" height="14" fill="#60a5fa"/>
+                        <circle cx="180" cy="60" r="5" fill="#fb7185"/><circle cx="130" cy="140" r="5" fill="#60a5fa"/>
+                        <text x="186" y="52" fill="#fda4af" font-size="12" font-family="JetBrains Mono, monospace">x₁ (B)</text>
+                        <text x="136" y="132" fill="#93c5fd" font-size="12" font-family="JetBrains Mono, monospace">x₂ (A)</text>
+                        <text x="104" y="108" fill="#93c5fd" font-size="12" font-family="JetBrains Mono, monospace">w_A</text>
+                        <text x="292" y="104" fill="#fda4af" font-size="12" font-family="JetBrains Mono, monospace">w_B</text>
+                        <text x="206" y="214" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">önce</text>
+                        <text x="120" y="14" fill="#fde047" font-size="11" font-family="JetBrains Mono, monospace">1. adımdan sonra</text>
+                    </svg>
+                    <div class="text-left" style="width:680px;">
+                        <p class="code-note" style="font-size:0.44em;margin:0 0 6px;"><b class="k0">w<sub>A</sub></b> = (0, 0) tür A,
+                            <b class="k1">w<sub>B</sub></b> = (2, 0) tür B, η = 0.5. Karşılaştırmak için uzaklığın karesi yeter.</p>
+                        <div class="concept-card fragment fade-up" style="padding:8px 14px;margin-bottom:6px;"><p style="font-size:0.42em;line-height:1.5;">
+                            <b>1 · x₁ = (0.8, 0.6), d = B.</b> ‖x₁ − w<sub>A</sub>‖² = 0.64 + 0.36 = <b>1.00</b>, ‖x₁ − w<sub>B</sub>‖² =
+                            1.44 + 0.36 = 1.80 → kazanan w<sub>A</sub>, türü A ≠ B: <span style="color:#fca5a5;">s = −1</span>.<br>
+                            w<sub>A</sub> ← (0, 0) − 0.5 · (0.8, 0.6) = <b>(−0.4, −0.3)</b>. Şimdi ‖x₁ − w<sub>A</sub>‖² = 1.44 + 0.81 = 2.25
+                            &gt; 1.80: x₁ artık B.</p></div>
+                        <div class="concept-card fragment fade-up" style="padding:8px 14px;margin-bottom:6px;"><p style="font-size:0.42em;line-height:1.5;">
+                            <b>2 · x₂ = (0.3, −0.2), d = A.</b> ‖x₂ − w<sub>A</sub>‖² = 0.49 + 0.01 = <b>0.50</b>, ‖x₂ − w<sub>B</sub>‖² =
+                            2.89 + 0.04 = 2.93 → kazanan w<sub>A</sub>, doğru: <span style="color:#86efac;">s = +1</span>.<br>
+                            w<sub>A</sub> ← (−0.4, −0.3) + 0.5 · (0.7, 0.1) = <b>(−0.05, −0.25)</b>. w<sub>B</sub> iki adımda da kıpırdamadı.</p></div>
+                        <p class="code-note fragment fade-in" style="font-size:0.42em;margin:0;">Uzaklaşmak sınırı taşıdı: kesikli orta dikme
+                            sarıya döndü, x₁ B tarafına geçti. Etiket hatayı ölçmedi, yalnız <b>yönü</b> seçti.</p>
+                    </div>
+                </div>
+            </section>
+            <!-- 7. ETKİLEŞİMLİ: LVQ -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Etkileşimli · LVQ1</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Prototipler <span class="code-note">Yer Değiştirsin</span></h2>
+                <div class="wbox">
+                    <div style="width:350px;flex:0 0 auto;">
+                        <canvas id="lv-cv" class="wcv" width="350" height="350" style="width:350px;height:350px;"
+                            aria-label="Üç türden 160 eğitim noktası, prototipler ve Voronoi bölgeleri"></canvas>
+                        <p class="wleg">● örnek · ■ prototip · zemin = karar bölgesi · ▸ tuval dışı</p>
+                    </div>
+                    <div class="wpanel" style="width:560px;">
+                        <div class="wbtns" id="lv-m"><span class="lbl">tür başına</span>
+                            <button type="button" class="runbtn" data-v="1">1</button><button type="button" class="runbtn on" data-v="2">2</button>
+                            <button type="button" class="runbtn" data-v="3">3</button></div>
+                        <div class="wbtns" id="lv-i"><span class="lbl">başlangıç</span>
+                            <button type="button" class="runbtn on" data-v="iyi">kendi türünden</button><button type="button" class="runbtn" data-v="kotu">yanlış türden</button></div>
+                        <div class="wbtns" id="lv-e"><span class="lbl">η</span>
+                            <button type="button" class="runbtn on" data-v="azalan">0.3 → 0 azalan</button><button type="button" class="runbtn" data-v="sabit">0.3 sabit</button></div>
+                        <div class="wbtns" id="lv-b"><span class="lbl">adım</span>
+                            <button type="button" class="runbtn" data-v="1">1 örnek</button><button type="button" class="runbtn" data-v="ep">1 epoch</button>
+                            <button type="button" class="runbtn" data-v="all">⏵ 30 epoch</button><button type="button" class="runbtn" data-v="reset">↺</button></div>
+                        <div class="wro" id="lv-out"></div>
+                        <svg id="lv-p" viewBox="0 0 540 110" style="width:540px;height:110px;display:block;margin-top:6px;" aria-label="Epoch başına eğitim doğruluğu"></svg>
+                    </div>
+                </div>
+                <p class="code-note wnote" style="font-size:0.42em;">Mavi türün (A) iki öbeği var. Tür başına 1, sonra 2 prototip deneyin. “Yanlış türden”: her prototip
+                    başka türün örneğinde başlar. Ölü: son epoch'ta hiç kazanmayan.</p>
+            </section>
+            <!-- 8. TUZAKLAR -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="triangle-alert" style="width:14px;height:14px;"></i> Kuram · Tuzaklar</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">İtilen Prototip <span class="code-note">Ölür</span></h2>
+                <table class="dtab fitw" style="line-height:1.35;">
+                    <tr><th>oyuncak veri, 30 epoch</th><th class="num">eğitim</th><th class="num">test</th><th class="num">ölü prototip</th><th class="num">en uzak prototip ‖w‖</th></tr>
+                    <tr class="hl"><td>2 / tür, kendi türünden, η azalan</td><td class="num">%95.6</td><td class="num">%93.1</td><td class="num">0 / 6</td><td class="num">1.82</td></tr>
+                    <tr><td>2 / tür, yanlış türden, η azalan</td><td class="num">%70.6</td><td class="num">%70.6</td><td class="num bad">3 / 6</td><td class="num bad">5.80</td></tr>
+                    <tr><td>2 / tür, yanlış türden, η sabit</td><td class="num">%50.0</td><td class="num">%50.0</td><td class="num bad">5 / 6</td><td class="num bad">22.97</td></tr>
+                    <tr><td>1 / tür, kendi türünden, η azalan</td><td class="num">%86.9</td><td class="num">%92.5</td><td class="num">0 / 3</td><td class="num">1.55</td></tr>
+                    <tr><td>1 / tür, kendi türünden, η sabit</td><td class="num">%70.6</td><td class="num">%72.5</td><td class="num">0 / 3</td><td class="num">2.28</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔁 İtme kısır döngüsü</h4><p>Yanlış yerdeki prototip komşu türün
+                        örneklerini kazanır, itilir; yine en yakın yabancı örneği kazanır, yine itilir. Veriden çıkınca bir daha kazanmaz: ölü.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🌊 Sabit η</h4><p>Son örnekler prototipi oradan oraya savurur; sonuç,
+                        hangi örnekte durduğunuza bağlı. Azalan η prototipi yavaş yavaş sabitler: %70.6 → %86.9.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🩹 Çare</h4><p>Başlangıcı her türün kendi örneklerinden (ya da tür
+                        içi k-means'ten) seç, η'yı azalt. GLVQ, LVQ'nun bu ıraksamasını bir maliyetle dizginlemek için önerildi.</p></div>
+                </div>
+                <p class="code-note mt-2" style="font-size:0.4em;">Verinin hiçbir noktası merkeze 2.48'den uzak değil. Satırları widget'ta tek tek
+                    deneyin (Slayt 7): aynı veri, aynı ayarlar.</p>
+            </section>
+            <!-- 9. IRIS: ETİKET NE KAZANDIRIR? -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="flower-2" style="width:14px;height:14px;"></i> Gerçek Veri · Iris</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Etiket Ne <span class="code-note">Kazandırır?</span></h2>
+                <table class="dtab fitw" style="line-height:1.35;">
+                    <tr><th>yöntem (standart ölçek, H11 ile aynı)</th><th class="num">prototip</th><th>tür etiketi</th><th class="num">150 çiçek<br>(eğitim = ölçüm)</th><th class="num">5 katlı ÇD<br>(test katı)</th></tr>
+                    <tr><td>k-means, K = 3, kümeye sonradan çoğunluk türü</td><td class="num">3</td><td>sonradan</td><td class="num">%83.3</td><td class="num">%83.3</td></tr>
+                    <tr><td>en yakın tür ortalaması (öğrenme yok)</td><td class="num">3</td><td>eğitimde</td><td class="num">%85.3</td><td class="num">%86.0</td></tr>
+                    <tr><td>LVQ1, 1 / tür <span class="m" style="color:#64748b;">(başlangıçta %90.0)</span></td><td class="num">3</td><td>eğitimde</td><td class="num bad">%86.7</td><td class="num">%85.3</td></tr>
+                    <tr class="hl"><td>LVQ1, 2 / tür</td><td class="num">6</td><td>eğitimde</td><td class="num">%96.0</td><td class="num">%95.3</td></tr>
+                    <tr class="hl"><td>LVQ1, 3 / tür</td><td class="num">9</td><td>eğitimde</td><td class="num">%96.7</td><td class="num">%95.3</td></tr>
+                    <tr><td>SOM 8 × 8 (H11), nörona sonradan çoğunluk türü</td><td class="num">64</td><td>sonradan</td><td class="num">%96.7</td><td class="num">%96.0</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>📦 Aynı doğruluk, az prototip</h4><p>Iris'te etiket doğruluğu
+                        artırmadı: SOM zaten %96. Kazanç: 64 nöronun işini 6–9 prototip yapıyor; her biri okunabilir bir “tipik çiçek”.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧩 3 küme ≠ 3 tür</h4><p>k-means versicolor ile virginica'yı
+                        ayıramıyor. Etiketsiz yöntem geometriyi bulur; “tür” bilgisini ancak etiket taşır.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⚠️ LVQ1 hatayı küçültmez</h4><p>Tür başına 1 prototip: başlangıç %90.0,
+                        eğitimden sonra %86.7. Kural sezgisel (Slayt 5); örtüşen iki türün sınırı tek prototipe sığmıyor.</p></div>
+                </div>
+                <p class="code-note mt-1" style="font-size:0.36em;">LVQ1: η 0.1 → 0, 50 epoch, başlangıç her türün ilk m örneği (Slayt 19) · SOM: H11'in
+                    ayarları · ÇD: türleri dengeli 5 kat, ortalama.</p>
+            </section>
+            <!-- 10. KÜMELEME: k-means'in AMACI -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="shapes" style="width:14px;height:14px;"></i> Kuram · Kümeleme</span>
+                <h2 class="text-2xl font-black mb-1 uppercase tracking-tighter text-white">Etiket Yoksa: <span class="code-note">k-means'in Amacı</span></h2>
+                <div class="math-box" style="padding:0 22px;">\[ J(\mathbf{c}, k) = \textstyle\sum_{i=1}^{n} \lVert \mathbf{x}_i - \mathbf{c}_{k(i)} \rVert^2 \]</div>
+                <p class="say" style="margin-top:2px;">🔈 okunuş: <b>c<sub>j</sub></b> j. kümenin merkezi<span class="sp">·</span><b>k(i)</b> i. noktanın kümesi<span
+                        class="sp">·</span><b>J</b> küme içi kareler toplamı <span class="en">(inertia)</span></p>
+                <div class="grid gap-3 text-left mt-2" style="grid-template-columns:5fr 7fr;max-width:1140px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up" style="padding:8px 16px;"><h4 style="font-size:0.52em;">① ata: c sabit, k değişir</h4>
+                        <div style="font-size:0.52em;">\[ k(i) = \arg\min_j \lVert \mathbf{x}_i - \mathbf{c}_j \rVert^2 \]</div>
+                        <p style="font-size:0.4em;line-height:1.35;margin:0;">Her terim yalnız kendi k(i)'sine bağlı: en yakın merkez onu küçültür.</p></div>
+                    <div class="concept-card fragment fade-up" style="padding:8px 16px;"><h4 style="font-size:0.52em;">② güncelle: k sabit, c değişir</h4>
+                        <div style="font-size:0.52em;">\[ \frac{\partial J}{\partial \mathbf{c}_j} = -2\sum_{k(i)=j}(\mathbf{x}_i - \mathbf{c}_j) = 0
+                            \;\Rightarrow\; \mathbf{c}_j = \frac{1}{n_j}\sum_{k(i)=j}\mathbf{x}_i \]</div>
+                        <p style="font-size:0.4em;line-height:1.35;margin:0;">Kareler toplamını en küçük yapan nokta ortalama (n<sub>j</sub>: kümedeki nokta sayısı).</p></div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🛑 Neden durur?</h4><p>İki adım da J'yi artırmaz; atama sayısı sonlu.
+                        Atamalar değişmeyince durur (Lloyd, 1957).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🕳️ Ama nerede?</h4><p>Bir yerel minimumda; hangisinde olduğu
+                        başlangıca bağlı (Slayt 11).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧲 LVQ'nun akrabası</h4><p>Örnek örnek: c ← c + η(x − c). H11'in
+                        rekabeti: s hep +1 olan LVQ (MacQueen, 1967).</p></div>
+                </div>
+                <p class="cite" style="font-size:0.3em;">Lloyd (1982; 1957 raporu) IEEE Trans. Inf. Theory 28(2), 129–137 · MacQueen (1967) 5th Berkeley Symp. 1, 281–297</p>
+            </section>
+            <!-- 11. ETKİLEŞİMLİ: K-MEANS -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="locate-fixed" style="width:14px;height:14px;"></i> Etkileşimli · k-means</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Başlangıç <span class="code-note">Sonucu Belirler</span></h2>
+                <div class="wbox">
+                    <div style="width:360px;flex:0 0 auto;">
+                        <canvas id="km-cv" class="wcv" width="360" height="360" style="width:360px;height:360px;"
+                            aria-label="Beş öbekten 120 nokta, k-means kümeleri ve merkezleri"></canvas>
+                        <p class="wleg">renk = küme · ✚ merkez · ince çizgi = merkezin yolu · ☆ başlangıç noktası</p>
+                    </div>
+                    <div class="wpanel" style="width:570px;">
+                        <div class="wbtns" id="km-i"><span class="lbl">başlangıç</span>
+                            <button type="button" class="runbtn on" data-v="rand">rastgele 5 nokta</button><button type="button" class="runbtn" data-v="pp">k-means++</button></div>
+                        <div class="wbtns" id="km-s"><span class="lbl">tohum</span>
+                            <button type="button" class="runbtn" data-v="1">1</button><button type="button" class="runbtn" data-v="2">2</button>
+                            <button type="button" class="runbtn on" data-v="3">3</button><button type="button" class="runbtn" data-v="4">4</button>
+                            <button type="button" class="runbtn" data-v="5">5</button><button type="button" class="runbtn" data-v="6">6</button>
+                            <button type="button" class="runbtn" data-v="7">7</button><button type="button" class="runbtn" data-v="8">8</button></div>
+                        <div class="wbtns" id="km-b"><span class="lbl">adım</span>
+                            <button type="button" class="runbtn" data-v="ata">① ata</button><button type="button" class="runbtn" data-v="gun">② güncelle</button>
+                            <button type="button" class="runbtn" data-v="play">⏵ durana kadar</button><button type="button" class="runbtn" data-v="reset">↺</button></div>
+                        <div class="wro" id="km-out"></div>
+                        <svg id="km-j" viewBox="0 0 540 120" style="width:540px;height:120px;display:block;margin-top:6px;" aria-label="Adım adım J"></svg>
+                    </div>
+                </div>
+                <p class="code-note wnote" style="font-size:0.42em;">5 öbek × 24 nokta, K = 5; sağ alttaki iki öbek birbirine yakın. Etiket yok.
+                    Tohum 3 ile başlayın: iki merkez bir öbeği paylaşıyor, iki öbek tek merkezde kalıyor.</p>
+            </section>
+            <!-- 12. K-MEANS++ -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Kuram · Başlangıç</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">k-means++: <span class="code-note">Uzağı Seç</span></h2>
+                <div class="math-box">\[ P(\mathbf{x}_i \text{ sıradaki merkez}) = \frac{D(\mathbf{x}_i)^2}{\sum_{l=1}^{n} D(\mathbf{x}_l)^2} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>D(x)</b> x'ten, şimdiye dek seçilen en yakın merkeze uzaklık<span class="sp">·</span>1. merkez rastgele;
+                    sonrakiler zarla, uzak noktanın şansı büyük<span class="sp">·</span>seçilmişte D = 0</p>
+                <table class="dtab fitw mt-2" style="line-height:1.35;">
+                    <tr><th>öbek verisi, 200 tohum</th><th class="num">K = 4: ortalama J</th><th class="num">en iyi J'yi bulan</th><th class="num">K = 5: ortalama J</th><th class="num">en iyi J'yi bulan</th></tr>
+                    <tr><td>rastgele K nokta</td><td class="num">58.71</td><td class="num">%57.5</td><td class="num">35.35</td><td class="num">%46.5</td></tr>
+                    <tr class="hl"><td>k-means++</td><td class="num">43.28</td><td class="num">%86.0</td><td class="num">28.13</td><td class="num">%62.5</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🎲 Neden işe yarar?</h4><p>Widget'taki hatanın kaynağı iki merkezin
+                        aynı öbeğe düşmesiydi (Slayt 11). Uzak noktayı tercih etmek bunu seyrekleştirir, ama yasaklamaz.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📜 Garanti</h4><p>Beklenen J, en iyi kümelemenin O(log K) katını aşmaz
+                        (Arthur ve Vassilvitskii, 2007). scikit-learn KMeans'in varsayılanı: <code>init='k-means++'</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔁 Yine de</h4><p>K = 5'te denemelerin %37.5'i yerel minimumda kalıyor.
+                        Pratik: birkaç başlangıç dene, en küçük J'yi tut.</p></div>
+                </div>
+                <p class="cite" style="font-size:0.32em;">Arthur, D. ve Vassilvitskii, S. (2007). k-means++: The advantages of careful seeding. SODA, 1027–1035</p>
+            </section>
+            <!-- 13. KÜME KALİTESİ: FORMÜLLER -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="ruler" style="width:14px;height:14px;"></i> Kuram · Ölçütler</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Kümeleme Ne Kadar <span class="code-note">İyi?</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left" style="max-width:1170px;margin:0 auto;">
+                    <div class="concept-card" style="padding:10px 14px;"><h4 style="font-size:0.56em;">📉 J (küme içi kareler)</h4>
+                        <div style="font-size:0.66em;">\[ J = \sum_{i} \lVert \mathbf{x}_i - \mathbf{c}_{k(i)} \rVert^2 \]</div>
+                        <p style="font-size:0.42em;line-height:1.45;">🔈 her nokta merkezine ne kadar uzak, karelerin toplamı. Küçük iyi.
+                            Etiket gerekmez.</p></div>
+                    <div class="concept-card" style="padding:10px 14px;border-color:rgba(251,191,36,0.45);"><h4 style="font-size:0.56em;">🪞 Silüet</h4>
+                        <div style="font-size:0.6em;">\[ s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}} \]</div>
+                        <p style="font-size:0.42em;line-height:1.45;">🔈 <b>a(i)</b> kendi kümesindeki diğer noktalara ortalama uzaklık ·
+                            <b>b(i)</b> en yakın <i>başka</i> kümenin noktalarına ortalama uzaklık. −1 ile 1 arası; 1'e yakın iyi. Etiket
+                            gerekmez.</p></div>
+                    <div class="concept-card" style="padding:10px 14px;border-color:rgba(52,211,153,0.45);"><h4 style="font-size:0.56em;">🏷️ Saflık</h4>
+                        <div style="font-size:0.54em;">\[ \text{saflık} = \tfrac{1}{n}\textstyle\sum_{j} \max_{c} \lvert C_j \cap T_c \rvert \]</div>
+                        <p style="font-size:0.42em;line-height:1.45;">🔈 <b>C<sub>j</sub></b> j. küme · <b>T<sub>c</sub></b> c türündeki
+                            noktalar · her kümede en kalabalık türü say. 1 en iyi. Etiket <i>gerekir</i>: yalnız sonradan kontrol için.</p></div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1170px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>J'nin kusuru</h4><p>K arttıkça hep düşer; K = n'de 0. K'yı
+                        seçemez, yalnız aynı K'daki çözümleri karşılaştırır.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>Silüetin bakışı</h4><p>Hem sıkılık (a küçük) hem ayrıklık (b büyük).
+                        s(i) &lt; 0: nokta başka kümeye daha yakın, büyük olasılıkla yanlış kümede.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>Saflığın kusuru</h4><p>K = n'de her küme tek nokta: saflık 1.
+                        Bu yüzden K'yı sabitleyip karşılaştırılır (H11'in Iris haritası: 64 nöron).</p></div>
+                </div>
+                <p class="cite" style="font-size:0.32em;">Rousseeuw, P. J. (1987). Silhouettes: a graphical aid to the interpretation and validation of
+                    cluster analysis. J. Comput. Appl. Math. 20, 53–65</p>
+            </section>
+            <!-- 14. ÖLÇÜTLER ELLE -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="pencil" style="width:14px;height:14px;"></i> Sayısal Örnek · Elle</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Beş Nokta, <span class="code-note">Üç Ölçüt</span></h2>
+                <p class="code-note" style="font-size:0.46em;margin-bottom:6px;">Tek boyut: 1, 2, 3, 7, 8. Türler (yalnız saflık için):
+                    1 ■, 2 ■, 3 ▲, 7 ▲, 8 ▲. Kümeler: <b class="k0">A = {1, 2, 3}</b>, <b class="k1">B = {7, 8}</b>.</p>
+                <table class="dtab fitw" style="line-height:1.35;">
+                    <tr><th class="num">x</th><th>küme</th><th>a(i): kendi kümesine</th><th>b(i): öbür kümeye</th><th class="num">s(i)</th></tr>
+                    <tr><td class="num">1</td><td class="k0">A</td><td>(1 + 2) / 2 = 1.5</td><td>(6 + 7) / 2 = 6.5</td><td class="num">5 / 6.5 = 0.769</td></tr>
+                    <tr><td class="num">2</td><td class="k0">A</td><td>(1 + 1) / 2 = 1.0</td><td>(5 + 6) / 2 = 5.5</td><td class="num">4.5 / 5.5 = 0.818</td></tr>
+                    <tr class="hl"><td class="num">3</td><td class="k0">A</td><td>(2 + 1) / 2 = 1.5</td><td>(4 + 5) / 2 = 4.5</td><td class="num">3 / 4.5 = 0.667</td></tr>
+                    <tr><td class="num">7</td><td class="k1">B</td><td>1 / 1 = 1.0</td><td>(6 + 5 + 4) / 3 = 5.0</td><td class="num">4 / 5 = 0.800</td></tr>
+                    <tr><td class="num">8</td><td class="k1">B</td><td>1 / 1 = 1.0</td><td>(7 + 6 + 5) / 3 = 6.0</td><td class="num">5 / 6 = 0.833</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>📉 J</h4><p>c<sub>A</sub> = 2, c<sub>B</sub> = 7.5. J = 1 + 0 + 1 + 0.25 + 0.25
+                        = <b>2.5</b>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🪞 Silüet</h4><p>Ortalama (0.769 + 0.818 + 0.667 + 0.800 + 0.833) / 5 =
+                        <b>0.777</b>. En düşük s: 3, öbür kümeye en yakın nokta.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🏷️ Saflık</h4><p>A'da 2 ■ 1 ▲ → 2; B'de 2 ▲ → 2. (2 + 2) / 5 = <b>0.8</b>.</p></div>
+                </div>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.44em;">3'ü B'ye taşıyalım: {1, 2}, {3, 7, 8}. Saflık yükselir:
+                    <b>1.0</b>. Ama J = 0.5 + 14 = <b>14.5</b>, silüet <b>0.393</b>, s(3) = −0.667. Geometri ile tür aynı şeyi söylemiyor.</p>
+            </section>
+            <!-- 15. ETKİLEŞİMLİ: K SEÇİMİ -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Etkileşimli · K Seçimi</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Kaç Küme? <span class="code-note">Dirsek ve Silüet</span></h2>
+                <div class="wbox">
+                    <div style="width:340px;flex:0 0 auto;">
+                        <canvas id="ks-cv" class="wcv" width="340" height="340" style="width:340px;height:340px;"
+                            aria-label="Seçilen veri ve K için k-means kümeleri"></canvas>
+                        <p class="wleg" id="ks-leg">renk = küme · ✚ merkez</p>
+                    </div>
+                    <div class="wpanel" style="width:590px;">
+                        <div class="wbtns" id="ks-d"><span class="lbl">veri</span>
+                            <button type="button" class="runbtn on" data-v="obek">5 öbek (Slayt 11)</button><button type="button" class="runbtn" data-v="iris">Iris, 4 ölçüm</button></div>
+                        <div class="wbtns" id="ks-k"><span class="lbl">K</span>
+                            <button type="button" class="runbtn" data-v="2">2</button><button type="button" class="runbtn" data-v="3">3</button>
+                            <button type="button" class="runbtn" data-v="4">4</button><button type="button" class="runbtn on" data-v="5">5</button>
+                            <button type="button" class="runbtn" data-v="6">6</button><button type="button" class="runbtn" data-v="7">7</button>
+                            <button type="button" class="runbtn" data-v="8">8</button></div>
+                        <svg id="ks-p" viewBox="0 0 580 200" style="width:580px;height:200px;display:block;" aria-label="K'ya göre J ve ortalama silüet"></svg>
+                        <div class="wro" id="ks-out"></div>
+                    </div>
+                </div>
+                <p class="code-note wnote" style="font-size:0.42em;">Her K için 20 k-means++ başlangıcının en küçük J'lisi. Iris 4 boyutlu: tuvalde
+                    yalnız petal uzunluğu × genişliği görünüyor, kümeleme 4 ölçümle yapıldı.</p>
+            </section>
+            <!-- 16. HİYERARŞİK KÜMELEME -->
+            <section data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="git-merge" style="width:14px;height:14px;"></i> Etkileşimli · Hiyerarşik</span>
+                <h2 class="text-2xl font-black mb-1 uppercase tracking-tighter text-white">K'yı Sonra Seç: <span class="code-note">Birleştir</span></h2>
+                <div class="math-box" style="padding:6px 18px;">\[ \text{tek: } D(A,B) = \min_{\mathbf{a}\in A,\,\mathbf{b}\in B} \lVert \mathbf{a} - \mathbf{b} \rVert
+                    \qquad \text{tam: } D(A,B) = \max_{\mathbf{a}\in A,\,\mathbf{b}\in B} \lVert \mathbf{a} - \mathbf{b} \rVert \]</div>
+                <p class="say" style="margin-top:2px;">🔈 okunuş: her nokta kendi kümesiyle başlar; her adımda <b>D</b>'si en küçük iki küme birleşir
+                    <span class="sp">·</span>birleşme yüksekliği = o anki D<span class="sp">·</span>ağacı istenen K'da kes</p>
+                <div class="wbox" style="margin-top:4px;">
+                    <canvas id="hc-cv" class="wcv" width="300" height="300" style="width:300px;height:300px;flex:0 0 auto;"
+                        aria-label="14 nokta, seçilen K'ya göre renkli"></canvas>
+                    <div class="wpanel" style="width:600px;">
+                        <div class="wbtns" id="hc-l"><span class="lbl">bağlantı</span>
+                            <button type="button" class="runbtn on" data-v="tek">tek (en yakın çift)</button><button type="button" class="runbtn" data-v="tam">tam (en uzak çift)</button></div>
+                        <div class="wbtns" id="hc-k"><span class="lbl">K</span>
+                            <button type="button" class="runbtn on" data-v="2">2</button><button type="button" class="runbtn" data-v="3">3</button>
+                            <button type="button" class="runbtn" data-v="4">4</button></div>
+                        <svg id="hc-d" viewBox="0 0 590 190" style="width:590px;height:190px;display:block;" aria-label="Dendrogram ve kesim çizgisi"></svg>
+                        <div class="wro" id="hc-out"></div>
+                    </div>
+                </div>
+            </section>
+            <!-- 17. YAN YANA -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="columns-3" style="width:14px;height:14px;"></i> Yan Yana · H10 → H12</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Bir Hareket, <span class="code-note">Beş Yöntem</span></h2>
+                <table class="dtab fitw" style="line-height:1.4;">
+                    <tr><th></th><th>etiket</th><th>kim güncellenir</th><th>güncelleme</th><th>sonuç</th></tr>
+                    <tr><td>k-means (Lloyd)</td><td>yok</td><td>bütün merkezler, toplu</td><td>c<sub>j</sub> = kümesinin ortalaması</td><td>K küme merkezi</td></tr>
+                    <tr><td>rekabetçi öğrenme (H11)</td><td>yok</td><td>kazanan, örnek örnek</td><td>w ← w + η(x − w)</td><td>çevrimiçi k-means</td></tr>
+                    <tr><td>SOM (H11)</td><td>yok</td><td>kazanan + ızgara komşuları</td><td>w<sub>j</sub> ← w<sub>j</sub> + η h<sub>j</sub>(x − w<sub>j</sub>)</td><td>düzenli harita</td></tr>
+                    <tr class="hl"><td>LVQ1</td><td><b>var</b></td><td>kazanan, örnek örnek</td><td>w ← w <b>±</b> η(x − w)</td><td>sınıflayan prototipler</td></tr>
+                    <tr><td>RBF merkezleri (H10)</td><td>merkez için yok</td><td>k-means'le bir kez</td><td>sonra sabit; etiket çıkış denkleminde</td><td>tümseklerin yeri</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔁 Ortak</h4><p>“En yakın prototip kim?” sorusu ve x'e doğru bir adım.
+                        Hepsi uzaklıkla çalışır: ölçek önemli (standart ölçek).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>➕ İşaret</h4><p>Etiket yalnız LVQ'da adımın yönünü değiştirir. Diğerlerinde
+                        etiket ya hiç yok ya da sonradan bakmak için.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🕸️ Komşuluk</h4><p>Yalnız SOM komşuları da çeker; bu yüzden ızgarada komşu
+                        nöronlar benzer prototip taşır: harita düzenli.</p></div>
+                </div>
+            </section>
+            <!-- 18. BUGÜN NEREDE? -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="sprout" style="width:14px;height:14px;"></i> Bugün · 2007 → 2017</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Prototip Fikri <span class="code-note">Nerede Yaşıyor?</span></h2>
+                <div class="grid grid-cols-2 gap-3 text-left cards-mini" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔎 Vektör arama · 2011</h4><p>Milyarlarca vektörde en yakın komşu: vektörü
+                        parçalara böl, her parçayı k-means kod kitabındaki en yakın merkezin numarasıyla sakla (çarpım nicemleme). İki milyar
+                        vektörde denendi.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧱 VQ-VAE · 2017</h4><p>Ağ, görüntüyü ya da sesi kod kitabındaki en yakın
+                        prototiplere eşler. Kod kitabı k-means'e benzeyen hareketli ortalamayla güncellenebiliyor. Hiç seçilmeyen kod = bizim
+                        ölü prototip.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧪 Prototip ağları · 2017</h4><p>Derin ağ öznitelik çıkarır; tür prototipi
+                        = o türün örneklerinin ortalaması; karar = en yakın prototip. Birkaç örnekle yeni tür öğrenmek için.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📏 k-means++ · 2007</h4><p>Bugün kütüphanelerin varsayılan başlangıcı
+                        (scikit-learn <code>KMeans</code>). k-means veri özetlemede, renk azaltmada, ön işlemede hâlâ ilk denenen yöntem.</p></div>
+                </div>
+                <p class="code-note mt-3" style="font-size:0.42em;">Dürüst olalım: LVQ1'in kendisi bugünkü derin modellerde nadiren yer alıyor.
+                    Yaşayan, desen: öznitelikleri derin katmanlar öğrenir, karar en sonda “hangi prototipe yakın?” diye sorulur (H10'daki RBF gibi).</p>
+                <p class="cite" style="font-size:0.32em;">Jégou, Douze ve Schmid (2011) IEEE TPAMI 33(1), 117–128 · van den Oord, Vinyals ve Kavukcuoglu (2017)
+                    NIPS · Snell, Swersky ve Zemel (2017) NIPS · Arthur ve Vassilvitskii (2007) SODA</p>
+            </section>
+            <!-- 19. KOD 1 -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> numpy · Kod 1/2</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">LVQ1, <span class="code-note">Sıfırdan</span></h2>
+                <pre style="max-width:1120px;margin:0 auto;"><code class="language-python" data-trim data-line-numbers="1-6|8-13|15-23|25-29" style="font-size:0.52em;">import numpy as np
+from sklearn.datasets import load_iris
+
+iris = load_iris(); X, y = iris.data, iris.target
+X = (X - X.mean(0)) / X.std(0)                        # standart ölçek (H11 ile aynı)
+sira = np.random.default_rng(0).permutation(150)
+
+def baslat(m):                                        # her türden sıradaki ilk m çiçek
+    idx = [i for c in range(3) for i in [j for j in sira if y[j] == c][:m]]
+    return X[idx].copy(), y[idx].copy()               # prototipler W, türleri L
+
+def kazanan(x, W): return ((W - x) ** 2).sum(1).argmin()
+def dogruluk(W, L): return np.mean([L[kazanan(x, W)] == d for x, d in zip(X, y)])
+
+def lvq1(W, L, epoch=50, eta0=0.1):
+    T = epoch * len(X)
+    for t in range(T):
+        i = sira[t % len(X)]
+        j = kazanan(X[i], W)
+        s = 1 if L[j] == y[i] else -1                 # doğru tür: yaklaş, yanlış: uzaklaş
+        W[j] += s * eta0 * (1 - t / T) * (X[i] - W[j])
+    return W
+
+for m in (1, 2, 3):
+    W, L = baslat(m)
+    once = dogruluk(W, L)
+    W = lvq1(W, L)
+    print(m, round(once, 4), round(dogruluk(W, L), 4))
+# 1 0.9 0.8667
+# 2 0.7733 0.96
+# 3 0.76 0.9667</code></pre>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.44em;">Türler yalnız iki yerde: başlangıçta prototipe tür vermek ve
+                    <code>s</code>'nin işareti. Gradyan yok, <code>backward()</code> yok. Tür başına 1 prototipte doğruluk düşüyor (%90 → %86.7),
+                    2 ve 3'te %96–97 (Slayt 9).</p>
+            </section>
+            <!-- 20. KOD 2 -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> numpy · Kod 2/2 (Kod 1'in verisi)</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">k-means++ ve <span class="code-note">Silüet</span></h2>
+                <pre style="max-width:1120px;margin:0 auto;"><code class="language-python" data-trim data-line-numbers="1-6|8-15|17-25|27-31" style="font-size:0.5em;">def kmeanspp(K, rng):
+    C = [X[rng.integers(len(X))]]                              # 1. merkez: rastgele
+    for _ in range(K - 1):
+        D2 = ((X[:, None] - np.array(C)) ** 2).sum(2).min(1)   # en yakın merkeze uzaklık²
+        C.append(X[rng.choice(len(X), p=D2 / D2.sum())])       # uzak nokta daha olası
+    return np.array(C)
+
+def kmeans(C):
+    k = None
+    while True:
+        yeni = ((X[:, None] - C) ** 2).sum(2).argmin(1)        # ① ata
+        if k is not None and (yeni == k).all(): break
+        k = yeni
+        C = np.array([X[k == j].mean(0) for j in range(len(C))])   # ② güncelle
+    return C, k, ((X - C[k]) ** 2).sum()
+
+def siluet(k):
+    D = np.sqrt(((X[:, None] - X) ** 2).sum(2))
+    s = []
+    for i in range(len(X)):
+        ayni = k == k[i]; ayni[i] = False
+        a = D[i, ayni].mean()                                  # kendi kümesine
+        b = min(D[i, k == j].mean() for j in set(k) if j != k[i])   # en yakın başka kümeye
+        s.append((b - a) / max(a, b))
+    return np.mean(s)
+
+rng = np.random.default_rng(0)
+for K in (2, 3, 4):
+    C, k, J = min((kmeans(kmeanspp(K, rng)) for _ in range(20)), key=lambda r: r[2])
+    saflik = sum(np.bincount(y[k == j]).max() for j in range(K)) / 150
+    print(K, round(J, 2), round(siluet(k), 3), round(saflik, 3))
+# 2 222.36 0.582 0.667
+# 3 139.82 0.46 0.833
+# 4 114.3 0.388 0.813</code></pre>
+                <p class="code-note mt-1 fragment fade-in" style="font-size:0.4em;">20 başlangıcın en iyisi; y yalnız saflıkta. Silüet K = 2 diyor, saflık
+                    K = 3. Widget'la aynı sayılar (Slayt 15).</p>
+            </section>
+            <!-- 21. MİNİ QUIZ -->
+            <section data-background-color="#020617" class="w8quiz">
+                <span class="chip mb-2" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Mini Quiz · Haftayı Yokla</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Kendini Test Et</h2>
+                <div class="grid grid-cols-2 gap-x-8 gap-y-0 text-left" style="max-width:1060px;margin:0 auto;">
+                    <div class="quiz fragment" data-ok="Kazanan yanlış türde: w ← w − η(x − w) = (0, 0) − 0.5 · (1, 0) = (−0.5, 0)."
+                        data-no="Tür farklı: s = −1, uzaklaş. w ← (0, 0) − 0.5 · ((1, 0) − (0, 0)) = (−0.5, 0).">
+                        <div class="quiz-q">1) w = (0, 0) tür A kazandı; x = (1, 0) tür B, η = 0.5. Yeni w?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">(−0.5, 0)</button>
+                        <button type="button" class="quiz-opt" data-correct="0">(0.5, 0)</button>
+                        <button type="button" class="quiz-opt" data-correct="0">(0, 0)</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="LVQ1 sezgisel bir kural: hata fonksiyonu yok, zincir kuralı yok."
+                        data-no="w öğreniliyor ama gradyanla değil: işaretli adım kuralıyla. ℓ ise baştan verilip sabit kalıyor.">
+                        <div class="quiz-q">2) LVQ1'de hangi parametre gradyanla öğrenilir?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">w</button>
+                        <button type="button" class="quiz-opt" data-correct="0">ℓ</button>
+                        <button type="button" class="quiz-opt" data-correct="1">hiçbiri</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="Komşu türün örneklerini kazanıp itilir; veriden çıkınca bir daha kazanmaz."
+                        data-no="Kendi türünün örneklerini nadiren kazanır; yabancı örnekleri kazanıp itilir ve veriden çıkar: ölü prototip.">
+                        <div class="quiz-q">3) Bir prototip başka türün öbeğinin ortasında başladı. En olası son?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">itilip ölür</button>
+                        <button type="button" class="quiz-opt" data-correct="0">kendi türüne göçer</button>
+                        <button type="button" class="quiz-opt" data-correct="0">hiç kıpırdamaz</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="∂J/∂c = −2Σ(x − c) = 0 ⇒ c = ortalama: kareler toplamını en küçük yapan nokta."
+                        data-no="Türevi sıfırlayan nokta ortalama: c = (1/n)Σx. Kareler toplamını o küçültür.">
+                        <div class="quiz-q">4) k-means'in “güncelle” adımı merkezi nereye koyar?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">en uzak noktaya</button>
+                        <button type="button" class="quiz-opt" data-correct="1">kümenin ortalamasına</button>
+                        <button type="button" class="quiz-opt" data-correct="0">rastgele bir noktaya</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="s &lt; 0 ⇔ b &lt; a: başka kümenin noktaları ortalamada daha yakın."
+                        data-no="s = (b − a) / max(a, b) &lt; 0 ise b &lt; a: nokta başka kümeye daha yakın, büyük olasılıkla yanlış kümede.">
+                        <div class="quiz-q">5) Bir noktanın silüeti s = −0.4. Ne demek?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">başka kümeye daha yakın</button>
+                        <button type="button" class="quiz-opt" data-correct="0">kümenin tam merkezinde</button>
+                        <button type="button" class="quiz-opt" data-correct="0">iki kümeye eşit uzak</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="Silüet yalnız geometriye bakar. Iris'te setosa çok ayrık, diğer ikisi örtüşüyor."
+                        data-no="Silüet etiket görmez; geometrideki en belirgin ayrım setosa | diğerleri. Tür sayısını bilemez.">
+                        <div class="quiz-q">6) Iris'te silüet K = 2'yi seçti, tür sayısı 3. Hangisi doğru?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">silüet türü bilmez</button>
+                        <button type="button" class="quiz-opt" data-correct="0">silüet yanlış hesaplandı</button>
+                        <button type="button" class="quiz-opt" data-correct="0">aslında 2 tür var</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+            <!-- 22. ÖZET -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="list-checks" style="width:14px;height:14px;"></i> Toparlayalım</span>
+                <h2 class="text-3xl font-black mb-3 uppercase tracking-tighter text-white">Bu Hafta Ne Öğrendik?</h2>
+                <div class="grid grid-cols-2 gap-2 text-left cards-tight" id="w8sum" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><p>✅ LVQ1: <code>w ← w ± η(x − w)</code>, yalnız kazanan</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Karar: en yakın prototipin türü · sınırlar Voronoi</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ σ yok, zincir kuralı yok · gradyanlısı GLVQ</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Yanlış başlangıç → itilir, ölür · η azalmalı</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Iris: 6–9 prototip ≈ SOM'un 64 nöronu (%95–96)</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ k-means: <code>J = Σ‖x − c‖²</code> · ata + güncelle</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ k-means++: uzağı seç · birkaç başlangıç dene</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ J, silüet, saflık: önce formül, sonra yorum</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ K seçimi yargı ister: silüet türü görmez</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Hiyerarşik: tek bağlantı zincirler, tam kırar</p></div>
+                </div>
+                <p class="code-note mt-3 fragment fade-in" style="font-size:0.46em;">🗺️ Bugüne kadar bilgi girdiden çıkışa tek yönde aktı. Çıkış
+                    geri girdiye bağlansaydı? Sıradaki: <b>Hopfield ağı ve ART</b>.</p>
+            </section>
+            <!-- 23. UYGULAMA -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.4);color:#6ee7b7;">
+                    <i data-lucide="rocket" style="width:14px;height:14px;"></i> Uygulama · ~40 dk</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Prototipleri Kendin Kur</h2>
+                <div class="grid grid-cols-2 gap-2 text-left cards-xs cmp" style="max-width:1160px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><p><b>1 · Elle LVQ.</b> w<sub>A</sub> = (0, 0) tür A, w<sub>B</sub> = (2, 0) tür B,
+                        η = 0.5. x = (1.2, 0.4), d = A. Kim kazanır, yeni prototip ne, x şimdi hangi türde? (cevap: uzaklık² 1.60 ve 0.80 →
+                        w<sub>B</sub> kazanır, yanlış; w<sub>B</sub> ← (2.4, −0.2); yeni uzaklık² 1.80 &gt; 1.60 → A; Slayt 6)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>2 · Daha çok prototip.</b> Kod 1'de tür başına m = 5. Başlangıç ve son
+                        doğruluk? (cevap: %88.7 → %98.0. 150 çiçekte ölçtük; çapraz doğrulamada %94.7: fazlası ezber)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>3 · Kötü başlangıç.</b> Kod 1'de her türün prototipini bir sonraki türün
+                        ilk 2 çiçeğinden al, m = 2. Doğruluk? Kaç prototip hiç kazanmıyor? (cevap: %0.7 → %86.7; 3 prototip ölü, en uzağı
+                        ‖w‖ = 7.16; Slayt 8)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>4 · Rastgele başlangıç.</b> Kod 2'de K = 3, kmeanspp yerine
+                        <code>X[np.random.default_rng(s).choice(150, 3, replace=False)]</code>, s = 0…99. En küçük ve en büyük J? (cevap:
+                        139.82 ve 197.47; 9 tohum tam 139.82'yi buluyor)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>5 · Elle silüet.</b> Noktalar 0, 2, 3, 8, 9, 10; kümeler {0, 2, 3} ve
+                        {8, 9, 10}. J? Ortalama silüet? En düşük s hangi noktada? (cevap: J = 6.667; 0.770; x = 3, s = 0.667; Slayt 14)</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.45);"><p><b>6 · Hiyerarşik Iris.</b>
+                        <code>scipy.cluster.hierarchy.linkage</code> ile tek ve tam bağlantı, K = 3'te kes. Saflık? (cevap: tek %66.7, küme boyları
+                        100, 49, 1: zincirleme; tam %78.7; k-means %83.3; Slayt 16)</p></div>
+                </div>
+            </section>
+            <!-- 24. SONRAKİ KONU -->
+            <section>
+                <div class="flex flex-col items-center">
+                    <span class="chip mb-6"><i data-lucide="arrow-right-circle" style="width:14px;height:14px;"></i>
+                        Sonraki Konu · Hafta 13</span>
+                    <h2 class="text-4xl font-black mb-4 tracking-tighter text-white">Hopfield ve <span class="grad-text">ART</span></h2>
+                    <p class="code-note mb-6" style="max-width:840px;">Bugün prototip sayısı K'yı baştan seçtik; yeni bir tür gelse yer yoktu. ART,
+                        hiçbir prototip yeterince benzemiyorsa yeni bir prototip açıyor. Hopfield ağında ise bilgi tek yönde akmıyor: çıkış geri
+                        girdiye bağlı, ağ bozuk bir desenden kayıtlı desene “hatırlayarak” iniyor. Ağırlıklar yine H3'ün Hebb kuralından.</p>
+                    <div class="math-box" style="max-width:620px;">\[ w_{ij} = \frac{1}{N}\sum_{\mu} \xi_i^{\mu}\, \xi_j^{\mu} \]</div>
+                    <p class="say mt-1 mb-8">🔈 okunuş: <b>ξ<sup>μ</sup></b> “ksi mü”: μ. kayıtlı desen, her bileşeni ±1<span class="sp">·</span><b>N</b>
+                        nöron sayısı<span class="sp">·</span>birlikte +1 olan iki nöronun bağı güçlenir (H3'ün Hebb'i)</p>
                     <a href="../index.html" class="nav-link">← Ders Ana Sayfasına Dön</a>
                 </div>
             </section>
+
         </div>
     </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
     <script src="../js/main.js"></script>
     <script>
-        if (typeof lucide !== 'undefined') { lucide.createIcons(); }
-        Reveal.initialize({ hash: false, history: false, center: true, transition: 'convex', backgroundTransition: 'fade', width: 1200, height: 700, margin: 0.1 });
+        initReveal({
+            transition: 'slide', backgroundTransition: 'fade', margin: 0.06, slideNumber: 'c/t',
+            plugins: (typeof RevealHighlight !== 'undefined' ? [RevealHighlight] : [])
+        });
+        function renderMath() {
+            if (typeof renderMathInElement === 'undefined') return;
+            renderMathInElement(document.querySelector('.reveal .slides'), {
+                delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+                throwOnError: false
+            });
+        }
+        if (typeof Reveal !== 'undefined' && Reveal.on) { Reveal.on('ready', renderMath); }
+        else { window.addEventListener('load', renderMath); }
+    </script>
+    <script>
+        (function () {
+            function stop(e) { e.stopPropagation(); }
+            function $(id) { return document.getElementById(id); }
+            function mn(s) { return String(s).replace(/-/g, '−'); }
+            function fx(v, n) { var s = v.toFixed(n === undefined ? 2 : n); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return mn(s); }
+            function nf(v, n) { var r = Math.round(v); return Math.abs(v - r) < 1e-9 ? mn(String(r === 0 ? 0 : r)) : fx(v, n === undefined ? 2 : n); }
+            function vec(a, n) { return '[' + a.map(function (v) { return nf(v, n); }).join(', ') + ']'; }
+            function mat(M, n) { return '[' + M.map(function (r) { return vec(r, n); }).join(', ') + ']'; }
+            function C(c, t) { return '<span class="' + c + '">' + t + '</span>'; }
+            function onLeave(fn) { if (typeof Reveal !== 'undefined' && Reveal.on) Reveal.on('slidechanged', fn); }
+            function pickButtons(box, onPick) {
+                if (!box) return;
+                box.querySelectorAll('button').forEach(function (b) {
+                    b.addEventListener('click', function (e) {
+                        stop(e); b.blur();
+                        box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+                        onPick(b.getAttribute('data-v'));
+                    });
+                });
+            }
+            function setOn(box, v) { box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === v); }); }
+            function canvasPoint(cv, e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+
+            // Dünya koordinatlı 2B tuval yardımcısı: bölge boyama, eksen, doğru, nokta
+            function Plane(cv, xr, yr) {
+                var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, P = { ctx: ctx, W: W, H: H };
+                P.px = function (x) { return (x - xr[0]) / (xr[1] - xr[0]) * W; };
+                P.py = function (y) { return H - (y - yr[0]) / (yr[1] - yr[0]) * H; };
+                P.ix = function (X) { return xr[0] + X / W * (xr[1] - xr[0]); };
+                P.iy = function (Y) { return yr[0] + (H - Y) / H * (yr[1] - yr[0]); };
+                P.axes = function () {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1; ctx.beginPath();
+                    ctx.moveTo(P.px(0), 0); ctx.lineTo(P.px(0), H); ctx.moveTo(0, P.py(0)); ctx.lineTo(W, P.py(0)); ctx.stroke();
+                };
+                P.line = function (w, style, width, dash) {   // w₁x + w₂y + b = 0
+                    if (Math.abs(w[0]) < 1e-12 && Math.abs(w[1]) < 1e-12) return;
+                    ctx.save(); ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+                    if (Math.abs(w[1]) >= Math.abs(w[0])) {
+                        ctx.moveTo(P.px(xr[0]), P.py(-(w[0] * xr[0] + w[2]) / w[1])); ctx.lineTo(P.px(xr[1]), P.py(-(w[0] * xr[1] + w[2]) / w[1]));
+                    } else {
+                        ctx.moveTo(P.px(-(w[1] * yr[0] + w[2]) / w[0]), P.py(yr[0])); ctx.lineTo(P.px(-(w[1] * yr[1] + w[2]) / w[0]), P.py(yr[1]));
+                    }
+                    ctx.stroke(); ctx.restore();
+                };
+                P.dot = function (x, y, d, r) {
+                    ctx.beginPath(); ctx.arc(P.px(x), P.py(y), r, 0, 6.283);
+                    if (d > 0) { ctx.fillStyle = '#34d399'; ctx.fill(); }
+                    else { ctx.fillStyle = '#0b1020'; ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.5, r / 4); ctx.stroke(); }
+                };
+                P.ring = function (x, y, r, col, lw) { ctx.beginPath(); ctx.arc(P.px(x), P.py(y), r, 0, 6.283); ctx.strokeStyle = col; ctx.lineWidth = lw || 2.5; ctx.stroke(); };
+                P.text = function (x, y, s, col, font, align) {
+                    ctx.fillStyle = col; ctx.font = font || 'bold 12px monospace'; ctx.textAlign = align || 'center'; ctx.fillText(s, P.px(x), P.py(y));
+                };
+                return P;
+            }
+            function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+            function rgb(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+            var Y1 = [37, 84, 156], Y0 = [128, 30, 58], YM = [12, 17, 30];
+            function ycol(y) { return y >= 0.5 ? mix(YM, Y1, Math.min(1, (y - 0.5) * 2)) : mix(YM, Y0, Math.min(1, (0.5 - y) * 2)); }
+            function PlaneY(cv, xr, yr) {
+                var P = Plane(cv, xr, yr);
+                P.shadeY = function (f, S) {
+                    var ctx = P.ctx; S = S || 5;
+                    for (var i = 0; i < P.W; i += S) for (var j = 0; j < P.H; j += S) {
+                        ctx.fillStyle = rgb(ycol(f(P.ix(i + S / 2), P.iy(j + S / 2)))); ctx.fillRect(i, j, S, S);
+                    }
+                };
+                return P;
+            }
+
+
+            // Gürültülü çember: torch.manual_seed(1); X = (rand(1300, 2)·2 − 1).round(2); d = (‖x‖ < 0.7); %10 ters
+            function sigm(z) { return 1 / (1 + Math.exp(-z)); }
+            function softplus(z) { return z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)); }   // ln(1 + eᶻ)
+            function mulberry32(a) {
+                return function () {
+                    a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a);
+                    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+                };
+            }
+
+            // Gürültülü çember (torch.manual_seed(1)): 100 eğitim, 200 doğrulama, 1000 test; %10 etiket ters
+            function pct(v, n) { return fx(100 * v, n === undefined ? 1 : n); }
+            function isCur(el) { return typeof Reveal !== 'undefined' && Reveal.getCurrentSlide && Reveal.getCurrentSlide() && Reveal.getCurrentSlide().contains(el); }
+            function onEnter(el, fn) { if (typeof Reveal !== 'undefined' && Reveal.on) Reveal.on('slidechanged', function (ev) { if (ev.currentSlide.contains(el)) fn(); }); }
+            function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * v); }
+            function snapshot(cv, paint) { var o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; paint(o); return o; }
+            function ek(n) {   // sayıya gelen iyelik eki: 75'i, 7'si, 37'si, 19'u
+                n = Math.abs(Math.round(n)); var w = n % 10 ? ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'][n % 10] :
+                    (n / 10 | 0) % 10 ? ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'][(n / 10 | 0) % 10] : n ? 'yüz' : 'sıfır';
+                var v = w.match(/[aeıioöuü]/g).pop(), h = { a: 'ı', 'ı': 'ı', e: 'i', i: 'i', o: 'u', u: 'u', 'ö': 'ü', 'ü': 'ü' }[v];
+                return n + '\'' + (/[aeıioöuü]$/.test(w) ? 's' : '') + h;
+            }
+            function easeOut(t) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3); }
+            var H12X = {"toy":{"Xtr":[[-1.0,1.37],[-0.67,1.23],[-0.27,0.36],[-1.28,0.31],[-1.05,1.35],[-1.01,1.12],[-1.86,0.97],[-1.41,1.7],[-0.6,1.33],[-1.03,1.18],[-0.7,0.75],[-1.22,0.85],[-1.27,0.63],[-1.13,0.57],[-0.66,0.18],[-0.63,0.62],[-1.25,0.29],[-1.06,0.79],[-0.91,0.66],[-0.96,1.72],[-0.82,0.64],[-0.57,0.84],[-0.73,1.18],[-1.18,0.03],[-1.16,1.15],[-1.17,1.1],[-0.56,0.66],[-0.45,1.63],[-0.51,1.42],[-0.51,1.91],[-0.92,0.9],[-0.73,0.49],[-1.7,0.5],[-0.83,1.11],[-1.69,0.05],[-1.14,0.82],[-1.02,1.2],[-0.45,1.0],[-0.72,0.41],[-1.53,1.01],[1.3,-0.57],[1.27,-0.55],[1.36,-1.69],[0.67,-0.7],[1.27,-1.58],[1.53,-1.1],[0.9,-0.78],[1.34,-1.54],[1.45,-0.87],[0.65,-1.02],[0.02,-1.19],[1.08,-1.22],[0.85,-0.97],[1.02,-0.44],[0.99,-1.02],[1.24,0.03],[0.85,-0.67],[0.29,-0.29],[1.3,-0.3],[0.97,-1.37],[1.4,-0.56],[0.61,-1.56],[1.2,-0.98],[2.18,-1.18],[0.76,-0.95],[0.25,-1.3],[1.74,-0.96],[0.73,-1.47],[1.26,-0.6],[1.12,-1.08],[1.14,-0.73],[0.69,-0.62],[0.05,-1.48],[0.86,-0.95],[0.48,-0.75],[1.48,-0.7],[1.1,-0.53],[1.18,-1.41],[0.91,-0.32],[0.49,-0.87],[0.82,0.5],[0.54,0.95],[1.14,1.04],[0.35,0.77],[1.16,1.33],[1.3,1.27],[1.49,1.27],[0.63,0.93],[0.68,-0.17],[0.24,1.84],[0.5,-0.11],[0.74,1.58],[0.98,1.08],[0.88,0.86],[1.57,1.26],[0.96,1.3],[1.48,0.8],[1.12,1.01],[0.7,1.42],[0.92,0.62],[0.25,0.33],[1.69,0.39],[1.19,0.73],[1.23,1.17],[0.65,0.77],[1.04,0.95],[0.99,0.76],[1.28,1.49],[1.24,0.57],[1.18,0.93],[1.21,1.73],[0.9,0.89],[0.6,0.77],[0.74,1.62],[1.14,0.64],[1.87,0.3],[1.39,1.36],[1.26,0.78],[0.94,0.75],[1.35,-0.15],[-1.23,-0.83],[-1.26,-1.72],[-1.11,-1.24],[-0.64,-0.27],[-0.97,-1.77],[-1.09,-1.32],[-0.69,-0.14],[-0.86,0.02],[-0.32,-0.59],[-1.39,-0.81],[-1.6,-0.38],[-0.89,-0.23],[-0.81,-1.71],[-0.65,-0.42],[-0.19,-1.27],[-1.35,-0.8],[-1.41,-1.45],[-1.43,0.33],[-1.22,-1.3],[-1.15,-0.85],[-0.37,-0.43],[-0.6,-0.83],[-0.88,-1.14],[-1.63,0.06],[-1.16,-0.4],[-1.1,-0.9],[-1.03,-1.48],[-0.99,-0.69],[-0.58,-0.64],[-0.5,-0.73],[-0.96,-1.75],[-1.2,-0.16],[-0.91,-0.5],[-1.06,-1.17],[-0.04,-0.7],[-0.29,-0.62],[-1.1,-1.87],[-0.92,-1.57],[-1.96,-0.3],[-0.64,-0.57]],"ytr":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"Xte":[[-0.94,0.92],[-0.77,1.01],[-0.93,1.27],[-2.07,1.34],[-1.25,1.32],[-0.44,0.55],[-0.61,1.28],[-1.3,0.68],[-0.93,-0.09],[-1.19,0.99],[-1.19,0.19],[-1.17,1.59],[-0.4,0.85],[-1.36,0.9],[-0.99,0.6],[-1.15,1.18],[-0.58,-0.2],[-0.56,0.96],[-0.48,0.89],[-0.8,1.64],[-2.34,1.62],[-0.91,0.08],[-2.2,1.04],[-1.46,1.35],[-0.9,0.84],[-0.55,0.99],[-0.66,1.28],[-0.85,1.26],[-0.64,0.28],[-1.12,0.85],[-1.17,0.19],[-1.25,1.05],[-0.91,1.59],[-1.27,0.71],[-1.26,0.76],[-1.27,0.06],[-0.84,1.35],[-0.5,0.41],[-1.09,1.73],[-1.05,1.06],[0.93,-0.45],[1.44,0.15],[1.23,-0.7],[0.45,-1.08],[0.68,-1.05],[0.41,-0.35],[0.53,-0.78],[0.43,-0.74],[1.75,-1.27],[1.16,-0.93],[1.13,-0.71],[0.71,-0.98],[0.73,-1.27],[0.45,-0.47],[0.67,-0.6],[1.25,-1.35],[1.47,-1.29],[1.28,-0.24],[0.68,-1.32],[0.58,0.13],[0.83,-1.47],[1.37,-0.98],[0.98,-1.35],[-0.0,-1.23],[0.53,-1.63],[0.51,-1.33],[1.36,-0.59],[1.23,-1.15],[0.43,-0.77],[1.2,-0.45],[0.98,-0.96],[1.13,-1.32],[0.63,-0.62],[0.43,-0.94],[1.35,-0.8],[1.19,-1.4],[0.94,-1.02],[1.27,-0.71],[1.01,-0.04],[1.25,-1.03],[0.73,0.89],[0.75,1.64],[1.26,0.77],[0.71,0.43],[0.89,1.5],[1.39,0.89],[1.07,0.07],[1.35,0.81],[1.63,0.83],[0.8,1.01],[0.73,1.52],[1.15,1.08],[1.17,0.76],[1.24,1.0],[1.81,0.95],[1.19,0.72],[0.86,0.79],[1.61,0.97],[1.47,0.82],[0.87,0.07],[1.41,1.87],[0.94,1.59],[1.42,0.63],[1.39,0.54],[0.91,1.49],[1.12,0.42],[1.68,0.45],[0.97,0.79],[0.97,0.56],[0.31,1.78],[0.62,0.55],[-0.05,0.98],[1.62,1.57],[2.29,1.62],[1.23,0.96],[1.69,0.93],[1.14,0.52],[1.09,1.84],[1.02,1.13],[-0.03,1.55],[-0.79,-0.22],[-0.85,-1.24],[-1.57,-0.64],[-0.98,-1.3],[-1.0,-1.16],[-0.65,-1.06],[-1.53,-0.92],[-1.24,-0.23],[-1.2,-1.49],[-1.02,-1.02],[-0.88,-0.81],[-1.47,-0.94],[-1.06,-1.45],[-1.27,-0.83],[-1.74,-1.41],[-1.24,-0.97],[-0.8,-1.54],[-0.9,-0.65],[-0.34,-1.13],[-1.45,-1.63],[-0.79,-0.36],[-1.35,-0.74],[-0.65,-0.5],[-1.21,-0.63],[-1.04,-1.34],[-0.89,-0.74],[-1.43,-0.7],[-0.1,-1.57],[-0.68,-0.48],[-0.97,-0.74],[-1.11,-0.28],[-1.42,-0.96],[-1.87,-0.76],[-0.84,-1.66],[-1.4,-0.69],[-1.23,-1.46],[-2.14,-0.76],[-0.15,-1.13],[-0.83,-0.73],[-1.06,-0.88]],"yte":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"o":[17,66,132,28,118,69,23,79,11,45,57,18,37,30,40,145,98,72,130,125,114,156,139,106,61,107,35,22,90,146,104,148,116,12,155,29,117,121,99,74,87,67,157,0,24,140,110,54,82,127,2,64,94,92,27,26,14,10,62,53,128,88,113,41,13,124,149,49,73,25,39,59,102,84,123,137,75,36,8,4,111,143,89,96,103,115,147,3,144,21,47,129,44,135,71,151,78,112,58,20,95,152,33,158,65,7,31,55,9,70,86,109,5,1,108,136,68,52,32,77,91,154,100,101,134,51,153,138,142,19,141,105,83,122,131,60,34,150,159,16,97,133,38,76,43,80,85,50,48,6,126,119,56,15,120,81,63,93,42,46]},"obek":{"X":[[-1.3,1.21],[-1.4,0.76],[-1.47,0.72],[-1.28,1.61],[-1.49,0.86],[-1.11,1.24],[-1.26,0.75],[-1.31,1.36],[-1.81,0.93],[-2.02,0.61],[-2.0,1.01],[-1.78,1.2],[-1.24,1.03],[-2.26,0.9],[-1.32,1.14],[-1.88,0.92],[-1.67,0.79],[-0.9,0.79],[-1.31,1.44],[-1.52,1.06],[-1.26,1.12],[-1.77,1.13],[-0.78,0.51],[-0.97,1.15],[0.96,2.06],[1.49,0.84],[1.23,1.52],[1.13,1.56],[1.17,1.55],[1.75,1.04],[1.28,1.12],[1.25,0.85],[0.98,1.23],[1.54,1.74],[0.7,1.0],[1.45,0.54],[1.02,1.26],[1.68,1.56],[1.08,1.16],[1.1,1.88],[1.04,1.18],[1.33,1.25],[1.13,0.88],[1.2,1.13],[1.64,1.55],[1.19,1.55],[1.07,1.7],[1.2,1.52],[0.51,-0.9],[0.39,-1.61],[0.81,-1.27],[0.95,-0.33],[0.65,-1.19],[0.96,-0.85],[0.85,-1.06],[1.11,-0.84],[0.59,-1.02],[0.91,-1.32],[0.98,-1.26],[1.19,-0.94],[0.93,-1.18],[0.86,-1.6],[0.56,-0.89],[0.26,-0.75],[0.38,-0.77],[0.65,-0.77],[0.94,-1.46],[1.27,-0.57],[0.88,-1.08],[0.85,-1.29],[1.23,-1.16],[0.88,-1.24],[1.51,-1.98],[2.08,-1.65],[1.99,-1.6],[1.49,-1.7],[1.53,-1.6],[1.59,-1.69],[1.29,-1.84],[2.2,-1.8],[1.38,-1.5],[2.12,-2.04],[1.64,-1.79],[1.17,-1.38],[1.69,-1.58],[1.47,-1.46],[1.54,-1.64],[1.37,-1.96],[2.1,-1.75],[1.79,-1.61],[1.57,-1.75],[1.89,-1.69],[1.65,-1.59],[2.05,-1.4],[1.81,-1.77],[1.29,-1.32],[-0.83,-1.15],[-0.99,-0.8],[-0.88,-0.75],[-1.37,-0.52],[-1.67,-0.77],[-1.01,-0.77],[-0.49,-0.54],[-1.64,-1.74],[-0.89,-1.49],[-1.2,-0.78],[-1.82,-1.9],[-1.1,-1.08],[-1.29,-1.09],[-1.53,-1.68],[-1.26,-1.47],[-1.82,-0.91],[-1.22,-0.95],[-1.58,-1.35],[-1.58,-1.44],[-1.13,-1.4],[-1.06,-0.97],[-0.43,-1.63],[-0.86,-1.13],[-1.21,-1.65]],"init":{"rand1":[59,4,89,113,54],"rand2":[35,12,97,30,49],"rand3":[21,94,10,28,119],"rand4":[110,104,84,60,112],"rand5":[96,94,77,56,2],"rand6":[40,51,113,61,62],"rand7":[73,80,109,69,106],"rand8":[83,21,117,27,38],"pp1":[56,112,10,93,30],"pp2":[100,37,88,4,64],"pp3":[97,29,87,23,13],"pp4":[87,27,118,3,64],"pp5":[80,100,33,11,9],"pp6":[53,17,42,93,119],"pp7":[113,88,45,8,52],"pp8":[86,118,23,48,51]},"best":22.8809},"sec":{"obek":[{"K":1,"J":404.504,"sil":null,"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"K":2,"J":209.199,"sil":0.483,"k":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},{"K":3,"J":93.555,"sil":0.608,"k":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,2,2]},{"K":4,"J":36.447,"sil":0.699,"k":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]},{"K":5,"J":22.881,"sil":0.654,"k":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,3,3,3,3,3,3,3,1,3,3,3,3,3,3,3,3,3,3,3,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]},{"K":6,"J":19.812,"sil":0.597,"k":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,4,2,2,2,2,2,2,2,5,5,2,5,2,2,5,5,2,2,5,5,5,2,5,2,5]},{"K":7,"J":17.502,"sil":0.532,"k":[3,3,2,3,2,3,3,3,2,2,2,2,3,2,3,2,2,3,3,2,3,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,5,6,6,6,6,6,6,6,4,4,6,4,6,6,4,4,6,6,4,4,4,6,4,6,4]},{"K":8,"J":15.317,"sil":0.465,"k":[7,1,1,7,1,7,7,7,1,1,1,1,7,1,7,1,1,7,7,1,7,1,7,7,2,5,2,2,2,5,5,5,5,2,5,5,5,2,5,2,5,5,5,5,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,0,6,6,6,6,6,6,6,6,6,6,6,0,3,3,3,3,4,3,3,4,3,3,4,3,3,4,4,4,3,4,4,3,3,3,3,4]}],"iris":[{"K":1,"J":600.0,"sil":null,"saflik":0.3333,"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"K":2,"J":222.362,"sil":0.582,"saflik":0.6667,"k":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"K":3,"J":139.82,"sil":0.46,"saflik":0.8333,"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1,2,1,1,1,1,2,2,2,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,2,2,2,1,2,2,2,2,2,2,1,1,2,2,2,2,1,2,1,2,1,2,2,1,2,2,2,2,2,2,1,1,2,2,2,1,2,2,2,1,2,2,2,1,2,2,1]},{"K":4,"J":114.305,"sil":0.388,"saflik":0.8133,"k":[0,1,1,1,0,0,1,0,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1,1,0,0,0,1,1,0,0,1,0,0,1,1,0,0,1,0,1,0,1,2,2,2,3,3,3,2,3,3,3,3,3,3,3,3,2,3,3,3,3,2,3,3,3,3,2,2,2,3,3,3,3,3,3,3,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,2,3,2,2,2,2,3,2,3,2,2,3,2,3,3,2,2,2,2,3,2,3,2,3,2,2,3,3,2,2,2,2,2,3,3,2,2,2,3,2,2,2,3,2,2,2,3,2,2,3]},{"K":5,"J":90.916,"sil":0.344,"saflik":0.8333,"k":[4,1,1,1,4,4,1,1,1,1,4,1,1,1,4,4,4,4,4,4,4,4,4,1,1,1,1,4,4,1,1,4,4,4,1,1,4,4,1,1,4,1,1,4,4,1,4,1,4,1,2,3,2,0,3,3,3,0,3,0,0,3,0,3,3,3,3,0,0,0,3,3,3,3,3,3,3,3,3,0,0,0,0,3,3,3,3,0,3,0,0,3,0,0,0,3,3,3,0,3,2,3,2,3,2,2,0,2,3,2,2,3,2,0,3,2,3,2,2,0,2,3,2,3,2,2,3,3,3,2,2,2,3,3,3,2,2,3,3,2,2,2,3,2,2,2,3,3,2,3]},{"K":6,"J":81.5,"sil":0.328,"saflik":0.86,"k":[4,1,1,1,4,4,1,1,1,1,4,1,1,1,4,4,4,4,4,4,4,4,4,1,1,1,1,4,4,1,1,4,4,4,1,1,4,4,1,1,4,1,1,4,4,1,4,1,4,1,2,3,3,0,3,3,3,0,3,0,0,3,0,3,3,3,3,0,0,0,3,3,3,3,3,3,3,3,3,0,0,0,0,3,3,3,3,0,3,0,0,3,0,0,0,3,3,3,0,3,5,3,2,3,5,2,0,2,3,5,5,3,5,0,3,5,3,2,2,0,5,3,2,3,5,2,3,3,3,2,2,2,5,3,3,2,5,5,3,5,5,5,3,5,5,5,3,5,5,3]},{"K":7,"J":71.033,"sil":0.328,"saflik":0.8267,"k":[5,4,4,4,5,0,5,5,4,4,5,5,4,4,0,0,0,5,0,5,5,5,5,5,5,4,5,5,5,4,4,5,0,0,4,4,5,5,4,5,5,4,4,5,5,4,5,4,5,5,6,6,6,1,3,3,6,1,3,1,1,3,1,3,3,6,3,1,1,1,6,3,3,3,3,3,3,6,3,1,1,1,1,3,3,6,6,1,3,1,1,3,1,1,1,3,3,3,1,3,6,3,2,6,6,2,1,2,3,2,6,3,6,3,3,6,6,2,2,1,6,3,2,3,6,2,3,3,6,2,2,2,6,3,3,2,6,6,3,6,6,6,3,6,6,6,3,6,6,3]},{"K":8,"J":62.602,"sil":0.341,"saflik":0.9467,"k":[0,7,7,7,0,5,0,0,7,7,0,0,7,7,5,5,5,0,5,0,0,0,0,0,0,7,0,0,0,7,7,0,5,5,7,7,0,0,7,0,0,7,7,0,0,7,0,7,0,0,1,1,1,3,1,1,1,3,1,3,3,1,3,1,1,1,1,3,3,3,1,1,2,1,1,1,1,1,1,3,3,3,3,2,1,1,1,3,1,3,3,1,3,3,3,1,1,1,3,1,4,2,6,2,4,6,3,6,2,4,4,2,4,2,2,4,4,6,6,3,4,2,6,2,4,6,2,1,2,6,6,6,2,1,2,6,4,4,1,4,4,4,2,4,4,4,2,4,4,1]}],"irisP":[[-1.3402,-1.3154],[-1.3402,-1.3154],[-1.3971,-1.3154],[-1.2834,-1.3154],[-1.3402,-1.3154],[-1.1697,-1.0522],[-1.3402,-1.1838],[-1.2834,-1.3154],[-1.3402,-1.3154],[-1.2834,-1.4471],[-1.2834,-1.3154],[-1.2266,-1.3154],[-1.3402,-1.4471],[-1.5107,-1.4471],[-1.4539,-1.3154],[-1.2834,-1.0522],[-1.3971,-1.0522],[-1.3402,-1.1838],[-1.1697,-1.1838],[-1.2834,-1.1838],[-1.1697,-1.3154],[-1.2834,-1.0522],[-1.5676,-1.3154],[-1.1697,-0.9205],[-1.056,-1.3154],[-1.2266,-1.3154],[-1.2266,-1.0522],[-1.2834,-1.3154],[-1.3402,-1.3154],[-1.2266,-1.3154],[-1.2266,-1.3154],[-1.2834,-1.0522],[-1.2834,-1.4471],[-1.3402,-1.3154],[-1.2834,-1.3154],[-1.4539,-1.3154],[-1.3971,-1.3154],[-1.3402,-1.4471],[-1.3971,-1.3154],[-1.2834,-1.3154],[-1.3971,-1.1838],[-1.3971,-1.1838],[-1.3971,-1.3154],[-1.2266,-0.7889],[-1.056,-1.0522],[-1.3402,-1.1838],[-1.2266,-1.3154],[-1.3402,-1.3154],[-1.2834,-1.3154],[-1.3402,-1.3154],[0.5354,0.2641],[0.4217,0.3958],[0.6491,0.3958],[0.1375,0.1325],[0.4786,0.3958],[0.4217,0.1325],[0.5354,0.5274],[-0.2603,-0.2624],[0.4786,0.1325],[0.0807,0.2641],[-0.1466,-0.2624],[0.2512,0.3958],[0.1375,-0.2624],[0.5354,0.2641],[-0.0898,0.1325],[0.3649,0.2641],[0.4217,0.3958],[0.1944,-0.2624],[0.4217,0.3958],[0.0807,-0.1308],[0.5922,0.7907],[0.1375,0.1325],[0.6491,0.3958],[0.5354,0.0009],[0.3081,0.1325],[0.3649,0.2641],[0.5922,0.2641],[0.7059,0.659],[0.4217,0.3958],[-0.1466,-0.2624],[0.0239,-0.1308],[-0.033,-0.2624],[0.0807,0.0009],[0.7628,0.5274],[0.4217,0.3958],[0.4217,0.5274],[0.5354,0.3958],[0.3649,0.1325],[0.1944,0.1325],[0.1375,0.1325],[0.3649,0.0009],[0.4786,0.2641],[0.1375,0.0009],[-0.2603,-0.2624],[0.2512,0.1325],[0.2512,0.0009],[0.2512,0.1325],[0.3081,0.1325],[-0.4308,-0.1308],[0.1944,0.1325],[1.2743,1.7121],[0.7628,0.9223],[1.2175,1.1856],[1.0469,0.7907],[1.1606,1.3172],[1.6153,1.1856],[0.4217,0.659],[1.4448,0.7907],[1.1606,0.7907],[1.3311,1.7121],[0.7628,1.0539],[0.8764,0.9223],[0.9901,1.1856],[0.7059,1.0539],[0.7628,1.5805],[0.8764,1.4488],[0.9901,0.7907],[1.6722,1.3172],[1.7858,1.4488],[0.7059,0.3958],[1.1038,1.4488],[0.6491,1.0539],[1.6722,1.0539],[0.6491,0.7907],[1.1038,1.1856],[1.2743,0.7907],[0.5922,0.7907],[0.6491,0.7907],[1.0469,1.1856],[1.1606,0.5274],[1.3311,0.9223],[1.5016,1.0539],[1.0469,1.3172],[0.7628,0.3958],[1.0469,0.2641],[1.3311,1.4488],[1.0469,1.5805],[0.9901,0.7907],[0.5922,0.7907],[0.9333,1.1856],[1.0469,1.5805],[0.7628,1.4488],[0.7628,0.9223],[1.2175,1.4488],[1.1038,1.7121],[0.8196,1.4488],[0.7059,0.9223],[0.8196,1.0539],[0.9333,1.4488],[0.7628,0.7907]],"irisY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]},"hc":{"P":[[-1.6,0.9],[-1.3,1.3],[-1.0,0.8],[-1.4,0.5],[1.0,1.0],[1.4,1.3],[1.3,0.6],[1.7,0.9],[-0.5,0.3],[0.0,0.0],[0.5,0.3],[0.0,-1.3],[0.4,-1.5],[-0.3,-1.6]],"tek":{"merges":[[11,13,0.4243,2],[0,3,0.4472,2],[12,14,0.4472,3],[1,15,0.5,3],[2,17,0.5,4],[4,5,0.5,2],[6,7,0.5,2],[19,20,0.5,4],[8,9,0.5831,2],[10,22,0.5831,3],[18,23,0.7071,7],[21,24,0.8544,11],[16,25,1.3,14]],"cuts":{"2":[0,0,0,0,0,0,0,0,0,0,0,1,1,1],"3":[0,0,0,0,1,1,1,1,0,0,0,2,2,2],"4":[0,0,0,0,1,1,1,1,2,2,2,3,3,3]}},"tam":{"merges":[[11,13,0.4243,2],[0,3,0.4472,2],[4,5,0.5,2],[6,7,0.5,2],[1,2,0.5831,2],[8,9,0.5831,2],[12,14,0.7071,3],[16,17,0.7071,4],[15,18,0.8062,4],[10,19,1.0,3],[20,23,2.0616,6],[22,24,3.2757,10],[21,25,3.3615,14]],"cuts":{"2":[0,0,0,0,1,1,1,1,0,0,0,0,0,0],"3":[0,0,0,0,1,1,1,1,2,2,2,2,2,2],"4":[0,0,0,0,1,1,1,1,2,2,2,3,3,3]}}}};
+            // ================= Hafta 12 · ortak =================
+            var KCOL = ['#f472b6', '#60a5fa', '#fbbf24', '#34d399', '#a78bfa', '#f87171', '#22d3ee', '#a3e635'];
+            var CCOL = ['#60a5fa', '#fb7185', '#2dd4bf'], CRGB = [[96, 165, 250], [251, 113, 133], [45, 212, 191]], TUR = ['A', 'B', 'C'];
+            function hex2rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+            function d2(a, c) { var u = a[0] - c[0], v = a[1] - c[1]; return u * u + v * v; }
+            function nearest(x, W) { var b = 0, bd = d2(x, W[0]); for (var j = 1; j < W.length; j++) { var v = d2(x, W[j]); if (v < bd) { bd = v; b = j; } } return b; }
+            function kmAssign(X, C) { return X.map(function (x) { return nearest(x, C); }); }
+            function kmUpdate(X, C, k) {
+                return C.map(function (c, j) {
+                    var sx = 0, sy = 0, n = 0; for (var i = 0; i < X.length; i++) if (k[i] === j) { sx += X[i][0]; sy += X[i][1]; n++; }
+                    return n ? [sx / n, sy / n] : c.slice();
+                });
+            }
+            function kmJ(X, C, k) { var J = 0; for (var i = 0; i < X.length; i++) J += d2(X[i], C[k[i]]); return J; }
+            function kmSame(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+            function kmRun(X, C) {   // Python kmeans ile aynı: atama değişmeyince dur
+                C = C.map(function (c) { return c.slice(); }); var k = null, up = 0;
+                for (var it = 0; it < 100; it++) { var nk = kmAssign(X, C); if (k && kmSame(nk, k)) break; k = nk; C = kmUpdate(X, C, k); up++; }
+                return { C: C, k: k, J: kmJ(X, C, k), up: up };
+            }
+            function plus(P, x, y, col, sz) {
+                var ctx = P.ctx, X = P.px(x), Y = P.py(y); sz = sz || 7;
+                ctx.save(); ctx.strokeStyle = '#020617'; ctx.lineWidth = 5; ctx.beginPath();
+                ctx.moveTo(X - sz, Y); ctx.lineTo(X + sz, Y); ctx.moveTo(X, Y - sz); ctx.lineTo(X, Y + sz); ctx.stroke();
+                ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+            }
+            function star(P, x, y, col, r) {
+                var ctx = P.ctx, X = P.px(x), Y = P.py(y); ctx.save(); ctx.beginPath();
+                for (var q = 0; q < 10; q++) { var a = -Math.PI / 2 + q * Math.PI / 5, rr = q % 2 ? r * 0.45 : r; ctx.lineTo(X + rr * Math.cos(a), Y + rr * Math.sin(a)); }
+                ctx.closePath(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+            }
+            function shade(P, f, S) { var ctx = P.ctx; S = S || 5; for (var i = 0; i < P.W; i += S) for (var j = 0; j < P.H; j += S) { ctx.fillStyle = rgb(f(P.ix(i + S / 2), P.iy(j + S / 2))); ctx.fillRect(i, j, S, S); } }
+            function svgEl(tag, at, txt) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; return e; }
+            function svgClear(s) { while (s.firstChild) s.removeChild(s.firstChild); }
+            function lin(a0, a1, b0, b1) { return function (v) { return b0 + (v - a0) / (a1 - a0) * (b1 - b0); }; }
+            function pts(xs, ys, fx_, fy_) { return xs.map(function (x, i) { return fx_(x).toFixed(1) + ',' + fy_(ys[i]).toFixed(1); }).join(' '); }
+            var SF = { fill: '#94a3b8', 'font-size': 11, 'font-family': 'JetBrains Mono, monospace' };
+            function sub(n) { return String(n).split('').map(function (c) { return '₀₁₂₃₄₅₆₇₈₉'[+c]; }).join(''); }
+
+            // ================= Slayt: LVQ1 widget'ı =================
+            var LV = (function () {
+                var T0 = H12X.toy, X = T0.Xtr, Y = T0.ytr, XT = T0.Xte, YT = T0.yte, O = T0.o, n = X.length, E = 30, T = E * n, ETA0 = 0.3;
+                function init(m, kind) {
+                    var W = [], L = [];
+                    for (var c = 0; c < 3; c++) {
+                        var src = kind === 'iyi' ? c : (c + 1) % 3, cnt = 0;
+                        for (var q = 0; q < O.length && cnt < m; q++) if (Y[O[q]] === src) { W.push(X[O[q]].slice()); L.push(c); cnt++; }
+                    }
+                    return { W: W, L: L };
+                }
+                function acc(XX, YY, W, L) { var c = 0; for (var i = 0; i < XX.length; i++) if (L[nearest(XX[i], W)] === YY[i]) c++; return c / XX.length; }
+                function State(m, kind, sch) {
+                    var s = init(m, kind); s.m = m; s.kind = kind; s.sch = sch; s.t = 0; s.wins = s.W.map(function () { return 0; });
+                    s.dead = null; s.hist = [acc(X, Y, s.W, s.L)]; s.last = null; return s;
+                }
+                function step(s, rec) {
+                    if (s.t >= T) return;
+                    var i = O[s.t % n], x = X[i], eta = s.sch === 'azalan' ? ETA0 * (1 - s.t / T) : ETA0;
+                    var j = nearest(x, s.W), sg = s.L[j] === Y[i] ? 1 : -1, a = sg * eta, from = s.W[j].slice();
+                    s.W[j][0] += a * (x[0] - s.W[j][0]); s.W[j][1] += a * (x[1] - s.W[j][1]);
+                    s.wins[j]++; s.t++;
+                    if (rec) s.last = { i: i, j: j, s: sg, from: from, eta: eta }; else s.last = null;
+                    if (s.t % n === 0) { s.dead = s.wins.filter(function (v) { return v === 0; }).length; s.wins = s.W.map(function () { return 0; }); s.hist.push(acc(X, Y, s.W, s.L)); }
+                }
+                function off(s) { return s.W.filter(function (w) { return Math.abs(w[0]) > 2.6 || Math.abs(w[1]) > 2.6; }).length; }
+                return { init: init, acc: acc, State: State, step: step, off: off, X: X, Y: Y, XT: XT, YT: YT, n: n, E: E, T: T };
+            })();
+            (function () {
+                var cv = $('lv-cv'); if (!cv) return;
+                var P = Plane(cv, [-2.6, 2.6], [-2.6, 2.6]), svg = $('lv-p'), m = 2, kind = 'iyi', sch = 'azalan', S;
+                function reset() { S = LV.State(m, kind, sch); cv._state = S; draw(); }
+                function draw() {
+                    var ctx = P.ctx, W = S.W, L = S.L;
+                    shade(P, function (x, y) { return mix(YM, CRGB[L[nearest([x, y], W)]], 0.2); }, 5);
+                    P.axes();
+                    LV.X.forEach(function (x, i) { ctx.beginPath(); ctx.arc(P.px(x[0]), P.py(x[1]), 3.2, 0, 6.283); ctx.fillStyle = CCOL[LV.Y[i]]; ctx.fill(); });
+                    if (S.last) {
+                        var xs = LV.X[S.last.i]; P.ring(xs[0], xs[1], 8, '#fde047', 2.5);
+                        var f = S.last.from, to = W[S.last.j];
+                        ctx.save(); ctx.strokeStyle = S.last.s > 0 ? '#86efac' : '#fca5a5'; ctx.lineWidth = 2.5; ctx.beginPath();
+                        ctx.moveTo(P.px(f[0]), P.py(f[1])); ctx.lineTo(P.px(to[0]), P.py(to[1])); ctx.stroke(); ctx.restore();
+                    }
+                    var used = [];
+                    W.forEach(function (w, j) {
+                        var o = Math.abs(w[0]) > 2.6 || Math.abs(w[1]) > 2.6;
+                        var cx = Math.max(-2.45, Math.min(2.45, w[0])), cy = Math.max(-2.45, Math.min(2.45, w[1])), X = P.px(cx), Y = P.py(cy);
+                        ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#020617';
+                        if (o) { ctx.fillStyle = 'rgba(2,6,23,0.85)'; ctx.fillRect(X - 8, Y - 8, 16, 16); ctx.strokeStyle = CCOL[L[j]]; ctx.strokeRect(X - 8, Y - 8, 16, 16);
+                            var ty = Y + 4; while (used.some(function (u) { return Math.abs(u[0] - X) < 70 && Math.abs(u[1] - ty) < 12; })) ty += Y > P.H / 2 ? -13 : 13; used.push([X, ty]);
+                            ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px monospace'; ctx.textAlign = X > P.W / 2 ? 'right' : 'left';
+                            ctx.fillText('‖w‖ ' + fx(Math.hypot(w[0], w[1]), 1), X + (X > P.W / 2 ? -12 : 12), ty); }
+                        else { ctx.fillStyle = CCOL[L[j]]; ctx.fillRect(X - 8, Y - 8, 16, 16); ctx.strokeRect(X - 8, Y - 8, 16, 16); }
+                        ctx.restore();
+                    });
+                    // eğitim doğruluğu eğrisi
+                    svgClear(svg);
+                    var FX = lin(0, LV.E, 60, 526), FY = lin(0, 1, 92, 8);
+                    svg.appendChild(svgEl('line', { x1: 60, x2: 526, y1: 92, y2: 92, stroke: 'rgba(148,163,184,0.35)' }));
+                    [0, 0.5, 1].forEach(function (v) { svg.appendChild(svgEl('text', Object.assign({ x: 52, y: FY(v) + 4, 'text-anchor': 'end' }, SF), '%' + Math.round(100 * v))); });
+                    svg.appendChild(svgEl('polyline', { points: pts(S.hist.map(function (v, i) { return i; }), S.hist, FX, FY), fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+                    S.hist.forEach(function (v, i) { svg.appendChild(svgEl('circle', { cx: FX(i), cy: FY(v), r: 2.6, fill: '#fde047' })); });
+                    svg.appendChild(svgEl('text', Object.assign({ x: 526, y: 106, 'text-anchor': 'end' }, SF), 'eğitim doğruluğu · epoch 0 → 30'));
+                    var ep = Math.floor(S.t / LV.n), etaNow = S.sch === 'azalan' ? 0.3 * (1 - S.t / LV.T) : 0.3;
+                    var o = 'K = ' + S.W.length + ' prototip · epoch ' + C('y', ep + ' / ' + LV.E) + ' · adım ' + S.t + ' · η = ' + fx(etaNow, 3) + '<br>';
+                    if (S.last) {
+                        var yi = LV.Y[S.last.i];
+                        o += 'x (tür ' + TUR[yi] + ') → kazanan w' + sub(S.last.j + 1) + ' (tür ' + TUR[S.L[S.last.j]] + '): ' +
+                            (S.last.s > 0 ? C('g', 'doğru → yaklaş') : C('r', 'yanlış → uzaklaş')) + '<br>';
+                    }
+                    o += 'eğitim ' + C('y', '%' + pct(LV.acc(LV.X, LV.Y, W, L))) + ' · test ' + C('y', '%' + pct(LV.acc(LV.XT, LV.YT, W, L))) + '<br>';
+                    if (S.dead !== null) o += 'son epoch\'ta hiç kazanmayan: ' + C(S.dead ? 'r' : 'g', S.dead + ' / ' + S.W.length) + ' · tuval dışında: ' + C(LV.off(S) ? 'r' : 'g', String(LV.off(S)));
+                    else o += C('m', 'Ölü prototip sayısı ilk epoch bitince görünür.');
+                    if (S.t >= LV.T) o += '<br>' + C('g', '30 epoch bitti.');
+                    $('lv-out').innerHTML = o;
+                }
+                pickButtons($('lv-m'), function (v) { m = +v; reset(); });
+                pickButtons($('lv-i'), function (v) { kind = v; reset(); });
+                pickButtons($('lv-e'), function (v) { sch = v; reset(); });
+                $('lv-b').querySelectorAll('button').forEach(function (b) {
+                    b.addEventListener('click', function (e) {
+                        stop(e); b.blur(); var v = b.getAttribute('data-v');
+                        if (v === 'reset') { reset(); return; }
+                        if (v === '1') LV.step(S, true);
+                        else if (v === 'ep') { do LV.step(S, false); while (S.t % LV.n && S.t < LV.T); }
+                        else while (S.t < LV.T) LV.step(S, false);
+                        draw();
+                    });
+                });
+                reset();
+            })();
+
+            // ================= Slayt: k-means adım adım =================
+            (function () {
+                var cv = $('km-cv'); if (!cv) return;
+                var OB = H12X.obek, X = OB.X, K = 5, P = Plane(cv, [-2.8, 2.8], [-2.8, 2.8]), svg = $('km-j');
+                var ini = 'rand', seed = 3, Cn, C0, k, hist, steps, done, nUpd, moved, timer = null;
+                function reset() { stopT(); C0 = OB.init[ini + seed].map(function (i) { return X[i].slice(); }); Cn = C0.map(function (c) { return c.slice(); }); k = null; hist = Cn.map(function (c) { return [c.slice()]; }); steps = []; done = false; nUpd = 0; moved = null; draw(); }
+                function ata() { var nk = kmAssign(X, Cn); moved = k ? nk.filter(function (v, i) { return v !== k[i]; }).length : X.length; if (k && moved === 0) done = true; k = nk; steps.push(['ata', kmJ(X, Cn, k)]); }
+                function gun() { if (!k) ata(); Cn = kmUpdate(X, Cn, k); nUpd++; Cn.forEach(function (c, j) { hist[j].push(c.slice()); }); steps.push(['gun', kmJ(X, Cn, k)]); }
+                function step() { if (done) return; var last = steps.length ? steps[steps.length - 1][0] : 'gun'; if (last === 'gun') ata(); else gun(); }
+                function stopT() { if (timer) { clearInterval(timer); timer = null; } }
+                function draw() {
+                    var ctx = P.ctx; ctx.fillStyle = rgb(YM); ctx.fillRect(0, 0, P.W, P.H);
+                    if (k) shade(P, function (x, y) { return mix(YM, hex2rgb(KCOL[nearest([x, y], Cn)]), 0.16); }, 6);
+                    P.axes();
+                    X.forEach(function (x, i) { ctx.beginPath(); ctx.arc(P.px(x[0]), P.py(x[1]), 4, 0, 6.283); ctx.fillStyle = k ? KCOL[k[i]] : '#94a3b8'; ctx.fill(); });
+                    C0.forEach(function (c, j) { star(P, c[0], c[1], KCOL[j], 11); });
+                    hist.forEach(function (h, j) { ctx.save(); ctx.strokeStyle = KCOL[j]; ctx.lineWidth = 1.5; ctx.beginPath(); h.forEach(function (c, q) { if (q) ctx.lineTo(P.px(c[0]), P.py(c[1])); else ctx.moveTo(P.px(c[0]), P.py(c[1])); }); ctx.stroke(); ctx.restore(); });
+                    Cn.forEach(function (c, j) { plus(P, c[0], c[1], KCOL[j], 9); });
+                    svgClear(svg);
+                    var J0 = steps.length ? steps[0][1] : 1, NS = Math.max(8, steps.length), FX = lin(0, NS - 1, 60, 526), FY = lin(0, J0 * 1.05, 100, 8);
+                    svg.appendChild(svgEl('line', { x1: 60, x2: 526, y1: 100, y2: 100, stroke: 'rgba(148,163,184,0.35)' }));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 52, y: 14, 'text-anchor': 'end' }, SF), 'J'));
+                    var best = OB.best;
+                    if (steps.length) {
+                        svg.appendChild(svgEl('line', { x1: 60, x2: 526, y1: FY(best), y2: FY(best), stroke: '#86efac', 'stroke-dasharray': '4 4', 'stroke-width': 1 }));
+                        svg.appendChild(svgEl('text', Object.assign({ x: 52, y: FY(best) + 4, 'text-anchor': 'end' }, SF, { fill: '#86efac' }), fx(best, 1)));
+                        svg.appendChild(svgEl('text', Object.assign({ x: 52, y: FY(J0) + 4, 'text-anchor': 'end' }, SF), fx(J0, 1)));
+                        svg.appendChild(svgEl('polyline', { points: pts(steps.map(function (s, i) { return i; }), steps.map(function (s) { return s[1]; }), FX, FY), fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+                        steps.forEach(function (s, i) { svg.appendChild(svgEl('circle', { cx: FX(i), cy: FY(s[1]), r: 3.5, fill: s[0] === 'ata' ? '#60a5fa' : '#f472b6' })); });
+                        var L = steps[steps.length - 1]; svg.appendChild(svgEl('text', { x: Math.min(520, FX(steps.length - 1) + 6), y: FY(L[1]) - 6, fill: '#fde047', 'font-size': 12, 'font-family': 'JetBrains Mono, monospace', 'text-anchor': FX(steps.length - 1) > 470 ? 'end' : 'start' }, fx(L[1], 3)));
+                    }
+                    svg.appendChild(svgEl('text', Object.assign({ x: 526, y: 116, 'text-anchor': 'end' }, SF), '● ata  ● güncelle  - - en iyi J'));
+                    var o, nm = ini === 'pp' ? 'k-means++' : 'rastgele';
+                    if (!k) o = 'K = 5 · başlangıç: ' + nm + ', tohum ' + seed + ' (☆)<br>' + C('m', 'J için önce atama gerekir: ① ata');
+                    else {
+                        var last = steps[steps.length - 1];
+                        o = 'K = 5 · ' + nm + ', tohum ' + seed + ' · güncelleme: ' + C('y', nUpd) + ' · J = ' + C('y', fx(last[1], 3)) + '<br>' +
+                            (last[0] === 'ata' ? 'son atamada küme değiştiren: ' + C(moved ? 'y' : 'g', moved + ' nokta') : 'merkezler kümelerinin ortalamasına taşındı') + '<br>';
+                        if (done) o += Math.abs(last[1] - best) < 1e-6 ? C('g', 'Durdu: en iyi bilinen J = ' + fx(best, 3) + '.') : C('r', 'Durdu, ama yerel minimumda: J = ' + fx(last[1], 3) + ' > ' + fx(best, 3) + '.');
+                        else o += C('m', (last[0] === 'ata' ? 'Sırada ② güncelle.' : 'Sırada ① ata.') + ' Her adım J\'yi küçültür ya da değiştirmez.');
+                    }
+                    $('km-out').innerHTML = o;
+                }
+                pickButtons($('km-i'), function (v) { ini = v; reset(); });
+                pickButtons($('km-s'), function (v) { seed = +v; reset(); });
+                $('km-b').querySelectorAll('button').forEach(function (b) {
+                    b.addEventListener('click', function (e) {
+                        stop(e); b.blur(); var v = b.getAttribute('data-v');
+                        if (v === 'reset') { reset(); return; }
+                        if (v === 'ata') { stopT(); if (!done && (!steps.length || steps[steps.length - 1][0] === 'gun')) ata(); draw(); return; }
+                        if (v === 'gun') { stopT(); if (!done) gun(); draw(); return; }
+                        if (v === 'play') { stopT(); if (done) return; timer = setInterval(function () { step(); draw(); if (done) stopT(); }, 350); }
+                    });
+                });
+                cv._ff = function () { stopT(); var g = 0; while (!done && g++ < 500) step(); draw(); return { J: steps[steps.length - 1][1], up: nUpd }; };   // parite betiği için
+                onLeave(stopT);
+                reset();
+            })();
+            // ================= Slayt: K seçimi (dirsek ve silüet) =================
+            (function () {
+                var cv = $('ks-cv'); if (!cv) return;
+                var SC = H12X.sec, svg = $('ks-p'), ds = 'obek', K = 5;
+                var DATA = { obek: { X: H12X.obek.X, rows: SC.obek, xr: [-2.8, 2.8] }, iris: { X: SC.irisP, rows: SC.iris, xr: [-2.0, 2.2], y: SC.irisY } };
+                function mark(P, x, y, col, shape) {
+                    var ctx = P.ctx, X = P.px(x), Y = P.py(y); ctx.fillStyle = col; ctx.beginPath();
+                    if (shape === 1) { ctx.fillRect(X - 3.6, Y - 3.6, 7.2, 7.2); return; }
+                    if (shape === 2) { ctx.moveTo(X, Y - 4.8); ctx.lineTo(X + 4.4, Y + 3.4); ctx.lineTo(X - 4.4, Y + 3.4); ctx.closePath(); ctx.fill(); return; }
+                    ctx.arc(X, Y, 3.8, 0, 6.283); ctx.fill();
+                }
+                function draw() {
+                    var D = DATA[ds], R = D.rows[K - 1], P = Plane(cv, D.xr, D.xr), ctx = P.ctx;
+                    ctx.fillStyle = rgb(YM); ctx.fillRect(0, 0, P.W, P.H); P.axes();
+                    var Cm = []; for (var j = 0; j < K; j++) { var sx = 0, sy = 0, c = 0; D.X.forEach(function (x, i) { if (R.k[i] === j) { sx += x[0]; sy += x[1]; c++; } }); Cm.push(c ? [sx / c, sy / c] : null); }
+                    D.X.forEach(function (x, i) { mark(P, x[0], x[1], KCOL[R.k[i]], D.y ? D.y[i] : 0); });
+                    Cm.forEach(function (c, j) { if (c) plus(P, c[0], c[1], KCOL[j], 9); });
+                    $('ks-leg').textContent = ds === 'iris' ? 'renk = küme · şekil = tür (● setosa ■ versicolor ▲ virginica) · ✚ merkez' : 'renk = küme · ✚ merkez · üretici öbek sayısı 5';
+                    // dirsek (J) ve silüet çubukları
+                    svgClear(svg);
+                    var rows = D.rows, Jmax = rows[0].J, FX = lin(1, 8, 70, 520), FJ = lin(0, Jmax, 172, 14), FS = lin(0, 1, 172, 14);
+                    svg.appendChild(svgEl('line', { x1: 50, x2: 540, y1: 172, y2: 172, stroke: 'rgba(148,163,184,0.35)' }));
+                    rows.forEach(function (r) {
+                        svg.appendChild(svgEl('text', Object.assign({ x: FX(r.K), y: 188, 'text-anchor': 'middle' }, SF, r.K === K ? { fill: '#fde047' } : {}), String(r.K)));
+                        if (r.sil !== null) svg.appendChild(svgEl('rect', { x: FX(r.K) - 13, y: FS(r.sil), width: 26, height: 172 - FS(r.sil), fill: r.K === K ? 'rgba(251,191,36,0.55)' : 'rgba(251,191,36,0.2)' }));
+                    });
+                    svg.appendChild(svgEl('polyline', { points: pts(rows.map(function (r) { return r.K; }), rows.map(function (r) { return r.J; }), FX, FJ), fill: 'none', stroke: '#93c5fd', 'stroke-width': 2 }));
+                    rows.forEach(function (r) { svg.appendChild(svgEl('circle', { cx: FX(r.K), cy: FJ(r.J), r: r.K === K ? 5 : 3.2, fill: r.K === K ? '#fde047' : '#93c5fd' })); });
+                    svg.appendChild(svgEl('text', Object.assign({ x: 44, y: 18, 'text-anchor': 'end' }, SF, { fill: '#93c5fd' }), 'J'));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 44, y: FJ(Jmax) + 16, 'text-anchor': 'end' }, SF, { fill: '#93c5fd' }), fx(Jmax, 0)));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 548, y: FS(1) + 4, 'text-anchor': 'start' }, SF, { fill: '#fbbf24' }), '1'));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 548, y: FS(0.5) + 4, 'text-anchor': 'start' }, SF, { fill: '#fbbf24' }), '.5'));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 520, y: 30, 'text-anchor': 'end' }, SF), '— J (dirsek)   ▮ ortalama silüet'));
+                    var bs = rows.filter(function (r) { return r.sil !== null; }).reduce(function (a, b) { return b.sil > a.sil ? b : a; });
+                    var o = 'K = ' + C('y', K) + ' · J = ' + C('y', fx(R.J, 3)) + ' · ortalama silüet ' + C('y', fx(R.sil, 3));
+                    if (D.y) o += ' · saflık ' + C('y', '%' + pct(R.saflik));
+                    o += '<br>silüetin en yükseği: K = ' + bs.K + ' (' + fx(bs.sil, 3) + ')' + (ds === 'obek' ? ' · üretici öbek: 5' : ' · tür sayısı: 3') + '<br>';
+                    o += ds === 'obek' ? C('m', 'Sağ alttaki iki yakın öbeği silüet tek küme sayıyor; dirsek 4 ile 5 arasında.') :
+                        C('m', 'Silüet setosa | diğerleri ayrımını seçiyor; versicolor ile virginica örtüşüyor.');
+                    $('ks-out').innerHTML = o;
+                }
+                pickButtons($('ks-d'), function (v) { ds = v; draw(); });
+                pickButtons($('ks-k'), function (v) { K = +v; draw(); });
+                draw();
+            })();
+
+            // ================= Slayt: hiyerarşik kümeleme =================
+            (function () {
+                var cv = $('hc-cv'); if (!cv) return;
+                var HC = H12X.hc, Pt = HC.P, n = Pt.length, svg = $('hc-d'), link = 'tek', K = 2, P = Plane(cv, [-2.1, 2.1], [-2.1, 2.1]);
+                var NOTE = {
+                    'tek|2': 'Zincirleme: köprü noktaları (9, 10, 11) sol ve sağ öbeği tek kümeye bağladı; alt öbek ayrı kaldı.',
+                    'tek|3': 'Sol öbek köprüyü yuttu; sağ ve alt öbek ayrı.',
+                    'tek|4': 'Dört grup: sol, sağ, köprü, alt. Tam bağlantı da K = 4\'te aynısını buluyor.',
+                    'tam|2': 'Tam bağlantı en uzak çifte bakar: uzun zincir pahalı. Sağ öbek ayrıldı, köprü ve alt öbek solla kaldı.',
+                    'tam|3': 'Köprü alt öbekle birleşti; sol ve sağ öbek ayrı.',
+                    'tam|4': 'Dört grup: sol, sağ, köprü, alt. Tek bağlantıyla aynı.'
+                };
+                function draw() {
+                    var M = HC[link].merges, cut = HC[link].cuts[K], ctx = P.ctx;
+                    ctx.fillStyle = rgb(YM); ctx.fillRect(0, 0, P.W, P.H); P.axes();
+                    Pt.forEach(function (p, i) {
+                        ctx.beginPath(); ctx.arc(P.px(p[0]), P.py(p[1]), 7, 0, 6.283); ctx.fillStyle = KCOL[cut[i]]; ctx.fill();
+                        ctx.fillStyle = '#020617'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), P.px(p[0]), P.py(p[1]) + 3);
+                    });
+                    // dendrogram: yaprak sırası, düğüm konumları
+                    var kids = {}, members = {}; for (var i = 0; i < n; i++) members[i] = [i];
+                    M.forEach(function (m, q) { kids[n + q] = [m[0], m[1]]; members[n + q] = members[m[0]].concat(members[m[1]]); });
+                    var order = []; (function walk(c) { if (c < n) { order.push(c); return; } walk(kids[c][0]); walk(kids[c][1]); })(n + M.length - 1);
+                    var hmax = M[M.length - 1][2], FX = lin(0, n - 1, 40, 570), FY = lin(0, hmax * 1.05, 162, 10), pos = {}, hgt = {};
+                    order.forEach(function (c, q) { pos[c] = FX(q); hgt[c] = 0; });
+                    svgClear(svg);
+                    M.forEach(function (m, q) {
+                        var id = n + q, a = m[0], b = m[1]; pos[id] = (pos[a] + pos[b]) / 2; hgt[id] = m[2];
+                        var cl = members[id].map(function (v) { return cut[v]; }), one = cl.every(function (v) { return v === cl[0]; });
+                        svg.appendChild(svgEl('polyline', { points: [pos[a], FY(hgt[a]), pos[a], FY(m[2]), pos[b], FY(m[2]), pos[b], FY(hgt[b])].map(function (v) { return v.toFixed(1); }).join(' '),
+                            fill: 'none', stroke: one ? KCOL[cl[0]] : '#94a3b8', 'stroke-width': one ? 2 : 1.4 }));
+                    });
+                    order.forEach(function (c) { svg.appendChild(svgEl('text', Object.assign({ x: pos[c], y: 178, 'text-anchor': 'middle' }, SF, { fill: KCOL[cut[c]] }), String(c + 1))); });
+                    var lo = M[n - K - 1][2], hi = M[n - K][2], yc = FY((lo + hi) / 2);
+                    svg.appendChild(svgEl('line', { x1: 30, x2: 580, y1: yc, y2: yc, stroke: '#fde047', 'stroke-dasharray': '6 4', 'stroke-width': 1.5 }));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 34, y: yc + 13, 'text-anchor': 'start' }, SF, { fill: '#fde047' }), 'kes: K = ' + K));
+                    svg.appendChild(svgEl('text', Object.assign({ x: 586, y: FY(hmax) + 4, 'text-anchor': 'end' }, SF), 'D = ' + fx(hmax, 2)));
+                    var sizes = []; for (var j = 0; j < K; j++) sizes.push(cut.filter(function (v) { return v === j; }).length);
+                    $('hc-out').innerHTML = (link === 'tek' ? 'tek' : 'tam') + ' bağlantı · K = ' + C('y', K) + ' · kesim D ∈ (' + fx(lo, 3) + ', ' + fx(hi, 3) + ') · küme boyları ' + C('y', sizes.join(', ')) +
+                        '<br>' + C('m', NOTE[link + '|' + K]);
+                }
+                pickButtons($('hc-l'), function (v) { link = v; draw(); });
+                pickButtons($('hc-k'), function (v) { K = +v; draw(); });
+                draw();
+            })();
+            // Kaydırıcılar: sunum kumandası (PageDown/PageUp) slaytı değiştirsin; bırakınca odak Reveal'e dönsün
+            document.querySelectorAll('.reveal input[type=range]').forEach(function (r) {
+                r.addEventListener('keydown', function (e) {
+                    if (e.key === 'PageDown' || e.key === 'PageUp') {
+                        e.preventDefault(); r.blur();
+                        if (typeof Reveal !== 'undefined') { if (e.key === 'PageDown') Reveal.next(); else Reveal.prev(); }
+                    }
+                });
+                r.addEventListener('change', function () { r.blur(); });
+            });
+
+            // Mini quiz
+            document.querySelectorAll('.quiz').forEach(function (q) {
+                var fb = q.querySelector('.quiz-fb');
+                q.querySelectorAll('.quiz-opt').forEach(function (opt) {
+                    opt.addEventListener('click', function (e) {
+                        stop(e);
+                        if (q.classList.contains('answered')) return;
+                        q.classList.add('answered');
+                        q.querySelectorAll('.quiz-opt').forEach(function (o) { if (o.dataset.correct === '1') o.classList.add('correct'); });
+                        if (opt.dataset.correct === '1') { fb.textContent = '✅ ' + (q.dataset.ok || 'Doğru!'); fb.style.color = '#86efac'; }
+                        else { opt.classList.add('wrong'); fb.textContent = '❌ ' + (q.dataset.no || 'Doğru cevap yeşil.'); fb.style.color = '#fca5a5'; }
+                    });
+                });
+            });
+        })();
     </script>
 </body>
 </html>

@@ -1,44 +1,1345 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yapay Sinir Ağları 13. Hafta - Reveal.js</title>
+    <title>Yapay Sinir Ağları 13. Hafta — Hopfield Ağları ve ART</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/slides-common.css">
+    <style>
+        .math-box { background: rgba(147, 197, 253, 0.06); border: 1px solid rgba(147, 197, 253, 0.22);
+            border-radius: 16px; padding: 12px 22px; margin: 0 auto; }
+        .katex { color: #e8eefc; }
+        .math-box { font-size: 0.6em; }
+        .math-box .katex-display { margin: 0.2em 0; }
+        .svg-wrap { max-width: 940px; margin: 0 auto; }
+        .svg-wrap svg { width: 100%; height: auto; }
+        .dtab { border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 0.5em; }
+        .dtab th, .dtab td { border: 1px solid rgba(255,255,255,0.12); padding: 5px 14px; color: #e2e8f0; text-align: left; }
+        .dtab th { color: #93c5fd; background: rgba(96,165,250,0.08); }
+        .dtab td.ok { color: #86efac; font-weight: 800; }
+        .dtab td.bad { color: #fca5a5; }
+        .dtab.nowrap-t td, .dtab.nowrap-t th { white-space: nowrap; padding: 4px 12px; }
+        .reveal pre code .hljs-comment { color: #a8b3c7; font-style: normal; }
+        .runbtn { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.5em; cursor: pointer;
+            background: rgba(108,99,255,0.16); color: #c7d2fe; border: 1px solid #6c63ff; border-radius: 999px;
+            padding: 6px 16px; transition: background 0.15s; }
+        .runbtn:hover { background: rgba(108,99,255,0.32); }
+        .runbtn.on { background: #6c63ff; color: #fff; }
+        .play-row { display: grid; grid-template-columns: 74px 1fr 58px; align-items: center; gap: 10px; margin: 5px 0; }
+        .play-row label { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.52em;
+            color: #c4b5fd; text-align: left; }
+        .play-row input[type=range] { width: 100%; accent-color: #6c63ff; }
+        .play-row .val { font-family: 'JetBrains Mono', monospace; font-size: 0.52em; color: #e2e8f0; text-align: right; }
+        .wk { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: #0b1020;
+            background: #93c5fd; border-radius: 6px; padding: 0 6px; font-weight: 800; }
+        .cite { font-family: 'JetBrains Mono', monospace; font-size: 0.42em; color: #64748b; line-height: 1.5; }
+        .cards-tight .concept-card { padding: 12px 16px; }
+        .cards-tight .concept-card h4 { font-size: 0.66em; margin-bottom: 3px; }
+        .cards-tight .concept-card p { font-size: 0.54em; line-height: 1.45; }
+        .cards-mini .concept-card { padding: 10px 14px; }
+        .cards-mini .concept-card h4 { font-size: 0.6em; }
+        .cards-mini .concept-card p { font-size: 0.48em; line-height: 1.45; }
+        .cards-xs .concept-card { padding: 8px 14px; }
+        .cards-xs .concept-card h4 { font-size: 0.52em; margin-bottom: 2px; }
+        .cards-xs .concept-card p { font-size: 0.43em; line-height: 1.42; }
+        .w8quiz .quiz { margin-bottom: 4px; }
+        .w8quiz .quiz-q { font-size: 0.56em; margin-bottom: 5px; }
+        .w8quiz .quiz-opt { padding: 6px 13px; margin-bottom: 4px; font-size: 0.52em; }
+        .w8quiz .quiz-fb { font-size: 0.48em; min-height: 1.2em; margin-top: 4px; }
+        #w8sum .concept-card { padding: 6px 14px; min-height: 0; }
+        #w8sum .concept-card p { font-size: 0.5em; line-height: 1.4; margin: 8px 0; }
+        /* okunuş notu: özel karakteri ilk gördükleri yerde */
+        .say { font-family: 'JetBrains Mono', monospace; font-size: 0.42em; color: #94a3b8; margin: -4px auto 10px; }
+        .say b { color: #fde047; font-size: 1.2em; font-weight: 700; } .say i { color: #e2e8f0; font-style: normal; }
+        .say .sp { color: #475569; margin: 0 6px; }
+        /* sembol ↔ sayı renkleri: w mavi, x mor, d yeşil, y sarı, η turuncu, r pembe, net camgöbeği */
+        .cw { color: #93c5fd; } .cx { color: #c4b5fd; } .cd { color: #86efac; } .cy { color: #fde047; }
+        .ce { color: #fdba74; } .cr { color: #f9a8d4; } .cn { color: #67e8f9; }
+        /* gizli katman çıktısı h: açık turkuaz */
+        .ch { color: #5eead4; }
+        /* adım adım paneli */
+        .st-math { font-family: 'JetBrains Mono', monospace; font-size: 0.37em; line-height: 1.55; color: #cbd5e1;
+            background: rgba(147,197,253,0.06); border: 1px solid rgba(147,197,253,0.22); border-radius: 12px;
+            padding: 8px 12px; min-height: 9.6em; }
+        .st-math b { color: #fff; } .st-math .g { color: #86efac; } .st-math .r { color: #fca5a5; }
+        .st-math .y { color: #fbbf24; } .st-math .m { color: #64748b; }
+        .reveal .st-eq { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 1em; }
+        .reveal .st-eq th { text-align: left; font-weight: 600; color: #64748b; padding: 0 6px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+        .reveal .st-eq td { padding: 1px 6px; vertical-align: top; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; }
+        .reveal .st-eq td:first-child { color: #e2e8f0; border-right: 1px solid rgba(255,255,255,0.12); }
+        .reveal .st-eq td:nth-child(2) { white-space: normal; }
+        .reveal .st-eq td:last-child { border-left: 1px solid rgba(255,255,255,0.12); }
+        .reveal .wro .dtab th, .reveal .wro .dtab td { padding: 3px 8px; }
+        /* sıkı kart: Reveal'in p / h4 boşluklarını daralt (yalnız gereken slaytlarda) */
+        .cmp .concept-card h4 { margin: 0 0 3px; } .cmp .concept-card p { margin: 0; }
+        /* karışıklık matrisi */
+        .cmx { border-collapse: collapse; margin: 0 auto; font-family: "JetBrains Mono", monospace; }
+        .cmx th, .cmx td { border: 1px solid rgba(255,255,255,0.14); padding: 6px 14px; text-align: center; color: #e2e8f0; }
+        .cmx th { color: #94a3b8; font-weight: 600; background: rgba(148,163,184,0.06); }
+        .cmx td.tp { background: rgba(52,211,153,0.16); color: #86efac; font-weight: 800; }
+        .cmx td.tn { background: rgba(52,211,153,0.08); color: #86efac; font-weight: 800; }
+        .cmx td.fp, .cmx td.fn { background: rgba(244,63,94,0.12); color: #fca5a5; font-weight: 800; }
+        .cmx small { display: block; font-size: 0.7em; font-weight: 400; color: #94a3b8; }
+        .reveal .st-eq tr.now td { background: rgba(251,191,36,0.08); }
+        /* elle hesap tablosu: ileri geçiş sütunları */
+        .hf { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 auto 10px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.48em; color: #e2e8f0; }
+        .hf .seg { padding: 5px 12px; border-radius: 10px; }
+        .hf .seg.fwd { border: 1px solid rgba(103,232,249,0.45); background: rgba(103,232,249,0.06); }
+        .hf .seg.out { border: 1px solid rgba(253,224,71,0.45); background: rgba(253,224,71,0.06); }
+        .hf .ar { color: #64748b; } .hf .ar.big { font-size: 1.3em; color: #94a3b8; }
+        .htab tr.grp th { font-size: 0.85em; letter-spacing: 0.04em; border-bottom: none; padding-bottom: 2px; }
+        .htab th.fwd { color: #67e8f9; border-bottom: 2px solid rgba(103,232,249,0.5) !important; }
+        .htab th.out { color: #fde047; border-bottom: 2px solid rgba(253,224,71,0.5) !important; }
+        .htab td.out { background: rgba(253,224,71,0.05); }
+        .htab tr.sum td { color: #86efac; font-weight: 700; background: rgba(34,197,94,0.06); }
+        /* etkileşimli tuval + panel düzeni */
+        .wbox { display: flex; gap: 22px; align-items: flex-start; justify-content: center; }
+        .wcv { border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); display: block; touch-action: none; }
+        .wpanel { text-align: left; }
+        .wbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+        .wbtns .runbtn { font-size: 0.4em; padding: 5px 12px; }
+        .wbtns .lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.36em; color: #64748b; align-self: center; margin-right: 2px; }
+        .wro { font-family: 'JetBrains Mono', monospace; font-size: 0.4em; color: #cbd5e1; line-height: 1.6;
+            background: rgba(147,197,253,0.06); border: 1px solid rgba(147,197,253,0.22); border-radius: 12px; padding: 8px 12px; }
+        .wro b { color: #fff; } .wro .g { color: #86efac; } .wro .r { color: #fca5a5; } .wro .y { color: #fde047; } .wro .m { color: #64748b; }
+        .wleg { font-family: 'JetBrains Mono', monospace; font-size: 0.34em; color: #94a3b8; margin-top: 6px; }
+        .wpanel .play-row { grid-template-columns: 150px 1fr 54px; }
+        .wpanel .play-row label { font-size: 0.42em; }
+        .wpanel .play-row .val { font-size: 0.42em; }
+        .wpanel .dtab { margin: 6px 0 0; }
+        /* widget altı not: sol alttaki slayt numarasına binmesin */
+        .reveal .slides section > p.wnote { max-width: 1010px; margin-left: auto; margin-right: auto; }
+        /* zaman çizelgesi kartları */
+        .yr { display: block; font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #fde047; font-size: 1.15em; margin-bottom: 2px; }
+        .duo { display: flex; gap: 14px; justify-content: center; align-items: flex-start; }
+        .duo .ttl { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.42em; margin-bottom: 4px; }
+        .nnsvg text { font-family: 'JetBrains Mono', monospace; }
+        /* Hafta 8 ekleri: harita kodu, matris vurguları, yatay quiz seçenekleri */
+        .cards-xs .concept-card p.rcode { font-family: 'JetBrains Mono', monospace; font-size: 0.38em; color: #fde047;
+            background: rgba(2,6,23,0.55); border-radius: 6px; padding: 3px 7px; margin-top: 6px; }
+        .cards-xs .concept-card p.rref { font-size: 0.36em; color: #93c5fd; margin-top: 4px; }
+        .reveal .dtab tr.now td { background: rgba(251,191,36,0.10); }
+        .cmx td.q { color: #64748b; }
+        .cmx td.dim { opacity: 0.35; }
+        .cmx td.hn { box-shadow: inset 0 0 0 3px #fde047; }
+        .cmx td.hd { box-shadow: inset 0 0 0 2px rgba(253,224,71,0.45); }
+        .w8quiz .quiz-opts { display: flex; gap: 6px; }
+        .reveal .wro .dtab { line-height: 1.3; }
+        .reveal .wro .dtab th, .reveal .wro .dtab td { padding: 2px 8px; }
+        .w8quiz .quiz-opts .quiz-opt { width: auto; flex: 1 1 0; margin-bottom: 0; text-align: center; }
+        .en { color: #94a3b8; font-style: italic; font-weight: 400; }
+        .dtab th .en { font-size: 0.85em; }
+        /* Hafta 13: durum s sarı (+1) / koyu (−1), ağırlık W mavi, enerji turuncu, ART prototipi pembe */
+        .glyph { image-rendering: pixelated; display: block; border-radius: 4px; border: 1px solid rgba(148,163,184,0.25); }
+        .gcap { font-family: 'JetBrains Mono', monospace; font-size: 0.34em; color: #94a3b8; text-align: center; margin-top: 2px; line-height: 1.3; }
+        .gcap b { color: #e2e8f0; }
+        .grow { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+        .mbar { display: grid; grid-template-columns: 16px 1fr 42px; align-items: center; gap: 6px; margin: 1px 0; }
+        .mbar .bar { height: 9px; background: rgba(148,163,184,0.15); border-radius: 4px; position: relative; overflow: hidden; }
+        .mbar .bar i { position: absolute; top: 0; bottom: 0; background: #fde047; border-radius: 4px; }
+        .mbar .bar i.neg { background: #f472b6; }
+        .mbar .bar::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.5); }
+        .acat { display: inline-block; text-align: center; margin: 0 4px 4px 0; }
+        .acat.hit .glyph { border-color: #86efac; box-shadow: 0 0 0 2px #86efac; }
+        .acat.new .glyph { border-color: #fde047; box-shadow: 0 0 0 2px #fde047; }
+        .ainp.cur .glyph { border-color: #fde047; box-shadow: 0 0 0 2px #fde047; }
+        .ainp.done { opacity: 0.45; }
+        .reveal .math-box { width: fit-content !important; max-width: 1160px !important; margin-left: auto !important; margin-right: auto !important; }
+        .reveal .dtab.fitw th, .reveal .dtab.fitw td { padding: 4px 9px; }
+        .reveal .dtab td.bad { color: #fca5a5; font-weight: 700; }
+        .reveal .say { max-width: 1120px; }
+        .wbtns.sm .runbtn { font-size: 0.36em; padding: 4px 9px; }
+        .reveal .wro .dtab.artt th, .reveal .wro .dtab.artt td { padding: 2px 5px; }
+    </style>
 </head>
+
 <body>
+
     <div class="reveal">
         <img src="../images/logo.png" class="watermark" alt="Logo">
         <div class="slides">
-            <section data-background-color="#020617">
-                <div class="glow-sphere" style="width: 600px; height: 600px; top: -10%; left: -10%; background: #1e3a8a;"></div>
-                <div class="glow-sphere" style="width: 500px; height: 500px; bottom: -10%; right: -10%; background: #881337; animation-delay: -5s;"></div>
-                <div class="flex flex-col items-center">
-                    <span class="week-number text-lg mb-4">Hafta 13</span>
-                    <h1 class="text-5xl md:text-6xl mb-6 leading-tight font-extrabold tracking-tighter text-white">Hopfield Ağları ve ART</h1>
-                    <div class="h-1 w-20 bg-gradient-to-r from-blue-700 to-rose-900 rounded-full mb-8"></div>
-                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Yapay Sinir Ağları · YPZ312</p>
+            <!-- 1. KAPAK -->
+            <section data-background-gradient="radial-gradient(circle at 50% 38%, #0b1327 0%, #020617 72%)">
+                <div class="glow-sphere" style="width: 620px; height: 620px; top: -12%; left: -12%; background: #1e3a8a;"></div>
+                <div class="glow-sphere" style="width: 520px; height: 520px; bottom: -12%; right: -12%; background: #881337; animation-delay: -5s;"></div>
+                <div class="oop-field">
+                    <span class="oop-tok" style="top:15%;left:9%;">W = Σ ξξᵀ</span>
+                    <span class="oop-tok" style="top:70%;left:12%;animation-delay:-3s;">E ↓</span>
+                    <span class="oop-tok" style="top:27%;right:10%;animation-delay:-6s;">0.138 N</span>
+                    <span class="oop-tok" style="top:64%;right:13%;animation-delay:-2s;">uyanıklık ρ</span>
+                    <span class="oop-tok" style="top:13%;right:31%;animation-delay:-8s;">sgn(h)</span>
+                    <span class="oop-tok" style="bottom:13%;left:33%;animation-delay:-5s;">−ξ</span>
+                    <span class="oop-tok" style="top:45%;left:5%;animation-delay:-7s;">rezonans</span>
+                    <span class="oop-tok" style="bottom:17%;right:31%;animation-delay:-4s;">x ∧ t</span>
+                </div>
+                <div class="flex flex-col items-center" style="position:relative;z-index:5;">
+                    <span class="week-number text-base mb-5">Yapay Sinir Ağları · Hafta 13</span>
+                    <div class="cover-icon mb-6"><i data-lucide="brain-circuit" style="width:54px;height:54px;"></i></div>
+                    <h1 class="mb-4 leading-tight font-black tracking-tighter text-white">Hopfield <span
+                            class="grad-text">ve ART</span></h1>
+                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Çağrışımlı Bellek · Enerji · Kapasite ·
+                        Uyanıklık ve Rezonans</p>
+                    <div class="code-tagline mt-6"><span class="blink">▌</span><span>s<sub>i</sub> ← sgn(Σ<sub>j</sub> <span
+                            style="color:#93c5fd;">w<sub>ij</sub></span> s<sub>j</sub>)
+                        &nbsp;<span style="color:#475569;"># bozuk ipucu → tam anı</span></span></div>
                 </div>
             </section>
+            <!-- 2. BU HAFTA -->
+            <section>
+                <span class="chip mb-3"><i data-lucide="route" style="width:14px;height:14px;"></i> Bu Hafta</span>
+                <h2 class="text-3xl font-black mb-3 uppercase tracking-tighter text-white">Hesaplayan Değil, <span
+                        class="code-note">Hatırlayan</span> Ağ</h2>
+                <p class="code-note mb-4">Şimdiye kadarki ağlar girdiyi bir kez ileri yürüttü ve bir cevap verdi. Bu hafta ağın çıkışı
+                    girişine geri dönüyor: durum adım adım değişiyor ve saklanmış bir anıya oturuyor. Sonra aynı soruyu öbür taraftan
+                    soruyoruz: yeni bir şey öğrenirken eskiyi nasıl unutmayız?</p>
+                <div class="grid grid-cols-4 gap-3 text-left cards-tight">
+                    <div class="concept-card fragment fade-up"><h4>🧠 1 · Çağrışımlı bellek</h4><p>Hebb ile tek adımda saklama
+                        W = Σ ξξᵀ / N, sgn ile adım adım hatırlama.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⛰️ 2 · Enerji</h4><p>Her güncelleme E'yi düşürür; anılar vadi
+                        dipleri. Eşzamanlı güncelleme neden döngüye girer?</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📦 3 · Kapasite</h4><p>Sahte anılar, ters desen −ξ ve
+                        0.138 N sınırı. Fazla desen eskiyi siler.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.4);"><h4>🔔 4 · ART</h4><p>Uyanıklık
+                        ρ: uyan kategoriye rezonans, uymayana yeni kategori. Unutmadan öğrenmek.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.5em;">🗺️ H3 Hebb → H11 SOM → H12 LVQ ve kümeleme →
+                    <b>H13 Hopfield ve ART</b> → H14 CNN. Hepsi bir arada kod: Slayt 23.</p>
+            </section>
+            <!-- 3. HATIRLA -->
             <section data-background-color="#020617">
-                <div class="glass-card items-center text-center mx-auto p-10" style="max-width: 640px;">
-                    <i data-lucide="hammer" class="text-rose-500 mb-4" style="width: 48px; height: 48px;"></i>
-                    <h2 class="text-3xl font-black text-white mb-4">İçerik Yakında</h2>
-                    <p class="bio-text mb-6">Bu haftanın slayt içeriği hazırlanmaktadır ve dönem boyunca güncellenecektir.</p>
+                <span class="chip mb-3"><i data-lucide="history" style="width:14px;height:14px;"></i> Hatırla · Hafta 3, 4, 11, 12</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Bugünün <span class="code-note">Malzemeleri</span></h2>
+                <div class="grid grid-cols-3 gap-4 text-left cards-mini" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card" style="border-color:rgba(52,211,153,0.45);"><h4>🧲 H3 · Hebb</h4>
+                        <p>Δw = η·y·x: “birlikte ateşleyen birlikte bağlanır”. Hata yok, öğretmen yok; yalnız iki ucun uyumu
+                        (H3 · Slayt 7). O gün “torunları Hopfield ve SOM” demiştik.</p></div>
+                    <div class="concept-card" style="border-color:rgba(147,197,253,0.45);"><h4>± H4 · İki kutuplu nöron</h4>
+                        <p>Çıkış ±1, aktivasyon sgn: net &gt; 0 ise +1, değilse −1. Bugünkü nöronların hepsi böyle.</p></div>
+                    <div class="concept-card" style="border-color:rgba(244,114,182,0.45);"><h4>📍 H11–H12 · Prototip</h4>
+                        <p>Her nöron bir prototip tuttu; girdiye en yakın olan kazandı (rekabet). ART bu fikri “yeterince yakın değilse yeni
+                        prototip aç” diye genişletecek.</p></div>
+                </div>
+                <div class="math-box mt-4">\[ \Delta w_{ij} = \eta\, s_i\, s_j \qquad s_i, s_j \in \{-1, +1\} \]</div>
+                <p class="say mt-1">🔈 okunuş: i ile j aynı işaretteyse bağ güçlenir (+η), zıt işaretteyse zayıflar (−η)</p>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.5em;">Fark: H3'te Hebb tek bir nöronun girdileri arasındaydı.
+                    Bugün her nöron her nöronla bağlı ve Hebb bütün bağlara aynı anda, <b>tek seferde</b> uygulanıyor.</p>
+            </section>
+            <!-- 4. ÇAĞRIŞIMLI BELLEK -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="network" style="width:14px;height:14px;"></i> Kuram · Fikir</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Adresle Değil, <span class="code-note">İçerikle</span> Hatırla</h2>
+                <div class="wbox" style="gap:28px;align-items:center;">
+                    <div style="flex:0 0 auto;"><svg viewBox="0 0 300 300" style="width:260px;height:260px;" class="nnsvg" aria-label="Beş nöronlu tam bağlı Hopfield ağı"><line x1="150.0" y1="45.0" x2="249.9" y2="117.6" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="150.0" y1="45.0" x2="211.7" y2="234.9" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="150.0" y1="45.0" x2="88.3" y2="234.9" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="150.0" y1="45.0" x2="50.1" y2="117.6" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="249.9" y1="117.6" x2="211.7" y2="234.9" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="249.9" y1="117.6" x2="88.3" y2="234.9" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="249.9" y1="117.6" x2="50.1" y2="117.6" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="211.7" y1="234.9" x2="88.3" y2="234.9" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="211.7" y1="234.9" x2="50.1" y2="117.6" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><line x1="88.3" y1="234.9" x2="50.1" y2="117.6" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2"/><circle cx="150.0" cy="45.0" r="22" fill="#fde047" stroke="#e2e8f0" stroke-width="2"/><text x="150.0" y="50.0" text-anchor="middle" font-size="15" font-weight="800" fill="#0b1020">+1</text><circle cx="249.9" cy="117.6" r="22" fill="#0b1020" stroke="#e2e8f0" stroke-width="2"/><text x="249.9" y="122.6" text-anchor="middle" font-size="15" font-weight="800" fill="#e2e8f0">−1</text><circle cx="211.7" cy="234.9" r="22" fill="#fde047" stroke="#e2e8f0" stroke-width="2"/><text x="211.7" y="239.9" text-anchor="middle" font-size="15" font-weight="800" fill="#0b1020">+1</text><circle cx="88.3" cy="234.9" r="22" fill="#fde047" stroke="#e2e8f0" stroke-width="2"/><text x="88.3" y="239.9" text-anchor="middle" font-size="15" font-weight="800" fill="#0b1020">+1</text><circle cx="50.1" cy="117.6" r="22" fill="#0b1020" stroke="#e2e8f0" stroke-width="2"/><text x="50.1" y="122.6" text-anchor="middle" font-size="15" font-weight="800" fill="#e2e8f0">−1</text><text x="213.9" y="77.3" font-size="14" fill="#93c5fd" font-weight="700">w₁₂ = w₂₁</text></svg></div>
+                    <div class="grid grid-cols-1 gap-2 text-left cards-xs" style="width:660px;">
+                        <div class="concept-card fragment fade-up"><h4>💾 Bilgisayar belleği</h4><p>“7. adresteki veriyi getir.” Adresi
+                            bilmezsen veriye ulaşamazsın; adreste tek bit hatası başka bir veri getirir.</p></div>
+                        <div class="concept-card fragment fade-up"><h4>🧠 Çağrışımlı bellek <span class="en">(associative memory)</span></h4><p>Yarım ya da bozuk bir parça verirsin, bütünü geri gelir: bir şarkının ilk iki notası, bulanık bir yüz. Hopfield (1982) bunu bir ağın kendi dinamiğiyle yaptı.</p></div>
+                        <div class="concept-card fragment fade-up"><h4>🔁 ÇKA'dan farkı</h4><p>Katman yok: N nöronun her biri öbür hepsine
+                            bağlı, bağlar simetrik (w<sub>ij</sub> = w<sub>ji</sub>), kendine bağ yok (w<sub>ii</sub> = 0). Çıkış girişe
+                            geri döner: ağ bir kez değil, durana kadar çalışır.</p></div>
+                    </div>
+                </div>
+                <p class="code-note wnote mt-1" style="font-size:0.4em;">Her nöronun durumu s<sub>i</sub> ∈ {−1, +1}: bir piksel siyah ya da
+                    beyaz. 100 nöron = 10 × 10 bir resim. Saklanan resimler ξ<sup>1</sup>, …, ξ<sup>P</sup> <span class="en">(ξ: “ksi”)</span>.</p>
+            </section>
+            <!-- 5. DEPOLAMA: HEBB -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="hard-drive-download" style="width:14px;height:14px;"></i> Kuram · Saklama</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Hebb ile <span class="code-note">Tek Adımda Sakla</span></h2>
+                <div class="math-box" style="font-size:0.56em;">\[ w_{ij} = \frac{1}{N} \sum_{\mu=1}^{P} \xi_i^{\mu}\, \xi_j^{\mu} \quad (i \ne j), \qquad w_{ii} = 0
+                    \qquad\Longleftrightarrow\qquad W = \frac{1}{N} \sum_{\mu=1}^{P} \boldsymbol{\xi}^{\mu} {\boldsymbol{\xi}^{\mu}}^{\top}
+                    \ \text{(köşegen 0)} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>ξ<sup>μ</sup></b> μ'ncü saklanan desen (“ksi mü”)<span class="sp">·</span><b>ξ<sub>i</sub><sup>μ</sup></b>
+                    o desende i'nci pikselin değeri ±1<span class="sp">·</span><b>ξξᵀ</b> dış çarpım <span class="en">(outer product)</span>: N × N
+                    matris<span class="sp">·</span><b>1/N</b> ölçek</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🧲 Bu, Hebb'in kendisi</h4><p>Her desen için Δw<sub>ij</sub> = ξ<sub>i</sub>ξ<sub>j</sub>
+                        / N: iki piksel o desende aynı renkse bağ +, farklıysa −. P desen için P kez topla. Hata yok, tekrar yok.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔒 Simetrik ve köşegensiz</h4><p>ξ<sub>i</sub>ξ<sub>j</sub> = ξ<sub>j</sub>ξ<sub>i</sub>
+                        olduğu için w<sub>ij</sub> = w<sub>ji</sub> kendiliğinden. w<sub>ii</sub> = 0'ı biz koyuyoruz. İkisi de enerjinin düşmesi
+                        için şart (Slayt 9).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>➕ Desenler üst üste</h4><p>Bütün desenler aynı W'de toplanıyor.
+                        Ayrı kutu yok: her bağ her desenden bir parça taşıyor. Kapasite sınırı buradan gelecek (Slayt 13).</p></div>
+                </div>
+            </section>
+            <!-- 6. GÜNCELLEME -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i> Kuram · Hatırlama</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Bir Nöron Seç, <span class="code-note">İşaretine Bak</span></h2>
+                <div class="math-box" style="font-size:0.54em;">\[ h_i = \sum_{j \ne i} w_{ij}\, s_j, \qquad s_i \leftarrow \operatorname{sgn}(h_i) = \begin{cases} +1 & h_i &gt; 0 \\
+                    -1 & h_i &lt; 0 \\ s_i & h_i = 0 \ (\text{değişmez}) \end{cases} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>h<sub>i</sub></b> i'nci nörona gelen alan <span class="en">(local field)</span>: komşuların ağırlıklı
+                    oyu<span class="sp">·</span><b>sırayla</b> <span class="en">(asynchronous)</span>: her an rastgele tek nöron<span class="sp">·</span>hiçbir
+                    nöron değişmeyince dur</p>
+                <div class="math-box mt-1" style="font-size:0.54em;">\[ s = \boldsymbol{\xi}^{\mu}\ \Rightarrow\ h_i = \underbrace{\tfrac{N-1}{N}\,\xi_i^{\mu}}_{\text{sinyal}} +
+                    \underbrace{\tfrac{1}{N} \sum_{\nu \ne \mu} \xi_i^{\nu} \sum_{j \ne i} \xi_j^{\nu} \xi_j^{\mu}}_{\text{karışma}} \]</div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>📡 Sinyal</h4><p>Desenin kendi payı: işareti ξ<sub>i</sub>, boyu ≈ 1. Tek desen saklıysa karışma yok: ξ hep sabit.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📻 Karışma <span class="en">(crosstalk)</span></h4><p>Öbür desenlerin gürültüsü: desenler birbirine dikse küçük, desen sayısı arttıkça büyük.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⚖️ Karar</h4><p>Karışma işareti çevirmedikçe ξ<sub>i</sub> kalır. Bozuk pikseli doğru piksellerin çoğunluğu düzeltir.</p></div>
+                </div>
+            </section>
+            <!-- 7. ELLE HESAP -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="calculator" style="width:14px;height:14px;"></i> Elle Hesap</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Dört Nöronla <span class="code-note">Sakla ve Düzelt</span></h2>
+                <p class="code-note mb-2" style="font-size:0.5em;">Tek desen <b>ξ = (+1, −1, +1, −1)</b>, N = 4. Bozuk ipucu: 2. piksel ters,
+                    <b>s = (+1, <span class="cr">+1</span>, +1, −1)</b>.</p>
+                <div class="duo" style="gap:30px;align-items:center;">
+                    <div class="math-box" style="margin:0;font-size:0.5em;">\[ W = \tfrac{1}{4}\big(\boldsymbol{\xi}\boldsymbol{\xi}^{\top} - I\big) =
+                        \frac{1}{4}\begin{pmatrix} 0 &amp; -1 &amp; 1 &amp; -1 \\ -1 &amp; 0 &amp; -1 &amp; 1 \\ 1 &amp; -1 &amp; 0 &amp; -1 \\ -1 &amp; 1 &amp; -1 &amp; 0
+                        \end{pmatrix} \]</div>
+                    <table class="dtab nowrap-t fitw" style="font-size:0.4em;">
+                        <tr><th>nöron</th><th>h<sub>i</sub> = Σ w<sub>ij</sub> s<sub>j</sub></th><th>sgn</th><th>s<sub>i</sub></th></tr>
+                        <tr class="fragment"><td>1</td><td>(−1 + 1 + 1) / 4 = 0.25</td><td>+</td><td>+1 kalır</td></tr>
+                        <tr class="fragment now"><td>2</td><td>(−1 − 1 − 1) / 4 = <b>−0.75</b></td><td>−</td><td class="ok">+1 → −1 düzeldi</td></tr>
+                        <tr class="fragment"><td>3</td><td>(1 − 1 + 1) / 4 = 0.25 *</td><td>+</td><td>+1 kalır</td></tr>
+                        <tr class="fragment"><td>4</td><td>(−1 + 1 − 1) / 4 = −0.25 *</td><td>−</td><td>−1 kalır</td></tr>
+                    </table>
+                </div>
+                <p class="wleg" style="text-align:center;">* 2. nöron düzeldikten sonra: h₃ = 0.75, h₄ = −0.75; ikisi de yerinde. Bir tur
+                    daha: hiçbiri değişmez, dur.</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🗳️ Çoğunluk oyu</h4><p>2. nöronu üç komşusu da “−1 ol” diye
+                        itti, çünkü üçü de doğru. Bozuk 1 piksel, doğru 3 piksele karşı kaybeder.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⛰️ Enerji</h4><p>Önce E = 0, sonra E = −1.5. Düzelen her piksel
+                        enerjiyi düşürüyor (Slayt 9).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🙃 Ya 3 piksel bozuksa?</h4><p>s = (−1, +1, −1, −1): bu, −ξ'ye tek
+                        piksel uzak. Ağ −ξ'ye gider. Ters desen de saklandı (Slayt 12).</p></div>
+                </div>
+            </section>
+            <!-- 8. KİM NEYİ ÖĞRENİR? -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i> Kuram · Parametreler ve Aktivasyon</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Kim Neyi <span class="code-note">Öğrenir?</span></h2>
+                <table class="dtab fitw" style="font-size:0.4em;line-height:1.35;">
+                    <tr><th></th><th>ÇKA (H6–H8)</th><th>Hopfield</th><th>ART1 (Slayt 17)</th></tr>
+                    <tr><td>öğrenilen</td><td>W₁, b₁, W₂, b₂</td><td class="cw">W (N × N, simetrik)</td><td class="cr">prototipler t<sub>j</sub></td></tr>
+                    <tr><td>nasıl</td><td>gradyan inişi, çok epoch</td><td>Hebb toplamı, <b>tek seferde</b></td><td>rezonansta t ← x ∧ t, tek gösterimde</td></tr>
+                    <tr><td>hata / öğretmen</td><td>E = ½(d − y)², etiket var</td><td>yok</td><td>yok (benzerlik eşiği ρ var)</td></tr>
+                    <tr><td>zincir kuralı</td><td>evet (H7)</td><td class="bad">hayır</td><td class="bad">hayır</td></tr>
+                    <tr><td>aktivasyon</td><td>σ, ReLU</td><td>sgn (±1), Slayt 6</td><td>seçim fonksiyonu T<sub>j</sub>, en büyüğü kazanır</td></tr>
+                    <tr><td>çalışma</td><td>bir kez ileri</td><td>durana kadar tekrar</td><td>uyan prototip bulunana kadar ara</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🚫 Türev yok</h4><p>sgn'nin türevi 0 (sıfırda tanımsız): zaten geri yayılım
+                        işlemezdi (H4'ün perceptronu gibi). Hopfield'ın W'si bir formülle yazılır, aranmaz.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⏱️ Öğrenme ↔ hatırlama</h4><p>İki ayrı evre: önce W bir kez kurulur,
+                        sonra her sorguda yalnız durum s değişir, W hiç değişmez. ÇKA'da ileri geçiş neyse burada hatırlama o.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔁 Sürekli öğrenme</h4><p>ART'ta iki evre ayrı değil: her girdi hem
+                        sınıflanır hem de prototipini biraz değiştirir ya da yeni kategori açar.</p></div>
+                </div>
+            </section>
+            <!-- 9. ENERJİ -->
+            <section data-background-color="#020617">
+                <span class="chip mb-1"><i data-lucide="mountain" style="width:14px;height:14px;"></i> Kuram · Enerji</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Her Adım <span class="code-note">Yokuş Aşağı</span></h2>
+                <div class="math-box">\[ E(\mathbf{s}) = -\frac{1}{2} \sum_{i} \sum_{j} w_{ij}\, s_i\, s_j = -\tfrac{1}{2}\, \mathbf{s}^{\top} W \mathbf{s} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>E</b> durumun enerjisi: bir sayı<span class="sp">·</span>w<sub>ij</sub> &gt; 0 ve s<sub>i</sub>, s<sub>j</sub>
+                    aynı işaretliyse terim E'yi düşürür: ağ “bağlarla uyumlu” durumları sever</p>
+                <div class="math-box mt-1" style="font-size:0.52em;">\[ s_k \to s_k' :\quad \Delta E = -\,\Delta s_k \sum_{j \ne k} w_{kj} s_j = -\,\Delta s_k\, h_k \le 0 \qquad
+                    (\Delta s_k = 2\operatorname{sgn}(h_k)\ \Rightarrow\ \Delta E = -2\,|h_k|) \]</div>
+                <p class="say mt-1">🔈 Δs<sub>k</sub> = s<sub>k</sub>′ − s<sub>k</sub>: ya 0 ya ±2<span class="sp">·</span>adımda w<sub>kj</sub> = w<sub>jk</sub> ve
+                    w<sub>kk</sub> = 0 kullanıldı: ikisi olmadan eşitsizlik bozulur</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-1" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>✍️ Elle (Slayt 7)</h4><p>h₂ = −0.75, Δs₂ = −2: ΔE = −(−2)(−0.75) = −1.5. Gerçekten E: 0 → −1.5.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🛑 Neden durur?</h4><p>E her değişimde düşer, ama durum sayısı sonlu
+                        (2<sup>N</sup>) ve E alttan sınırlı. Sonsuza kadar düşemez: bir yerde hiçbir nöron değişmez.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⛳ Anı = vadi dibi</h4><p>Saklanan desenler E'nin yerel minimumları.
+                        Bozuk ipucu yamaçta bir top; yokuş aşağı yuvarlanıp en yakın dibe oturur.</p></div>
+                </div>
+            </section>
+            <!-- 10. EŞZAMANLI MI, SIRAYLA MI? -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="git-compare-arrows" style="width:14px;height:14px;"></i> Elle Hesap · Güncelleme Sırası</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Hepsi Birden <span class="code-note">Güncellenirse?</span></h2>
+                <p class="code-note mb-2" style="font-size:0.5em;">İki nöron, tek desen ξ = (+1, +1): w₁₂ = w₂₁ = ½. Başlangıç s = (+1, −1).
+                    Eşzamanlı <span class="en">(synchronous)</span>: bütün h'ler eski durumdan hesaplanır, hepsi aynı anda değişir.</p>
+                <div class="duo" style="gap:26px;">
+                    <table class="dtab nowrap-t fitw" style="font-size:0.44em;">
+                        <tr><th colspan="4" style="color:#fca5a5;">eşzamanlı</th></tr>
+                        <tr><th>adım</th><th>s</th><th>h = Ws</th><th>E</th></tr>
+                        <tr><td>0</td><td>(+1, −1)</td><td>(−½, +½)</td><td>+0.5</td></tr>
+                        <tr class="fragment"><td>1</td><td>(−1, +1)</td><td>(+½, −½)</td><td>+0.5</td></tr>
+                        <tr class="fragment"><td>2</td><td>(+1, −1)</td><td>(−½, +½)</td><td>+0.5</td></tr>
+                        <tr class="fragment"><td colspan="4" class="bad">2-döngü: hiç durmaz, E hiç düşmez</td></tr>
+                    </table>
+                    <table class="dtab nowrap-t fitw" style="font-size:0.44em;">
+                        <tr><th colspan="4" style="color:#86efac;">sırayla (önce 1. nöron)</th></tr>
+                        <tr><th>adım</th><th>s</th><th>h</th><th>E</th></tr>
+                        <tr><td>0</td><td>(+1, −1)</td><td>h₁ = −½</td><td>+0.5</td></tr>
+                        <tr class="fragment"><td>1</td><td>(−1, −1)</td><td>h₂ = −½</td><td>−0.5</td></tr>
+                        <tr class="fragment"><td>2</td><td>(−1, −1)</td><td>değişen yok</td><td>−0.5</td></tr>
+                        <tr class="fragment"><td colspan="4" class="ok">durdu: ama −ξ'de!</td></tr>
+                    </table>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔍 Kanıt nerede bozuldu?</h4><p>ΔE = −Δs<sub>k</sub>h<sub>k</sub> tek nöron
+                        değişince geçerli. İki nöron birden değişince aradaki w₁₂Δs₁Δs₂ terimi E'yi geri yükseltir.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📊 100 nöronda</h4><p>P = 20 rastgele desen, %10 bozuk 600 başlangıç:
+                        eşzamanlıda 67'si (%11.2) 2-döngüye takıldı. Sırayla 600'ün 600'ü durdu, en geç 14. turda.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🙃 Ters desen</h4><p>Sırayla güncelleme durdu ama ξ'ye değil, −ξ'ye.
+                        E(−ξ) = E(ξ): ters desen de bir vadi dibi (Slayt 12).</p></div>
+                </div>
+            </section>
+            <!-- 11. ETKİLEŞİMLİ: HARFİ HATIRLA -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Etkileşimli · Hopfield</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Bozuk Harfi <span class="code-note">Hatırla</span></h2>
+                <div class="wbox" style="gap:18px;">
+                    <div style="flex:0 0 auto;">
+                        <canvas id="hf-cv" class="wcv" width="290" height="290" style="width:290px;height:290px;cursor:crosshair;"
+                            aria-label="100 nöronun durumu, 10 × 10"></canvas>
+                        <p class="wleg" style="text-align:center;margin-top:3px;">sarı +1 · koyu −1 · tıkla: pikseli çevir</p>
+                    </div>
+                    <div class="wpanel" style="width:300px;">
+                        <div class="wbtns sm" id="hf-m"><span class="lbl">bellek</span>
+                            <button type="button" class="runbtn on" data-v="3">YSA</button><button type="button" class="runbtn" data-v="5">+UK</button>
+                            <button type="button" class="runbtn" data-v="6">+T</button><button type="button" class="runbtn" data-v="8">+OZ</button></div>
+                        <div class="wbtns sm" id="hf-t"><span class="lbl">hedef</span>
+                            <button type="button" class="runbtn on" data-v="Y">Y</button><button type="button" class="runbtn" data-v="S">S</button>
+                            <button type="button" class="runbtn" data-v="A">A</button></div>
+                        <div class="wbtns sm" id="hf-z"><span class="lbl">bozulma</span>
+                            <button type="button" class="runbtn" data-v="10">%10</button><button type="button" class="runbtn" data-v="20">%20</button>
+                            <button type="button" class="runbtn on" data-v="30">%30</button><button type="button" class="runbtn" data-v="40">%40</button>
+                            <button type="button" class="runbtn" data-v="70">%70</button></div>
+                        <div class="wbtns sm" id="hf-sd"><span class="lbl">tohum</span>
+                            <button type="button" class="runbtn on" data-v="1">1</button><button type="button" class="runbtn" data-v="2">2</button>
+                            <button type="button" class="runbtn" data-v="3">3</button><button type="button" class="runbtn" data-v="4">4</button>
+                            <button type="button" class="runbtn" data-v="5">5</button></div>
+                        <div class="wbtns sm" id="hf-u"><span class="lbl">güncelleme</span>
+                            <button type="button" class="runbtn on" data-v="a">sırayla</button><button type="button" class="runbtn" data-v="s">eşzamanlı</button></div>
+                        <div class="wbtns sm" id="hf-run"><button type="button" class="runbtn" data-v="1">1 nöron</button>
+                            <button type="button" class="runbtn" data-v="t">1 tur</button><button type="button" class="runbtn" data-v="all">sona kadar ▶▶</button>
+                            <button type="button" class="runbtn" data-v="r">↺</button></div>
+                        <div id="hf-mem" class="wro mt-1" style="padding:6px 10px;"></div>
+                    </div>
+                    <div class="wpanel" style="width:330px;">
+                        <canvas id="hf-e" width="330" height="120" style="width:330px;height:120px;display:block;border-radius:10px;border:1px solid rgba(255,255,255,0.1);"
+                            aria-label="Enerji E, adım adım"></canvas>
+                        <div class="wro" id="hf-out" style="margin-top:6px;"></div>
+                    </div>
+                </div>
+                <p class="code-note wnote" style="font-size:0.38em;">100 nöron, W = Σ ξξᵀ / N (Slayt 5). Bozulma: tam o kadar piksel çevrilir; tohum
+                    çevrilen pikselleri ve güncelleme sırasını seçer. m: 1 aynı, −1 tam ters.</p>
+            </section>
+            <!-- 12. SAHTE ANILAR -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="ghost" style="width:14px;height:14px;"></i> Kuram · Sahte Durumlar</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Saklamadığımız <span class="code-note">Vadiler</span></h2>
+                <div class="math-box">\[ E(-\mathbf{s}) = -\tfrac{1}{2}(-\mathbf{s})^{\top} W (-\mathbf{s}) = E(\mathbf{s}), \qquad
+                    \mathbf{s}^{\text{kar}} = \operatorname{sgn}\big(\boldsymbol{\xi}^{1} + \boldsymbol{\xi}^{2} + \boldsymbol{\xi}^{3}\big) \]</div>
+                <p class="say mt-1">🔈 okunuş: ters desen −s'nin enerjisi s'ninkiyle aynı<span class="sp">·</span><b>s<sup>kar</sup></b> karışım
+                    <span class="en">(mixture state)</span>: her pikselde üç desenin çoğunluk oyu</p>
+                <div class="grow mt-2" id="sh-row" style="justify-content:center;gap:14px;"></div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🙃 Ters desen <span class="en">(−ξ)</span></h4><p>W = Σ ξξᵀ, −ξ'yi de aynı
+                        derinlikte saklar. YSA belleğinde %70 bozulma ipucuyu −Y'ye daha yakın yapar: 15 denemenin 15'i ters desene gitti
+                        (Slayt 11, %70).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧪 Karışım</h4><p>sgn(Y + S + A) hiçbir harf değil, ama sabit nokta:
+                        hiçbir nöron değişmiyor. Vadisi daha sığ: E = −45.62, harflerinki −50.1 ile −51.78 arası.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⚠️ Neden önemli?</h4><p>Ağ “bilmiyorum” diyemez: her başlangıç bir
+                        vadiye düşer. Sığ vadiye düşen ipucu, saklanmamış bir şeyi “hatırlar”. Desen sayısı arttıkça sahte vadi
+                        çoğalır.</p></div>
+                </div>
+            </section>
+            <!-- 13. KAPASİTE -->
+            <section data-background-color="#020617">
+                <span class="chip mb-1"><i data-lucide="package" style="width:14px;height:14px;"></i> Kuram · Kapasite</span>
+                <h2 class="text-2xl font-black mb-1 uppercase tracking-tighter text-white">Kaç Desen <span class="code-note">Sığar?</span></h2>
+                <div class="math-box">\[ \text{karışma} \approx \mathcal{N}\!\Big(0,\ \frac{P}{N}\Big) \quad\Longrightarrow\quad
+                    P_{\text{hata}} = \Pr\big(\text{karışma işareti çevirir}\big) \approx \Phi\!\Big(-\sqrt{N/P}\,\Big) \]</div>
+                <p class="say mt-1">🔈 okunuş: rastgele ±1 desenlerde karışma (Slayt 6) ≈ (P − 1)(N − 1) tane ±1'in toplamı / N:
+                    ortalama 0, varyans ≈ P/N<span class="sp">·</span><b>Φ</b> standart normal dağılım fonksiyonu<span class="sp">·</span>α = P/N
+                    yük</p>
+                <table class="dtab nowrap-t fitw" style="font-size:0.4em;">
+                    <tr><th>α = P/N</th><th>0.05</th><th>0.10</th><th>0.138</th><th>0.20</th><th>0.30</th></tr>
+                    <tr><td>Φ(−√(1/α)): ilk adımda yanlış bit</td><td>%0.0004</td><td>%0.08</td><td>%0.36</td><td>%1.3</td><td>%3.4</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs mt-2" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>📉 Çığ</h4><p>%0.36 az görünür, ama yanlış bit komşularının h'sini bozar. α ≈ 0.138'in üstünde çığ durmaz: geri çağırma çöker (Amit, Gutfreund ve Sompolinsky,
+                        1985). Hopfield (1982) benzetimle ≈ 0.15 N bulmuştu.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🎯 Hepsi kusursuz olsun</h4><p>Her desen tek hatasız geri gelsin
+                        istersek sınır çok daha düşük: P ≤ N / (4 ln N). N = 100'de 5.4 desen (McEliece vd., 1987).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔤 Harfler neden 6'da çöktü?</h4><p>Formül <b>rastgele</b> desenler
+                        için. Harfler birbirine benzer: T ile Y'nin örtüşmesi 0.60. YSAUK'ya T eklenince Y'nin kendisi bile sabit
+                        kalmadı (m = 0.82; Slayt 11, +T).</p></div>
+                </div>
+                <p class="cite" style="font-size:0.3em;margin-top:4px;">Hopfield (1982) PNAS 79(8), 2554–2558 · Amit, Gutfreund ve Sompolinsky (1985) Phys. Rev. Lett.
+                    55(14), 1530–1533 · McEliece, Posner, Rodemich ve Venkatesh (1987) IEEE Trans. Inf. Theory 33(4), 461–482</p>
+            </section>
+            <!-- 14. ETKİLEŞİMLİ: KAPASİTE -->
+            <section data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Etkileşimli · Kapasite</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Yükü Artır, <span class="code-note">Çöküşü Gör</span></h2>
+                <div class="wbox" style="gap:14px;">
+                    <div style="flex:0 0 auto;">
+                        <canvas id="kp-cv" class="wcv" width="480" height="320" style="width:480px;height:320px;"
+                            aria-label="Geri çağırma kalitesi m, yük α'ya göre, üç ağ boyu"></canvas>
+                        <div class="play-row" style="grid-template-columns:90px 1fr 70px;width:480px;"><label for="kp-a">α = P/N</label>
+                            <input type="range" id="kp-a" min="0" max="15" step="1" value="8"><span class="val" id="kp-av"></span></div>
+                    </div>
+                    <div class="wpanel" style="width:500px;"><div class="wro" id="kp-out"></div></div>
+                </div>
+                <p class="code-note wnote" style="font-size:0.4em;">Her nokta: P rastgele ±1 desen sakla, ilk deseni %10 bozup sırayla güncelle, durunca m = s·ξ / N.
+                    N = 100'de 600, N = 400'de 150, N = 1000'de 48 deneme. Kesikli dikey çizgi: α = 0.138.</p>
+            </section>
+            <!-- 15. KARARLILIK–ESNEKLİK İKİLEMİ -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="scale" style="width:14px;height:14px;"></i> Kuram · ART'ın Sorusu</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Yeniyi Öğren, <span class="code-note">Eskiyi Unutma</span></h2>
+                <p class="code-note mb-2" style="font-size:0.46em;">Kararlılık–esneklik ikilemi <span class="en">(stability–plasticity dilemma, Grossberg)</span>:
+                    yeni bilgiye açık olan sistem eskiyi siler; eskiyi koruyan sistem yeniyi öğrenemez.</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-xs" style="max-width:1140px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(252,165,165,0.45);"><h4>🧠 Hopfield'da</h4><p>YSAUK:
+                        beşi de sabit. T eklendi: Y'nin kendisinden başlayınca bile ağ m = 0.82'ye kaydı, T de sabit değil. Yeni desen
+                        eski anıyı bozdu; ağ hangisinin silineceğini seçemez.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(252,165,165,0.45);"><h4>📉 ÇKA'da</h4><p>Önce A
+                        görevini, sonra yalnız B'yi öğreten gradyan inişi A için ayarlanmış ağırlıkları B'ye göre yeniden çeker:
+                        <b>yıkıcı unutma</b> <span class="en">(catastrophic forgetting)</span> (McCloskey ve Cohen, 1989).</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4>🔔 ART'ın cevabı</h4><p>Girdi
+                        bir prototipe <b>yeterince</b> benziyorsa onu inceltir; benzemiyorsa eskiye dokunmaz, yeni kategori açar.
+                        “Yeterince” = uyanıklık ρ <span class="en">(vigilance)</span>.</p></div>
+                </div>
+                <div class="math-box mt-2" style="font-size:0.52em;">\[ \text{benzerlik} = \frac{|\mathbf{x} \wedge \mathbf{t}_J|}{|\mathbf{x}|} \ \ge\ \rho
+                    \ \ \Rightarrow\ \text{öğren} \qquad\qquad \text{değilse} \ \Rightarrow\ \text{başka prototip ya da yeni kategori} \]</div>
+                <p class="code-note mt-1 fragment fade-in" style="font-size:0.42em;">Sayıyla (ρ = 0.7): ilk 10 harf 8 kategori kurdu. Sonra yalnız L, X, C, Ç
+                    gösterildi: 2 yeni kategori açıldı (X ve CÇ), 8 eski prototipin 7'si bitine bile dokunulmadan kaldı. L, EH
+                    kategorisine katıldı; o prototipten 14 bit sildi, hiç bit eklemedi.</p>
+                <p class="cite" style="font-size:0.32em;">Carpenter ve Grossberg (1987) Computer Vision, Graphics, and Image Processing 37(1), 54–115 ·
+                    McCloskey ve Cohen (1989) Psychology of Learning and Motivation 24, 109–165</p>
+            </section>
+            <!-- 16. ART1 MİMARİSİ -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="bell-ring" style="width:14px;height:14px;"></i> Kuram · ART1</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Tahmin Et, <span class="code-note">Karşılaştır, Karar Ver</span></h2>
+                <div class="wbox" style="gap:22px;align-items:center;">
+                    <div style="flex:0 0 auto;"><svg viewBox="0 0 470 330" style="width:450px;height:316px;" class="nnsvg" aria-label="ART1 mimarisi: F1 karşılaştırma ve F2 kategori katmanları">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<rect x="40" y="14" width="270" height="62" rx="12" fill="rgba(244,114,182,0.08)" stroke="#f472b6"/>
+<text x="175" y="40" text-anchor="middle" fill="#f9a8d4" font-size="19" font-weight="800">F2 · kategoriler</text>
+<text x="175" y="63" text-anchor="middle" fill="#cbd5e1" font-size="14">prototipler t_j · en büyük T_j</text>
+<rect x="40" y="200" width="270" height="62" rx="12" fill="rgba(96,165,250,0.08)" stroke="#60a5fa"/>
+<text x="175" y="226" text-anchor="middle" fill="#93c5fd" font-size="19" font-weight="800">F1 · karşılaştırma</text>
+<text x="175" y="249" text-anchor="middle" fill="#cbd5e1" font-size="14">x ∧ t_J: ortak 1'ler</text>
+<line x1="110" y1="198" x2="110" y2="80" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="102" y="135" text-anchor="end" fill="#e2e8f0" font-size="14">① seçim</text><text x="102" y="153" text-anchor="end" fill="#94a3b8" font-size="13">T_j</text>
+<line x1="240" y1="78" x2="240" y2="196" stroke="#f472b6" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="248" y="135" fill="#e2e8f0" font-size="14">② beklenti</text><text x="248" y="153" fill="#94a3b8" font-size="13">t_J</text>
+<line x1="175" y1="322" x2="175" y2="266" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="187" y="314" fill="#e2e8f0" font-size="15" font-weight="700">girdi x (ikili)</text>
+<circle cx="405" cy="231" r="38" fill="rgba(253,224,71,0.08)" stroke="#fde047"/>
+<text x="405" y="228" text-anchor="middle" fill="#fde047" font-size="19" font-weight="800">ρ</text><text x="405" y="247" text-anchor="middle" fill="#cbd5e1" font-size="12">uyanıklık</text>
+<line x1="312" y1="231" x2="365" y2="231" stroke="#94a3b8" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M378,212 C350,150 345,70 314,48" fill="none" stroke="#f87171" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="466" y="118" text-anchor="end" fill="#fca5a5" font-size="14" font-weight="700">③ uymazsa</text><text x="466" y="136" text-anchor="end" fill="#fca5a5" font-size="14">sıfırla</text>
+</svg>
+</div>
+                    <div class="grid grid-cols-2 gap-2 text-left cards-xs" style="width:640px;">
+                        <div class="concept-card fragment fade-up"><h4>① Seçim: rekabet</h4><p>Her kategori bir puan T<sub>j</sub> alır, en büyüğü aday olur: H11–H12'deki kazanan nöron.</p></div>
+                        <div class="concept-card fragment fade-up"><h4>② Beklenti: yukarıdan aşağı</h4><p>Aday prototipini F1'e geri yollar; F1'de girdiyle prototipin ortak kısmı kalır.</p></div>
+                        <div class="concept-card fragment fade-up"><h4>③ Uyanıklık testi</h4><p>Ortak kısım girdinin en az ρ'su mu? Evet: <b>rezonans</b>, prototip öğrenir. Hayır: aday susturulur, sıradaki denenir; kimse uymazsa yeni kategori.</p></div>
+                        <div class="concept-card fragment fade-up"><h4>🆚 SOM'dan farkı</h4><p>SOM'da kazanan uysa da uymasa da öğrenir; ART'ta önce sınavı geçmeli. Kategori sayısını ρ belirler, K seçilmez.</p></div>
+                    </div>
+                </div>
+            </section>
+            <!-- 17. ART1 FORMÜLLERİ -->
+            <section data-background-color="#020617">
+                <span class="chip mb-1"><i data-lucide="sigma" style="width:14px;height:14px;"></i> Kuram · ART1 Algoritması</span>
+                <h2 class="text-2xl font-black mb-1 uppercase tracking-tighter text-white">Dört Satırda <span class="code-note">ART1</span></h2>
+                <div class="math-box" style="font-size:0.5em;">\[ \begin{aligned}
+                    &amp;\text{① seçim:} &amp;&amp; T_j = \frac{|\mathbf{x} \wedge \mathbf{t}_j|}{\beta + |\mathbf{t}_j|}, \qquad J = \arg\max_j T_j \\[2pt]
+                    &amp;\text{② uyanıklık:} &amp;&amp; \frac{|\mathbf{x} \wedge \mathbf{t}_J|}{|\mathbf{x}|} \ \ge\ \rho \ \ ? \\[2pt]
+                    &amp;\text{③ rezonans:} &amp;&amp; \mathbf{t}_J \leftarrow \mathbf{x} \wedge \mathbf{t}_J \\[2pt]
+                    &amp;\text{④ sıfırla:} &amp;&amp; J \text{ bu girdi için devre dışı, sıradaki } T_j\text{; kimse geçmezse } \mathbf{t}_{\text{yeni}} = \mathbf{x}
+                    \end{aligned} \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>x</b> ikili girdi (0/1)<span class="sp">·</span><b>∧</b> VE: iki vektörde de 1 olan
+                    yerler<span class="sp">·</span><b>|·|</b> 1'lerin sayısı<span class="sp">·</span><b>β</b> küçük sabit (bizde 1)<span class="sp">·</span><b>ρ</b>
+                    ∈ (0, 1] uyanıklık</p>
+                <div class="grid grid-cols-4 gap-3 text-left cards-xs mt-2" style="max-width:1160px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>① Neden β + |t|?</h4><p>Paydaki |t| dar prototipi kayırır: x'in içine oturan dar prototip, her şeyi kapsayan genişin önüne geçer.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>② Neden |x|'e bölüyoruz?</h4><p>Soru “x'in ne kadarı bu prototipte
+                        var?” Girdinin %ρ'su prototiple örtüşmeli.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>③ Yalnız silme</h4><p>x ∧ t ancak t'deki 1'leri azaltır. Prototip
+                        üyelerinin ortak çekirdeğine iner, hiçbir zaman bit eklemez: öğrenilen geri alınmaz, incelir.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>④ Hızlı öğrenme</h4><p>Bu, ART1'in hızlı öğrenme <span class="en">(fast
+                        learning)</span> sürümü. Orijinali diferansiyel denklemler; denge hâli bu dört satır.</p></div>
+                </div>
+            </section>
+            <!-- 18. ART1 ELLE -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="calculator" style="width:14px;height:14px;"></i> Elle Hesap · ART1</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Beş Girdi, <span class="code-note">Üç Kategori</span></h2>
+                <p class="code-note mb-2" style="font-size:0.48em;">ρ = 0.6, β = 1, 6 bitlik girdiler sırayla gösteriliyor.</p>
+                <table class="dtab nowrap-t fitw" style="font-size:0.42em;">
+                    <tr><th>#</th><th>x</th><th>T₁</th><th>T₂</th><th>aday → uyum |x ∧ t| / |x|</th><th>karar</th><th>prototipler sonra</th></tr>
+                    <tr><td>1</td><td>111000</td><td>–</td><td>–</td><td>kategori yok</td><td class="ok">yeni: t₁ = x</td><td>t₁ = 111000</td></tr>
+                    <tr class="fragment"><td>2</td><td>110000</td><td>2/4 = 0.5</td><td>–</td><td>t₁: 2/2 = 1 ≥ 0.6</td><td class="ok">rezonans</td><td>t₁ = <b>110</b>000 (1 bit silindi)</td></tr>
+                    <tr class="fragment"><td>3</td><td>000111</td><td>0/3 = 0</td><td>–</td><td>t₁: 0/3 = 0 ✗ sıfırla</td><td class="ok">yeni</td><td>t₁ = 110000, t₂ = 000111</td></tr>
+                    <tr class="fragment"><td>4</td><td>100110</td><td>1/3 = 0.33</td><td>2/4 = 0.5</td><td>t₂: 2/3 = 0.67 ≥ 0.6</td><td class="ok">rezonans</td><td>t₂ = 000<b>110</b> (1 bit silindi)</td></tr>
+                    <tr class="fragment now"><td>5</td><td>110110</td><td>2/3 = 0.67</td><td>2/3 = 0.67</td><td>t₁: 2/4 = 0.5 ✗ · t₂: 2/4 = 0.5 ✗</td><td class="ok">yeni</td><td>t₃ = 110110</td></tr>
+                </table>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-3" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>⚖️ Eşitlik</h4><p>5. girdide T₁ = T₂. Küçük numaralı önce denenir; ikisi de
+                        sınavı geçemedi.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🎚️ ρ = 0.4 olsaydı</h4><p>5. girdi t₁ ile rezonansa girerdi (0.5 ≥ 0.4):
+                        2 kategori, t₁ = 110000 değişmezdi. ρ küçülünce kategoriler kabalaşır.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔁 İkinci tur</h4><p>Bütün girdileri bir daha göster: hiçbir prototip
+                        ve atama değişmiyor, dur. ρ = 0.8'de ise 3 tur, 5 kategori (Kod 2, Slayt 24).</p></div>
+                </div>
+            </section>
+            <!-- 19. ETKİLEŞİMLİ: ART1 -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="mouse-pointer-click" style="width:14px;height:14px;"></i> Etkileşimli · ART1</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Uyanıklığı <span class="code-note">Ayarla</span></h2>
+                <div class="wbtns sm" style="justify-content:center;" id="ar-o"><span class="lbl">gösterim sırası</span>
+                    <button type="button" class="runbtn on" data-v="sira">YSAUKTOZEHLXCÇ</button><button type="button" class="runbtn" data-v="ters">ters</button>
+                    <button type="button" class="runbtn" data-v="k1">karışık 1</button><button type="button" class="runbtn" data-v="k2">karışık 2</button>
+                    <button type="button" class="runbtn" data-v="k3">karışık 3</button></div>
+                <div class="grow" id="ar-in" style="justify-content:center;gap:6px;margin:4px 0 6px;"></div>
+                <div class="wbox" style="gap:18px;">
+                    <div class="wpanel" style="width:520px;">
+                        <div class="play-row" style="grid-template-columns:110px 1fr 50px;"><label for="ar-r">uyanıklık ρ</label>
+                            <input type="range" id="ar-r" min="1" max="9" step="1" value="7"><span class="val" id="ar-rv"></span></div>
+                        <div class="wbtns sm" id="ar-run"><button type="button" class="runbtn" data-v="1">1 girdi</button>
+                            <button type="button" class="runbtn" data-v="t">1 tur</button><button type="button" class="runbtn" data-v="all">sona kadar ▶▶</button>
+                            <button type="button" class="runbtn" data-v="r">↺</button></div>
+                        <p class="wleg" style="margin:2px 0;">kategoriler (prototip t<sub>j</sub> ve üyeleri) · yeşil = rezonans · sarı = yeni</p>
+                        <div id="ar-cat" style="min-height:120px;"></div>
+                    </div>
+                    <div class="wpanel" style="width:470px;"><div class="wro" id="ar-out"></div></div>
+                </div>
+            </section>
+            <!-- 20. KARŞILAŞTIRMA -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="table-2" style="width:14px;height:14px;"></i> Yan Yana</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Dört Ağ, <span class="code-note">Dört Soru</span></h2>
+                <table class="dtab fitw" style="font-size:0.39em;line-height:1.35;">
+                    <tr><th></th><th>ÇKA (H6–H8)</th><th>SOM (H11)</th><th>Hopfield</th><th>ART1</th></tr>
+                    <tr><td>sorduğu soru</td><td>x'in etiketi ne?</td><td>x haritada nereye düşer?</td><td>bu bozuk ipucu hangi anı?</td><td>x bildiğim bir kategori mi?</td></tr>
+                    <tr><td>öğretmen</td><td>var</td><td>yok</td><td>yok</td><td>yok</td></tr>
+                    <tr><td>öğrenme kuralı</td><td>geri yayılım</td><td>w ← w + η h (x − w)</td><td>W = Σ ξξᵀ / N, tek sefer</td><td>t ← x ∧ t, rezonansta</td></tr>
+                    <tr><td>bağlantı</td><td>ileri, katmanlı</td><td>ileri + ızgara komşuluğu</td><td>geri beslemeli, simetrik</td><td>aşağıdan yukarı + yukarıdan aşağı</td></tr>
+                    <tr><td>çıktı</td><td>sayı / sınıf</td><td>kazanan düğüm</td><td>sabit nokta (anı)</td><td>kategori ya da yeni kategori</td></tr>
+                    <tr><td>boyut kararı</td><td>gizli nöron sayısı</td><td>ızgara boyu</td><td>N; desen ≲ 0.138 N</td><td>ρ belirler, açık uçlu</td></tr>
+                    <tr><td>zayıf yanı</td><td>yıkıcı unutma</td><td>ızgarayı önceden seçmek</td><td>sahte anılar, düşük kapasite</td><td>sıraya bağlı, gürültüde kategori şişer</td></tr>
+                </table>
+                <p class="code-note mt-3 fragment fade-in" style="font-size:0.46em;">Ortak iplik: SOM, ART ve modern Hopfield'ın hepsi “girdiye en çok benzeyen
+                    prototip hangisi?” diye soruyor. Farkları, o prototiple ne yaptıkları: çekmek (SOM), sınavdan geçirip inceltmek (ART),
+                    ya da aynen geri vermek (Hopfield).</p>
+            </section>
+            <!-- 21. MODERN HOPFIELD -->
+            <section data-background-color="#020617" data-prevent-swipe>
+                <span class="chip mb-2"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Etkileşimli · Modern Hopfield</span>
+                <h2 class="text-2xl font-black mb-0 uppercase tracking-tighter text-white">Toplama Değil, <span class="code-note">Softmax</span></h2>
+                <div class="math-box">\[ \boldsymbol{\xi}^{\text{yeni}} = X \operatorname{softmax}\!\big(\beta\, X^{\top} \boldsymbol{\xi}\big)
+                    \qquad\longleftrightarrow\qquad \text{dikkat: } \operatorname{softmax}\!\big(QK^{\top} / \sqrt{d}\big)\, V \]</div>
+                <p class="say mt-1">🔈 okunuş: <b>X</b> = [ξ¹ … ξᴾ] desenler sütun sütun<span class="sp">·</span><b>Xᵀξ</b> ipucunun her desene benzerliği<span class="sp">·</span><b>β</b> keskinlik (bizde 0.2)</p>
+                <div class="wbox" style="gap:16px;">
+                    <div style="flex:0 0 auto;">
+                        <div class="flex gap-3">
+                            <div class="text-center"><canvas id="mh-a" width="100" height="100" class="glyph" style="width:100px;height:100px;"></canvas><p class="gcap">ipucu</p></div>
+                            <div class="text-center"><canvas id="mh-b" width="100" height="100" class="glyph" style="width:100px;height:100px;"></canvas><p class="gcap" id="mh-lb">klasik</p></div>
+                            <div class="text-center"><canvas id="mh-c" width="100" height="100" class="glyph" style="width:100px;height:100px;"></canvas><p class="gcap" id="mh-lc">modern</p></div>
+                        </div>
+                        <div class="wbtns sm mt-1" id="mh-t"><span class="lbl">harf</span></div>
+                        <div class="wbtns sm" id="mh-z"><span class="lbl">bozulma</span>
+                            <button type="button" class="runbtn" data-v="10">%10</button><button type="button" class="runbtn on" data-v="20">%20</button>
+                            <button type="button" class="runbtn" data-v="30">%30</button><button type="button" class="runbtn" data-v="40">%40</button>
+                            <span class="lbl" style="margin-left:8px;">tohum</span>
+                            <button type="button" class="runbtn on" data-v="s1">1</button><button type="button" class="runbtn" data-v="s2">2</button>
+                            <button type="button" class="runbtn" data-v="s3">3</button></div>
+                    </div>
+                    <div class="wpanel" style="width:440px;">
+                        <svg id="mh-p" viewBox="0 0 440 112" style="width:440px;height:90px;display:block;" aria-label="softmax ağırlıkları"></svg>
+                        <div class="wro" id="mh-out"></div>
+                    </div>
+                </div>
+            </section>
+            <!-- 22. BUGÜN NEREDE? -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="sprout" style="width:14px;height:14px;"></i> Tarih · 1982 → 2024</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Bugün <span class="code-note">Nerede?</span></h2>
+                <div class="grid grid-cols-2 gap-3 text-left cards-mini" style="max-width:1140px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>📉 Klasik Hopfield bellek olarak kullanılmıyor</h4><p>0.138 N kapasite,
+                        sahte anılar, benzer desenlerde çöküş (bu haftanın sayıları). Pratikte veriyi saklamak için arama tablosu ya da
+                        en yakın komşu çok daha iyi.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⛰️ Ama fikri her yerde</h4><p>“Ağın bir enerjisi var, dinamik onu
+                        düşürüyor” fikri enerji tabanlı modellerin temeli. Hinton bunun üstüne Boltzmann makinesini kurdu. 2024 Nobel
+                        Fizik Ödülü Hopfield ile Hinton'a verildi.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>✨ Modern Hopfield = dikkat</h4><p>Krotov ve Hopfield (2016) enerjiye
+                        yüksek dereceli terimler ekleyip kapasiteyi N'nin çok üstüne çıkardı. Ramsauer vd. (2021) üstel enerjinin güncelleme
+                        kuralının Transformer'daki dikkatle aynı olduğunu gösterdi (Slayt 21).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔔 ART: küçük ama yaşayan bir aile</h4><p>Fuzzy ART (1991) sürekli değerli
+                        girdiler için ∧ yerine min kullanır. Bugünkü sürekli öğrenme <span class="en">(continual learning)</span> araştırması
+                        ART'ın sorusunu, yıkıcı unutmayı, derin ağlar için yeniden soruyor.</p></div>
+                </div>
+                <p class="cite mt-3" style="font-size:0.32em;">Nobel Fizik Ödülü 2024 basın bülteni (nobelprize.org) · Krotov ve Hopfield (2016) NeurIPS, 1172–1180 ·
+                    Ramsauer vd. (2021) Hopfield Networks is All You Need, ICLR · Carpenter, Grossberg ve Rosen (1991) Neural Networks 4(6), 759–771</p>
+            </section>
+            <!-- 23. KOD 1 -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> numpy · Kod 1/3</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Hopfield: <span class="code-note">Sakla, Hatırla</span></h2>
+                <pre style="max-width:1120px;margin:0 auto;"><code class="language-python" data-trim data-line-numbers="1-6|8-18|20-23" style="font-size:0.5em;">import numpy as np
+rng = np.random.default_rng(0)
+N, P = 100, 5
+X = rng.choice([-1, 1], size=(P, N))                   # 5 rastgele desen, ±1
+W = X.T @ X / N                                        # Hebb: W = (1/N) Σ ξξᵀ
+np.fill_diagonal(W, 0)                                 # kendine bağlantı yok
+def enerji(s): return -0.5 * s @ W @ s
+
+def hatirla(s, tur=20):
+    s = s.copy()
+    for t in range(1, tur + 1):
+        degisen = 0
+        for i in rng.permutation(N):                   # sırayla: her an tek nöron
+            h = W[i] @ s
+            yeni = 1 if h &gt; 0 else (-1 if h &lt; 0 else s[i])
+            degisen += yeni != s[i]; s[i] = yeni
+        print(t, degisen, round(enerji(s), 2))
+        if degisen == 0: return s
+    return s
+
+s = X[0].copy(); s[rng.permutation(N)[:30]] *= -1      # %30 gürültü
+print('başta m =', s @ X[0] / N, ' E =', round(enerji(s), 2))
+f = hatirla(s)
+print('sonda m =', f @ X[0] / N, ' E(ξ) = E(−ξ):', enerji(X[0]) == enerji(-X[0]))
+# başta m = 0.4  E = -6.8
+# 1 30 -49.04
+# 2 0 -49.04
+# sonda m = 1.0  E(ξ) = E(−ξ): True</code></pre>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.44em;">Öğrenme tek satır (5. satır), döngü yok. Bozuk 30 pikselin 30'u ilk turda
+                    düzeldi; ikinci tur yalnız “değişen yok” demek için. m = 1 − 2 · 30/100 = 0.4'ten 1'e.</p>
+            </section>
+            <!-- 24. KOD 2 -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> numpy · Kod 2/3</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">ART1: <span class="code-note">Dört Adım</span></h2>
+                <pre style="max-width:1140px;margin:0 auto;"><code class="language-python" data-trim data-line-numbers="3-6|7-11|12-16|19-22" style="font-size:0.5em;">import numpy as np
+
+def art1(X, rho, beta=1.0, tur=10):
+    T, kat = [], [-1] * len(X)
+    for t in range(1, tur + 1):
+        degisti = False
+        for n, x in enumerate(X):
+            skor = np.array([(x &amp; w).sum() / (beta + w.sum()) for w in T])
+            J = None
+            for j in np.argsort(-skor, kind='stable'):              # ① seçim: en büyük T_j'den başla
+                if (x &amp; T[j]).sum() / x.sum() &gt;= rho: J = int(j); break  # ② uyanıklık testi
+            if J is None:                                            # ③ hiçbiri uymadı: yeni kategori
+                T.append(x.copy()); J = len(T) - 1; degisti = True
+            elif ((x &amp; T[J]) != T[J]).any():                         # ④ rezonans: t ← x ∧ t
+                T[J] = x &amp; T[J]; degisti = True
+            if kat[n] != J: kat[n] = J; degisti = True
+        if not degisti: return T, kat, t
+    return T, kat, tur
+
+X = np.array([[1,1,1,0,0,0], [1,1,0,0,0,0], [0,0,0,1,1,1], [1,0,0,1,1,0], [1,1,0,1,1,0]])
+for rho in (0.4, 0.6, 0.8):
+    T, kat, tur = art1(X, rho)
+    print(rho, kat, [''.join(map(str, w)) for w in T], tur)
+# 0.4 [0, 0, 1, 1, 0] ['110000', '000110'] 2
+# 0.6 [0, 0, 1, 1, 2] ['110000', '000110', '110110'] 2
+# 0.8 [4, 0, 1, 2, 3] ['110000', '000111', '100110', '110110', '111000'] 3</code></pre>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.44em;">ρ = 0.6 satırı Slayt 18'in tablosu. ρ = 0.8'de ikinci turda
+                    ilk girdi 111000 artık incelmiş t₁ = 110000'e uymuyor (2/3 &lt; 0.8): kendine yeni kategori açıyor. Gradyan yok,
+                    hata yok: yalnız VE ve sayma.</p>
+            </section>
+            <!-- 25. KOD 3 -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> PyTorch · Kod 3/3</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Klasik mi, <span class="code-note">Modern mi?</span></h2>
+                <pre style="max-width:1120px;margin:0 auto;"><code class="language-python" data-trim data-line-numbers="1-5|7-13|15-17" style="font-size:0.52em;">import torch
+torch.manual_seed(0)
+N, P = 100, 30                                         # P/N = 0.3: klasik ağın sınırının çok üstü
+X = torch.randint(0, 2, (P, N)).double() * 2 - 1       # satırlar desen
+xi = X[0].clone(); xi[torch.randperm(N)[:20]] *= -1    # %20 gürültü
+
+W = X.T @ X / N; W.fill_diagonal_(0)                   # klasik: Hebb + sırayla güncelle
+s = xi.clone()
+for t in range(30):
+    for i in torch.randperm(N):
+        h = W[i] @ s
+        if h != 0: s[i] = torch.sign(h)
+print('klasik  m =', round((s @ X[0] / N).item(), 2))
+
+p = torch.softmax(0.2 * (X @ xi), dim=0)               # modern: her desene benzerlik → olasılık
+yeni = torch.sign(X.T @ p)                             # ξ ← X softmax(β Xᵀξ), tek adım
+print('modern  m =', round((yeni @ X[0] / N).item(), 2), ' p en büyük =', round(p.max().item(), 4))
+# klasik  m = 0.8
+# modern  m = 1.0  p en büyük = 0.9956</code></pre>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.44em;">Kodda X'in satırları desen; formüldeki X'in sütunları (Slayt 21):
+                    bu yüzden X @ xi ve X.T @ p. Klasik ağ α = 0.3'te başka bir vadiye kaydı (m = 0.8); modern ağ ağırlığın %99.6'sını
+                    doğru desene verdi.</p>
+            </section>
+            <!-- 26. MİNİ QUIZ -->
+            <section class="w8quiz">
+                <span class="chip mb-2" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Mini Quiz · Haftayı Yokla</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Kendini Test Et</h2>
+                <div class="grid grid-cols-2 gap-x-8 gap-y-0 text-left" style="max-width:1060px;margin:0 auto;">
+                    <div class="quiz fragment" data-ok="W = Σ ξξᵀ / N bir formül: tek seferde yazılır, epoch yok."
+                        data-no="Hopfield'da gradyan ve epoch yok: W = Σ ξξᵀ / N tek seferde kurulur (Hebb).">
+                        <div class="quiz-q">1) Hopfield ağının W'si nasıl bulunur?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">geri yayılım</button>
+                        <button type="button" class="quiz-opt" data-correct="1">Hebb toplamı</button>
+                        <button type="button" class="quiz-opt" data-correct="0">k-means</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="Tek nöron değişince ΔE = −Δs·h ≤ 0; eşzamanlıda bu kanıt geçmez, 2-döngü olabilir."
+                        data-no="E'nin hep düşmesi tek nöron değişince geçerli. Eşzamanlı güncellemede 2-döngü olabilir (Slayt 10'daki iki nöron).">
+                        <div class="quiz-q">2) Hangisinde E asla artmaz?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">sırayla</button>
+                        <button type="button" class="quiz-opt" data-correct="0">eşzamanlı</button>
+                        <button type="button" class="quiz-opt" data-correct="0">ikisinde de</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="E(−ξ) = E(ξ): W = Σ ξξᵀ işareti umursamaz."
+                        data-no="E kuadratik: E(−s) = E(s). ξ saklanınca −ξ de aynı derinlikte bir vadi olur.">
+                        <div class="quiz-q">3) ξ saklandı. Hangisi de kendiliğinden sabit nokta olur?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">0 vektörü</button>
+                        <button type="button" class="quiz-opt" data-correct="1">−ξ</button>
+                        <button type="button" class="quiz-opt" data-correct="0">rastgele s</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="0.138 × 1000 ≈ 138 rastgele desen."
+                        data-no="Sınır α ≈ 0.138: N = 1000'de ≈ 138 rastgele desen. Benzer desenlerde çok daha az.">
+                        <div class="quiz-q">4) N = 1000 nöronda kabaca kaç rastgele desen saklanır?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">≈ 14</button>
+                        <button type="button" class="quiz-opt" data-correct="1">≈ 138</button>
+                        <button type="button" class="quiz-opt" data-correct="0">≈ 1000</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="Uyum 3/5 = 0.6 &lt; 0.7: sıfırla, sıradaki prototipe bak."
+                        data-no="|x ∧ t| / |x| = 3/5 = 0.6 &lt; 0.7: test geçilmez. Aday susturulur, sıradaki denenir (kimse geçmezse yeni kategori).">
+                        <div class="quiz-q">5) ART1, ρ = 0.7. |x| = 5, |x ∧ t_J| = 3. Ne olur?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="0">rezonans</button>
+                        <button type="button" class="quiz-opt" data-correct="1">sıfırla</button>
+                        <button type="button" class="quiz-opt" data-correct="0">t'ye bit ekle</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="quiz fragment" data-ok="Yüksek ρ: daha zor sınav, daha çok ve daha dar kategori (ρ = 0.9'da 14 harf 14 kategori)."
+                        data-no="ρ büyüdükçe sınav zorlaşır: daha çok kategori açılır. 14 harf: ρ = 0.1'de 3, ρ = 0.9'da 14.">
+                        <div class="quiz-q">6) ρ'yu 0.3'ten 0.9'a çıkardın. Kategori sayısı?</div>
+                        <div class="quiz-opts"><button type="button" class="quiz-opt" data-correct="1">artar</button>
+                        <button type="button" class="quiz-opt" data-correct="0">azalır</button>
+                        <button type="button" class="quiz-opt" data-correct="0">değişmez</button></div>
+                        <div class="quiz-fb" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+            <!-- 27. ÖZET -->
+            <section data-background-color="#020617">
+                <span class="chip mb-1"><i data-lucide="list-checks" style="width:14px;height:14px;"></i> Toparlayalım</span>
+                <h2 class="text-3xl font-black mb-2 uppercase tracking-tighter text-white">Bu Hafta Ne Öğrendik?</h2>
+                <div class="grid grid-cols-2 gap-2 text-left cards-xs" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><p>✅ Çağrışımlı bellek: bozuk ipucu → tam anı</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Saklama Hebb'le, tek seferde: <code>W = Σ ξξᵀ / N</code>, köşegen 0</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Hatırlama: <code>s_i ← sgn(h_i)</code>, sırayla; gradyan ve zincir kuralı yok</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ <code>E = −½ sᵀWs</code> sırayla güncellemede hep düşer; eşzamanlıda 2-döngü olabilir</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Sahte vadiler: −ξ, karışımlar</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ Kapasite ≈ 0.138 N rastgele desen; benzer desenlerde çok daha az</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ ART1: seçim → uyanıklık testi → rezonans (t ← x ∧ t) ya da yeni kategori</p></div>
+                    <div class="concept-card fragment fade-up"><p>✅ ρ kategori sayısını belirler; sonuç gösterim sırasına bağlı</p></div>
+                </div>
+                <p class="code-note mt-2 fragment fade-in" style="font-size:0.46em;">🗺️ Bütün bu ağlar pikselleri tek tek, yerlerine bağlı gördü: bir piksel
+                    kayınca her şey değişti (H10). Sıradaki: aynı küçük deseni görüntünün her yerinde arayan <b>evrişimli ağlar</b>.</p>
+            </section>
+            <!-- 28. UYGULAMA -->
+            <section>
+                <span class="chip mb-2" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.4);color:#6ee7b7;">
+                    <i data-lucide="rocket" style="width:14px;height:14px;"></i> Uygulama · ~40 dk</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Belleği Kendin Kur</h2>
+                <div class="grid grid-cols-2 gap-2 text-left cards-xs cmp" style="max-width:1160px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><p><b>1 · Elle.</b> ξ = (1, 1, −1, −1), N = 4. W'yi yaz. s = (−1, 1, −1, −1)
+                        için h'yi hesapla; hangi nöron değişir? E önce, sonra? (cevap: 4W satırları (0, 1, −1, −1), (1, 0, −1, −1), (−1, −1, 0, 1),
+                        (−1, −1, 1, 0); h = (0.75, 0.25, −0.25, −0.25): 1. nöron +1 olur; E: 0 → −1.5; Slayt 7)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>2 · Yükü artır.</b> Kod 1'de P = 10, 15, 20 (gürültü %30). Sondaki m?
+                        (cevap: 1.0, 1.0, 0.68; P = 20 yani α = 0.2'de ağ başka bir vadiye kaydı)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>3 · Çok bozuk ipucu.</b> Kod 1'de %30 yerine %70 gürültü. m kaç
+                        çıkar, neden? (cevap: m = −1.0, 2 turda: ipucu −ξ'ye daha yakın, ağ ters desene gitti; Slayt 12)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>4 · Sıra önemli mi?</b> Kod 2'de ρ = 0.6, ama <code>art1(X[::-1], 0.6)</code>.
+                        Kaç kategori, kaç tur? (cevap: yine 3 kategori, prototipler 000110, 110000, 110110; ama 3 tur, düz sırada 2)</p></div>
+                    <div class="concept-card fragment fade-up"><p><b>5 · Modern sınır nerede?</b> Kod 3'te P = 100 ve P = 300. Modern m ve p'nin
+                        en büyüğü? (cevap: ikisinde de m = 1.0; p en büyük 0.9948 ve 0.9465; klasik ağ için α = 1 ve 3)</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(96,125,255,0.45);"><p><b>6 · Kapasite eğrisi.</b>
+                        Kod 1'i <code>default_rng(sd)</code>, sd = 0…19 ve %10 gürültüyle P = 5, 10, 15, 20 için çalıştır. Kaçında m ≥ 0.99?
+                        (cevap: 20, 18, 13, 8 / 20; Slayt 14'deki N = 100 eğrisiyle karşılaştır)</p></div>
+                </div>
+            </section>
+            <!-- 29. SONRAKİ KONU -->
+            <section data-background-color="#020617">
+                <div class="flex flex-col items-center">
+                    <span class="chip mb-6"><i data-lucide="arrow-right-circle" style="width:14px;height:14px;"></i>
+                        Sonraki Konu · Hafta 14</span>
+                    <h2 class="text-4xl font-black mb-4 tracking-tighter text-white">CNN <span class="grad-text">Temelleri</span></h2>
+                    <p class="code-note mb-6" style="max-width:840px;">H10'da bir rakamı tek piksel kaydırınca hem RBF hem ÇKA çöktü; bu hafta
+                        da Hopfield her pikseli kendi yerinde tuttu. Çözüm, küçük bir deseni (çekirdek) görüntünün her yerinde aynı
+                        ağırlıklarla aramak: evrişim. Kayan desen aynı çekirdeği başka yerde yakar.</p>
+                    <div class="math-box mb-8" style="max-width:640px;">\[ y_{r,c} = \sum_{u}\sum_{v} k_{u,v}\; x_{r+u,\,c+v} + b \]</div>
                     <a href="../index.html" class="nav-link">← Ders Ana Sayfasına Dön</a>
                 </div>
             </section>
+
         </div>
     </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
     <script src="../js/main.js"></script>
     <script>
-        if (typeof lucide !== 'undefined') { lucide.createIcons(); }
-        Reveal.initialize({ hash: false, history: false, center: true, transition: 'convex', backgroundTransition: 'fade', width: 1200, height: 700, margin: 0.1 });
+        initReveal({
+            transition: 'slide', backgroundTransition: 'fade', margin: 0.06, slideNumber: 'c/t',
+            plugins: (typeof RevealHighlight !== 'undefined' ? [RevealHighlight] : [])
+        });
+        function renderMath() {
+            if (typeof renderMathInElement === 'undefined') return;
+            renderMathInElement(document.querySelector('.reveal .slides'), {
+                delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+                throwOnError: false
+            });
+        }
+        if (typeof Reveal !== 'undefined' && Reveal.on) { Reveal.on('ready', renderMath); }
+        else { window.addEventListener('load', renderMath); }
+    </script>
+    <script>
+        (function () {
+            function stop(e) { e.stopPropagation(); }
+            function $(id) { return document.getElementById(id); }
+            function mn(s) { return String(s).replace(/-/g, '−'); }
+            function fx(v, n) { var s = v.toFixed(n === undefined ? 2 : n); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return mn(s); }
+            function nf(v, n) { var r = Math.round(v); return Math.abs(v - r) < 1e-9 ? mn(String(r === 0 ? 0 : r)) : fx(v, n === undefined ? 2 : n); }
+            function vec(a, n) { return '[' + a.map(function (v) { return nf(v, n); }).join(', ') + ']'; }
+            function mat(M, n) { return '[' + M.map(function (r) { return vec(r, n); }).join(', ') + ']'; }
+            function C(c, t) { return '<span class="' + c + '">' + t + '</span>'; }
+            function onLeave(fn) { if (typeof Reveal !== 'undefined' && Reveal.on) Reveal.on('slidechanged', fn); }
+            function pickButtons(box, onPick) {
+                if (!box) return;
+                box.querySelectorAll('button').forEach(function (b) {
+                    b.addEventListener('click', function (e) {
+                        stop(e); b.blur();
+                        box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+                        onPick(b.getAttribute('data-v'));
+                    });
+                });
+            }
+            function setOn(box, v) { box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === v); }); }
+            function canvasPoint(cv, e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+
+            // Dünya koordinatlı 2B tuval yardımcısı: bölge boyama, eksen, doğru, nokta
+            function Plane(cv, xr, yr) {
+                var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, P = { ctx: ctx, W: W, H: H };
+                P.px = function (x) { return (x - xr[0]) / (xr[1] - xr[0]) * W; };
+                P.py = function (y) { return H - (y - yr[0]) / (yr[1] - yr[0]) * H; };
+                P.ix = function (X) { return xr[0] + X / W * (xr[1] - xr[0]); };
+                P.iy = function (Y) { return yr[0] + (H - Y) / H * (yr[1] - yr[0]); };
+                P.axes = function () {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1; ctx.beginPath();
+                    ctx.moveTo(P.px(0), 0); ctx.lineTo(P.px(0), H); ctx.moveTo(0, P.py(0)); ctx.lineTo(W, P.py(0)); ctx.stroke();
+                };
+                P.line = function (w, style, width, dash) {   // w₁x + w₂y + b = 0
+                    if (Math.abs(w[0]) < 1e-12 && Math.abs(w[1]) < 1e-12) return;
+                    ctx.save(); ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+                    if (Math.abs(w[1]) >= Math.abs(w[0])) {
+                        ctx.moveTo(P.px(xr[0]), P.py(-(w[0] * xr[0] + w[2]) / w[1])); ctx.lineTo(P.px(xr[1]), P.py(-(w[0] * xr[1] + w[2]) / w[1]));
+                    } else {
+                        ctx.moveTo(P.px(-(w[1] * yr[0] + w[2]) / w[0]), P.py(yr[0])); ctx.lineTo(P.px(-(w[1] * yr[1] + w[2]) / w[0]), P.py(yr[1]));
+                    }
+                    ctx.stroke(); ctx.restore();
+                };
+                P.dot = function (x, y, d, r) {
+                    ctx.beginPath(); ctx.arc(P.px(x), P.py(y), r, 0, 6.283);
+                    if (d > 0) { ctx.fillStyle = '#34d399'; ctx.fill(); }
+                    else { ctx.fillStyle = '#0b1020'; ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.5, r / 4); ctx.stroke(); }
+                };
+                P.ring = function (x, y, r, col, lw) { ctx.beginPath(); ctx.arc(P.px(x), P.py(y), r, 0, 6.283); ctx.strokeStyle = col; ctx.lineWidth = lw || 2.5; ctx.stroke(); };
+                P.text = function (x, y, s, col, font, align) {
+                    ctx.fillStyle = col; ctx.font = font || 'bold 12px monospace'; ctx.textAlign = align || 'center'; ctx.fillText(s, P.px(x), P.py(y));
+                };
+                return P;
+            }
+            function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+            function rgb(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+            var Y1 = [37, 84, 156], Y0 = [128, 30, 58], YM = [12, 17, 30];
+            function ycol(y) { return y >= 0.5 ? mix(YM, Y1, Math.min(1, (y - 0.5) * 2)) : mix(YM, Y0, Math.min(1, (0.5 - y) * 2)); }
+            function PlaneY(cv, xr, yr) {
+                var P = Plane(cv, xr, yr);
+                P.shadeY = function (f, S) {
+                    var ctx = P.ctx; S = S || 5;
+                    for (var i = 0; i < P.W; i += S) for (var j = 0; j < P.H; j += S) {
+                        ctx.fillStyle = rgb(ycol(f(P.ix(i + S / 2), P.iy(j + S / 2)))); ctx.fillRect(i, j, S, S);
+                    }
+                };
+                return P;
+            }
+
+
+            function sigm(z) { return 1 / (1 + Math.exp(-z)); }
+            function softplus(z) { return z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)); }   // ln(1 + eᶻ)
+            function mulberry32(a) {
+                return function () {
+                    a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a);
+                    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+                };
+            }
+
+            function pct(v, n) { return fx(100 * v, n === undefined ? 1 : n); }
+            function isCur(el) { return typeof Reveal !== 'undefined' && Reveal.getCurrentSlide && Reveal.getCurrentSlide() && Reveal.getCurrentSlide().contains(el); }
+            function onEnter(el, fn) { if (typeof Reveal !== 'undefined' && Reveal.on) Reveal.on('slidechanged', function (ev) { if (ev.currentSlide.contains(el)) fn(); }); }
+            function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * v); }
+            function snapshot(cv, paint) { var o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; paint(o); return o; }
+            function ek(n) {   // sayıya gelen iyelik eki: 75'i, 7'si, 37'si, 19'u
+                n = Math.abs(Math.round(n)); var w = n % 10 ? ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'][n % 10] :
+                    (n / 10 | 0) % 10 ? ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'][(n / 10 | 0) % 10] : n ? 'yüz' : 'sıfır';
+                var v = w.match(/[aeıioöuü]/g).pop(), h = { a: 'ı', 'ı': 'ı', e: 'i', i: 'i', o: 'u', u: 'u', 'ö': 'ü', 'ü': 'ü' }[v];
+                return n + '\'' + (/[aeıioöuü]$/.test(w) ? 's' : '') + h;
+            }
+            function easeOut(t) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3); }
+            var H13H = {"harf": {"Y": "1100000011011000011000110011000001111000000011000000001100000000110000000011000000001100000000110000", "S": "0011111100011000011001100000000011000000000111100000000011000000000110011000011000111111000000000000", "A": "0000110000000111100000110011000110000110011000011001111111100110000110011000011001100001100000000000", "U": "1100000011110000001111000000111100000011110000001111000000111100000011110000001101111111100011111100", "K": "0110000110011000110001100110000110110000011110000001111000000110110000011001100001100011000110000110", "T": "1111111111111111111100001100000000110000000011000000001100000000110000000011000000001100000000110000", "O": "0011111100011000011011000000111100000011110000001111000000111100000011110000001101100001100011111100", "Z": "1111111111111111111100000001100000001100000001100000001100000001100000001100000011111111111111111111", "E": "0111111110011111111001100000000110000000011111110001111111000110000000011000000001111111100111111110", "H": "0110000110011000011001100001100110000110011111111001111111100110000110011000011001100001100110000110", "L": "0110000000011000000001100000000110000000011000000001100000000110000000011000000001111111100111111110", "X": "1100000011011000011000110011000001111000000011000000001100000001111000001100110001100001101100000011", "C": "0011111100011111111011000000101100000000110000000011000000001100000000110000001001111111100011111100", "Ç": "0011111100011111111011000000101100000000110000000011000000001100000010011111111000111111000000110000"}, "sira": ["Y", "S", "A", "U", "K", "T", "O", "Z", "E", "H", "L", "X", "C", "Ç"]};
+            var H13K = [{"N":100,"P":2,"a":0.02,"bit":0.0,"bit_th":0.0,"fixed":1.0,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":100,"P":4,"a":0.04,"bit":0.0,"bit_th":0.0,"fixed":1.0,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":100,"P":6,"a":0.06,"bit":1e-05,"bit_th":0.0,"fixed":0.99944,"m":0.99987,"rec":0.99833,"rec99":0.99833,"cyc":0.0,"sweeps":1},{"N":100,"P":8,"a":0.08,"bit":0.0001,"bit_th":8e-05,"fixed":0.99396,"m":0.9999,"rec":0.99833,"rec99":0.99833,"cyc":0.0,"sweeps":3},{"N":100,"P":10,"a":0.1,"bit":0.0005,"bit_th":0.00046,"fixed":0.9675,"m":0.99547,"rec":0.95167,"rec99":0.95167,"cyc":0.005,"sweeps":5},{"N":100,"P":11,"a":0.11,"bit":0.001,"bit_th":0.00083,"fixed":0.92212,"m":0.98117,"rec":0.90167,"rec99":0.90167,"cyc":0.015,"sweeps":9},{"N":100,"P":12,"a":0.12,"bit":0.00157,"bit_th":0.00135,"fixed":0.90097,"m":0.9794,"rec":0.85333,"rec99":0.85333,"cyc":0.00833,"sweeps":12},{"N":100,"P":13,"a":0.13,"bit":0.00206,"bit_th":0.00204,"fixed":0.84333,"m":0.96733,"rec":0.76833,"rec99":0.76833,"cyc":0.02333,"sweeps":8},{"N":100,"P":14,"a":0.14,"bit":0.00317,"bit_th":0.00289,"fixed":0.80464,"m":0.95443,"rec":0.73833,"rec99":0.73833,"cyc":0.03333,"sweeps":14},{"N":100,"P":15,"a":0.15,"bit":0.00398,"bit_th":0.00392,"fixed":0.72178,"m":0.9321,"rec":0.64167,"rec99":0.64167,"cyc":0.06,"sweeps":14},{"N":100,"P":16,"a":0.16,"bit":0.00552,"bit_th":0.0051,"fixed":0.67698,"m":0.913,"rec":0.575,"rec99":0.575,"cyc":0.02333,"sweeps":13},{"N":100,"P":18,"a":0.18,"bit":0.00829,"bit_th":0.00791,"fixed":0.54565,"m":0.8627,"rec":0.45333,"rec99":0.45333,"cyc":0.06833,"sweeps":17},{"N":100,"P":20,"a":0.2,"bit":0.01171,"bit_th":0.01123,"fixed":0.41025,"m":0.7985,"rec":0.285,"rec99":0.285,"cyc":0.11167,"sweeps":13},{"N":100,"P":22,"a":0.22,"bit":0.0159,"bit_th":0.01496,"fixed":0.28197,"m":0.70317,"rec":0.145,"rec99":0.145,"cyc":0.13,"sweeps":16},{"N":100,"P":25,"a":0.25,"bit":0.02072,"bit_th":0.02113,"fixed":0.14967,"m":0.6187,"rec":0.06167,"rec99":0.06167,"cyc":0.21,"sweeps":21},{"N":100,"P":30,"a":0.3,"bit":0.034,"bit_th":0.03233,"fixed":0.04544,"m":0.51127,"rec":0.00667,"rec99":0.00667,"cyc":0.20833,"sweeps":19},{"N":400,"P":8,"a":0.02,"bit":0.0,"bit_th":0.0,"fixed":1.0,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":400,"P":16,"a":0.04,"bit":0.0,"bit_th":0.0,"fixed":1.0,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":400,"P":24,"a":0.06,"bit":1e-05,"bit_th":2e-05,"fixed":0.99556,"m":0.9999,"rec":0.98667,"rec99":1.0,"cyc":0.0,"sweeps":2},{"N":400,"P":32,"a":0.08,"bit":0.00018,"bit_th":0.00017,"fixed":0.9425,"m":0.99943,"rec":0.94,"rec99":0.99333,"cyc":0.0,"sweeps":4},{"N":400,"P":40,"a":0.1,"bit":0.00065,"bit_th":0.00069,"fixed":0.80367,"m":0.99837,"rec":0.8,"rec99":0.95333,"cyc":0.0,"sweeps":4},{"N":400,"P":44,"a":0.11,"bit":0.0012,"bit_th":0.00116,"fixed":0.67667,"m":0.99013,"rec":0.6,"rec99":0.86,"cyc":0.02,"sweeps":10},{"N":400,"P":48,"a":0.12,"bit":0.00183,"bit_th":0.00179,"fixed":0.5525,"m":0.9829,"rec":0.52,"rec99":0.82667,"cyc":0.02,"sweeps":13},{"N":400,"P":52,"a":0.13,"bit":0.00267,"bit_th":0.00258,"fixed":0.42949,"m":0.96297,"rec":0.38,"rec99":0.64667,"cyc":0.02667,"sweeps":19},{"N":400,"P":56,"a":0.14,"bit":0.0036,"bit_th":0.00354,"fixed":0.31214,"m":0.93263,"rec":0.27333,"rec99":0.51333,"cyc":0.1,"sweeps":37},{"N":400,"P":60,"a":0.15,"bit":0.00476,"bit_th":0.00465,"fixed":0.22011,"m":0.87347,"rec":0.19333,"rec99":0.43333,"cyc":0.12,"sweeps":28},{"N":400,"P":64,"a":0.16,"bit":0.00611,"bit_th":0.00592,"fixed":0.14062,"m":0.83807,"rec":0.06,"rec99":0.21333,"cyc":0.20667,"sweeps":25},{"N":400,"P":72,"a":0.18,"bit":0.00914,"bit_th":0.00888,"fixed":0.05352,"m":0.62183,"rec":0.01333,"rec99":0.05333,"cyc":0.23333,"sweeps":30},{"N":400,"P":80,"a":0.2,"bit":0.0124,"bit_th":0.01231,"fixed":0.01708,"m":0.53667,"rec":0.02,"rec99":0.02,"cyc":0.34667,"sweeps":31},{"N":400,"P":88,"a":0.22,"bit":0.01626,"bit_th":0.01612,"fixed":0.00424,"m":0.46793,"rec":0.0,"rec99":0.00667,"cyc":0.4,"sweeps":37},{"N":400,"P":100,"a":0.25,"bit":0.02254,"bit_th":0.02234,"fixed":0.0002,"m":0.3994,"rec":0.0,"rec99":0.0,"cyc":0.38,"sweeps":41},{"N":400,"P":120,"a":0.3,"bit":0.03379,"bit_th":0.03354,"fixed":6e-05,"m":0.35763,"rec":0.0,"rec99":0.0,"cyc":0.56667,"sweeps":35},{"N":1000,"P":20,"a":0.02,"bit":0.0,"bit_th":0.0,"fixed":1.0,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":1000,"P":40,"a":0.04,"bit":0.0,"bit_th":0.0,"fixed":0.99948,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":1},{"N":1000,"P":60,"a":0.06,"bit":2e-05,"bit_th":2e-05,"fixed":0.98333,"m":1.0,"rec":1.0,"rec99":1.0,"cyc":0.0,"sweeps":2},{"N":1000,"P":80,"a":0.08,"bit":0.0002,"bit_th":0.00019,"fixed":0.84427,"m":0.99929,"rec":0.77083,"rec99":1.0,"cyc":0.0,"sweeps":3},{"N":1000,"P":100,"a":0.1,"bit":0.00077,"bit_th":0.00075,"fixed":0.51417,"m":0.99808,"rec":0.5625,"rec99":0.9375,"cyc":0.02083,"sweeps":4},{"N":1000,"P":110,"a":0.11,"bit":0.00122,"bit_th":0.00123,"fixed":0.36231,"m":0.99525,"rec":0.29167,"rec99":0.89583,"cyc":0.04167,"sweeps":5},{"N":1000,"P":120,"a":0.12,"bit":0.00188,"bit_th":0.00188,"fixed":0.2191,"m":0.98146,"rec":0.22917,"rec99":0.625,"cyc":0.04167,"sweeps":19},{"N":1000,"P":130,"a":0.13,"bit":0.00275,"bit_th":0.00269,"fixed":0.10561,"m":0.97996,"rec":0.0625,"rec99":0.60417,"cyc":0.20833,"sweeps":20},{"N":1000,"P":140,"a":0.14,"bit":0.00371,"bit_th":0.00367,"fixed":0.04747,"m":0.90512,"rec":0.02083,"rec99":0.1875,"cyc":0.14583,"sweeps":46},{"N":1000,"P":150,"a":0.15,"bit":0.00488,"bit_th":0.00481,"fixed":0.01889,"m":0.81458,"rec":0.02083,"rec99":0.10417,"cyc":0.35417,"sweeps":38},{"N":1000,"P":160,"a":0.16,"bit":0.00611,"bit_th":0.0061,"fixed":0.00612,"m":0.66829,"rec":0.0,"rec99":0.0,"cyc":0.41667,"sweeps":46},{"N":1000,"P":180,"a":0.18,"bit":0.00921,"bit_th":0.00908,"fixed":0.00035,"m":0.39521,"rec":0.0,"rec99":0.0,"cyc":0.64583,"sweeps":59},{"N":1000,"P":200,"a":0.2,"bit":0.01254,"bit_th":0.01253,"fixed":0.0,"m":0.35983,"rec":0.0,"rec99":0.0,"cyc":0.47917,"sweeps":45},{"N":1000,"P":220,"a":0.22,"bit":0.01641,"bit_th":0.01635,"fixed":0.0,"m":0.33767,"rec":0.0,"rec99":0.0,"cyc":0.625,"sweeps":52},{"N":1000,"P":250,"a":0.25,"bit":0.02269,"bit_th":0.02259,"fixed":0.0,"m":0.33671,"rec":0.0,"rec99":0.0,"cyc":0.60417,"sweeps":36},{"N":1000,"P":300,"a":0.3,"bit":0.03402,"bit_th":0.03378,"fixed":0.0,"m":0.30654,"rec":0.0,"rec99":0.0,"cyc":0.75,"sweeps":41}];
+
+            // ================= Ortak: harfler, PRNG, Hopfield çekirdeği (tam sayı W) =================
+            var HS = H13H.sira, HN = 100;
+            function hvec(k) { return H13H.harf[k].split('').map(function (c) { return c === '1' ? 1 : -1; }); }
+            var HV = {}; HS.forEach(function (k) { HV[k] = hvec(k); });
+            function hperm(n, r) { var p = []; for (var i = 0; i < n; i++) p.push(i); for (i = n - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; } return p; }
+            function hnoisy(x, k, seed) { var r = mulberry32(seed), p = hperm(x.length, r), y = x.slice(); for (var i = 0; i < k; i++) y[p[i]] *= -1; return y; }
+            function hW(keys) {   // Σ ξξᵀ (1/N'siz: işaret aynı, eşitlik tam)
+                var W = []; for (var i = 0; i < HN; i++) { W.push(new Int32Array(HN)); }
+                keys.forEach(function (k) { var x = HV[k]; for (var i = 0; i < HN; i++) for (var j = 0; j < HN; j++) if (i !== j) W[i][j] += x[i] * x[j]; });
+                return W;
+            }
+            function hh(W, s, i) { var h = 0, w = W[i]; for (var j = 0; j < HN; j++) h += w[j] * s[j]; return h; }
+            function hE(W, s) { var t = 0; for (var i = 0; i < HN; i++) t += s[i] * hh(W, s, i); return -0.5 * t / HN; }
+            function hdot(a, b) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i] * b[i]; return t; }
+            function heq(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+            function hcls(s, keys) {
+                for (var q = 0; q < keys.length; q++) { var v = HV[keys[q]]; if (heq(s, v)) return keys[q]; if (hdot(s, v) === -HN) return '-' + keys[q]; }
+                return 'sahte';
+            }
+            function glyph(cv, s, opt) {   // s: ±1 (ya da 0/1) dizisi, 10 × 10
+                opt = opt || {}; var ctx = cv.getContext('2d'), z = cv.width / 10, on = opt.on || '#fde047', off = opt.off || '#0b1020';
+                for (var r = 0; r < 10; r++) for (var c = 0; c < 10; c++) { ctx.fillStyle = s[r * 10 + c] > 0 ? on : off; ctx.fillRect(c * z, r * z, z, z); }
+                if (opt.grid) { ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 1;
+                    for (var q = 1; q < 10; q++) { ctx.beginPath(); ctx.moveTo(q * z, 0); ctx.lineTo(q * z, cv.height); ctx.moveTo(0, q * z); ctx.lineTo(cv.width, q * z); ctx.stroke(); } }
+                if (opt.mark !== undefined && opt.mark !== null) { var mr = Math.floor(opt.mark / 10), mc = opt.mark % 10; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.strokeRect(mc * z + 1.5, mr * z + 1.5, z - 3, z - 3); }
+            }
+            function e3(v) { return fx(v, 3); }
+
+            // ================= Slayt harf: bozuk harfi hatırla =================
+            (function () {
+                if (!$('hf-cv')) return;
+                var MEM = { '3': 'YSA', '5': 'YSAUK', '6': 'YSAUKT', '8': 'YSAUKTOZ' };
+                var st = { m: '3', t: 'Y', z: 30, sd: 1, u: 'a' }, W, keys, s, r, order, pos, tur, turF, flips, hist, done, prev, last, durum;
+                function reset() {
+                    keys = MEM[st.m].split(''); W = hW(keys);
+                    s = hnoisy(HV[st.t], st.z, 100 * 'YSA'.indexOf(st.t) + st.sd);
+                    r = mulberry32(st.sd); order = null; pos = 0; tur = 0; turF = 0; flips = 0; done = false; prev = null; last = null; durum = '';
+                    hist = [hE(W, s)]; draw();
+                }
+                function stepNeuron() {   // sırayla: bir nöron
+                    if (done) return;
+                    if (!order) { order = hperm(HN, r); pos = 0; turF = 0; }
+                    var i = order[pos], h = hh(W, s, i), n = h > 0 ? 1 : (h < 0 ? -1 : s[i]);
+                    last = i; if (n !== s[i]) { s[i] = n; turF++; flips++; }
+                    hist.push(hE(W, s)); pos++;
+                    if (pos === HN) { tur++; order = null; if (turF === 0) { done = true; durum = 'durdu'; } else if (tur >= 60) { done = true; durum = 'sınır'; } }
+                }
+                function stepSync() {
+                    if (done) return;
+                    var n = s.map(function (v, i) { var h = hh(W, s, i); return h > 0 ? 1 : (h < 0 ? -1 : v); }), f = 0;
+                    for (var i = 0; i < HN; i++) if (n[i] !== s[i]) f++;
+                    tur++; turF = f; flips += f; last = null;
+                    if (f === 0) { done = true; durum = 'durdu'; }
+                    else if (prev && heq(n, prev)) { done = true; durum = 'döngü'; prev = s; s = n; }
+                    else { prev = s; s = n; if (tur >= 60) { done = true; durum = 'sınır'; } }
+                    hist.push(hE(W, s));
+                }
+                function run(v) {
+                    if (v === 'r') { reset(); return; }
+                    if (st.u === 's') { if (v === 'all') { while (!done) stepSync(); } else stepSync(); }
+                    else if (v === '1') stepNeuron();
+                    else if (v === 't') { var t0 = tur; while (!done && tur === t0) stepNeuron(); }
+                    else { while (!done) stepNeuron(); }
+                    draw();
+                }
+                function plotE() {
+                    var cv = $('hf-e'), ctx = cv.getContext('2d'), Wd = cv.width, Hd = cv.height;
+                    ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, Wd, Hd);
+                    var lo = Math.min.apply(null, hist), hi = Math.max.apply(null, hist); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+                    var n = Math.max(hist.length - 1, st.u === 's' ? 6 : HN), X = function (k) { return 34 + k / n * (Wd - 42); }, Y = function (e) { return 10 + (hi - e) / (hi - lo) * (Hd - 28); };
+                    ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.beginPath(); ctx.moveTo(34, 8); ctx.lineTo(34, Hd - 18); ctx.lineTo(Wd - 6, Hd - 18); ctx.stroke();
+                    ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right'; ctx.fillText(fx(hi, 1), 31, 14); ctx.fillText(fx(lo, 1), 31, Hd - 20);
+                    ctx.textAlign = 'center'; ctx.fillText(st.u === 's' ? 'adım (bütün nöronlar)' : 'adım (tek nöron)', Wd / 2 + 14, Hd - 4);
+                    ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 2; ctx.beginPath();
+                    hist.forEach(function (e, k) { if (k) ctx.lineTo(X(k), Y(e)); else ctx.moveTo(X(k), Y(e)); }); ctx.stroke();
+                    ctx.fillStyle = '#fdba74'; ctx.textAlign = 'left'; ctx.font = 'bold 11px monospace'; ctx.fillText('E', 40, 18);
+                }
+                function draw() {
+                    glyph($('hf-cv'), s, { grid: true, mark: last });
+                    var h = '';
+                    keys.forEach(function (k) {
+                        var m = hdot(s, HV[k]) / HN, w = Math.abs(m) * 50;
+                        h += '<div class="mbar"><b>' + k + '</b><span class="bar"><i class="' +
+                            (m < 0 ? 'neg' : '') + '" style="' + (m < 0 ? 'right:50%' : 'left:50%') + ';width:' + w + '%;"></i></span><span style="text-align:right;">' + fx(m, 2) + '</span></div>';
+                    });
+                    $('hf-mem').innerHTML = '<span class="m">örtüşme m = s·ξ / N</span><div style="display:grid;grid-template-columns:' + (keys.length > 4 ? '1fr 1fr' : '1fr') + ';column-gap:12px;">' + h + '</div>';
+                    var c = hcls(s, keys), sonuc;
+                    if (!done) sonuc = '<span class="m">' + (tur || pos || last !== null ? 'sürüyor…' : 'başlangıç: ' + st.z + ' piksel çevrildi') + '</span>';
+                    else if (durum === 'döngü') sonuc = '<span class="r">2-döngü: iki durum arasında gidip geliyor</span>';
+                    else if (c === st.t) sonuc = '<span class="g">durdu: ' + c + ' ✓ geri geldi</span>';
+                    else if (c.charAt(0) === '-') sonuc = '<span class="y">durdu: ' + c.replace('-', '−') + ' (ters desen)</span>';
+                    else if (c === 'sahte') sonuc = '<span class="r">durdu: sahte durum (saklanmamış bir vadi)</span>';
+                    else sonuc = '<span class="y">durdu: başka bir harf, ' + c + '</span>';
+                    $('hf-out').innerHTML = 'tur <b>' + tur + '</b>' + (st.u === 'a' && !done && order ? ' · nöron ' + pos + '/100' : '') +
+                        ' · bu turda değişen <b>' + turF + '</b> · toplam <b>' + flips + '</b><br>E = <b>' + e3(hist[hist.length - 1]) + '</b>' +
+                        ' <span class="m">(başta ' + e3(hist[0]) + ')</span><br>' + sonuc;
+                    plotE();
+                }
+                $('hf-cv').addEventListener('click', function (e) {
+                    var p = canvasPoint($('hf-cv'), e), c = Math.floor(p[0] / 29), rr = Math.floor(p[1] / 29); if (c < 0 || c > 9 || rr < 0 || rr > 9) return;
+                    s[rr * 10 + c] *= -1; done = false; order = null; pos = 0; tur = 0; turF = 0; flips = 0; prev = null; last = rr * 10 + c; r = mulberry32(st.sd);
+                    hist = [hE(W, s)]; draw();
+                });
+                pickButtons($('hf-m'), function (v) { st.m = v; reset(); });
+                pickButtons($('hf-t'), function (v) { st.t = v; reset(); });
+                pickButtons($('hf-z'), function (v) { st.z = +v; reset(); });
+                pickButtons($('hf-sd'), function (v) { st.sd = +v; reset(); });
+                pickButtons($('hf-u'), function (v) { st.u = v; reset(); });
+                $('hf-run').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function (e) { stop(e); b.blur(); run(b.getAttribute('data-v')); }); });
+                reset();
+            })();
+
+            // ================= Slayt sahte: Y, S, A, karışım, −Y =================
+            (function () {
+                var row = $('sh-row'); if (!row) return;
+                var W = hW(['Y', 'S', 'A']), mix = HV.Y.map(function (v, i) { var t = v + HV.S[i] + HV.A[i]; return t > 0 ? 1 : -1; });
+                var negY = HV.Y.map(function (v) { return -v; });
+                var stab = mix.every(function (v, i) { var h = hh(W, mix, i); return h === 0 || (h > 0) === (v > 0); });
+                [['Y', HV.Y, '#fde047'], ['S', HV.S, '#fde047'], ['A', HV.A, '#fde047'], ['sgn(Y+S+A)', mix, '#f9a8d4'], ['−Y', negY, '#fdba74']].forEach(function (it) {
+                    var d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 100; c.className = 'glyph'; c.style.width = c.style.height = '84px';
+                    glyph(c, it[1], { on: it[2] }); d.appendChild(c);
+                    var p = document.createElement('div'); p.className = 'gcap'; p.style.fontSize = '0.4em';
+                    p.innerHTML = '<b>' + it[0] + '</b><br>E = ' + fx(hE(W, it[1]), 2) + (it[0].charAt(0) === 's' ? (stab ? '<br><span style="color:#86efac">sabit nokta</span>' : '') : '');
+                    d.appendChild(p); row.appendChild(d);
+                });
+            })();
+
+            // ================= Slayt kapasite: m(α) eğrileri =================
+            (function () {
+                if (!$('kp-cv')) return;
+                var D = H13K, NS = [100, 400, 1000], COL = { 100: '#fde047', 400: '#5eead4', 1000: '#c4b5fd' };
+                var AL = D.filter(function (r) { return r.N === 100; }).map(function (r) { return r.a; });
+                function row(N, a) { for (var i = 0; i < D.length; i++) if (D[i].N === N && Math.abs(D[i].a - a) < 1e-9) return D[i]; }
+                function draw() {
+                    var k = +$('kp-a').value, a = AL[k], cv = $('kp-cv'), ctx = cv.getContext('2d'), Wd = cv.width, Hd = cv.height;
+                    var L = 46, R = Wd - 12, T = 14, B = Hd - 34, X = function (v) { return L + v / 0.3 * (R - L); }, Y = function (v) { return B - v * (B - T); };
+                    ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, Wd, Hd);
+                    ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.lineWidth = 1; ctx.font = '11px monospace'; ctx.fillStyle = '#94a3b8';
+                    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(R, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(fx(v, 2), L - 5, Y(v) + 4); });
+                    [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].forEach(function (v) { ctx.textAlign = 'center'; ctx.fillText(fx(v, 2), X(v), B + 15); });
+                    ctx.fillText('α = P / N', (L + R) / 2, Hd - 4);
+                    ctx.save(); ctx.translate(12, (T + B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('ortalama m (sonda)', 0, 0); ctx.restore();
+                    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#f87171'; ctx.beginPath(); ctx.moveTo(X(0.138), T); ctx.lineTo(X(0.138), B); ctx.stroke(); ctx.setLineDash([]);
+                    ctx.fillStyle = '#f87171'; ctx.textAlign = 'left'; ctx.fillText('0.138', X(0.138) + 4, T + 10);
+                    ctx.strokeStyle = 'rgba(253,224,71,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(a), T); ctx.lineTo(X(a), B); ctx.stroke();
+                    NS.forEach(function (N, q) {
+                        var rs = D.filter(function (r) { return r.N === N; });
+                        ctx.strokeStyle = COL[N]; ctx.lineWidth = 2.5; ctx.beginPath();
+                        rs.forEach(function (r, i) { if (i) ctx.lineTo(X(r.a), Y(r.m)); else ctx.moveTo(X(r.a), Y(r.m)); }); ctx.stroke();
+                        rs.forEach(function (r) { ctx.beginPath(); ctx.arc(X(r.a), Y(r.m), Math.abs(r.a - a) < 1e-9 ? 5 : 2.5, 0, 6.283); ctx.fillStyle = COL[N]; ctx.fill(); });
+                        ctx.fillStyle = COL[N]; ctx.textAlign = 'left'; ctx.font = 'bold 11px monospace'; ctx.fillText('N = ' + N, L + 10, B - 50 + q * 15); ctx.font = '11px monospace';
+                    });
+                    $('kp-av').textContent = fx(a, 2);
+                    var h = '<table class="dtab" style="font-size:0.86em;margin:0;"><tr><th>N</th><th>P</th><th>yanlış bit</th><th>Φ(−√(N/P))</th><th>sabit</th><th>ort. m</th><th>m≥0.99</th></tr>';
+                    NS.forEach(function (N) {
+                        var r = row(N, a);
+                        h += '<tr><td style="color:' + COL[N] + '">' + N + '</td><td>' + r.P + '</td><td>%' + fx(100 * r.bit, 2) + '</td><td>%' + fx(100 * r.bit_th, 2) + '</td><td>%' +
+                            fx(100 * r.fixed, 1) + '</td><td>' + fx(r.m, 3) + '</td><td>%' + fx(100 * r.rec99, 1) + '</td></tr>';
+                    });
+                    h += '</table>';
+                    var msg = a < 0.1 ? '<span class="g">rahat bölge: neredeyse her deneme ilk desene döndü</span>' :
+                        a < 0.138 ? '<span class="y">sınıra yaklaşıyor: yanlış bit az, ama bazı denemeler kayıyor</span>' :
+                            a <= 0.16 ? '<span class="y">sınırın hemen üstü: N büyüdükçe düşüş keskinleşiyor</span>' :
+                                '<span class="r">çöküş: ağ ilk deseni tutamıyor, başka bir vadiye kayıyor</span>';
+                    $('kp-out').innerHTML = h + '<br><b>sabit desen</b>: hiçbir biti değişmeyen desen oranı (bozulmadan başlayınca)<br>' +
+                        '<b>m ≥ 0.99</b>: %10 bozuk ipucudan dönüş, farklı bit ≤ %0.5<br>' + msg +
+                        '<br><span class="m">N / (4 ln N): ' + NS.map(function (N) { return N + ' → ' + fx(N / (4 * Math.log(N)), 1); }).join(' · ') + ' desen</span>';
+                }
+                $('kp-a').addEventListener('input', draw);
+                draw();
+            })();
+
+            // ================= Slayt modern: klasik ve modern Hopfield, 14 harf =================
+            (function () {
+                if (!$('mh-a')) return;
+                var W = null, st = { t: 'S', z: 20, sd: 1 }, BETA = 0.2;
+                var box = $('mh-t'); HS.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'runbtn' + (k === 'S' ? ' on' : ''); b.setAttribute('data-v', k); b.textContent = k; box.appendChild(b); });
+                function klasik(s, seed) {
+                    var r = mulberry32(seed); s = s.slice();
+                    for (var t = 0; t < 60; t++) { var f = 0, p = hperm(HN, r); for (var q = 0; q < HN; q++) { var i = p[q], h = hh(W, s, i), n = h > 0 ? 1 : (h < 0 ? -1 : s[i]); if (n !== s[i]) { s[i] = n; f++; } } if (!f) break; }
+                    return s;
+                }
+                function modern(s) {
+                    var z = HS.map(function (k) { return BETA * hdot(HV[k], s); }), mx = Math.max.apply(null, z), e = z.map(function (v) { return Math.exp(v - mx); }), Z = 0;
+                    e.forEach(function (v) { Z += v; }); var p = e.map(function (v) { return v / Z; }), out = [];
+                    for (var i = 0; i < HN; i++) { var t = 0; for (var m = 0; m < HS.length; m++) t += HV[HS[m]][i] * p[m]; out.push(t >= 0 ? 1 : -1); }
+                    return { s: out, p: p };
+                }
+                function ad(c) { return c.charAt(0) === '-' ? '−' + c.slice(1) + ' (ters)' : c; }
+                function draw() {
+                    if (!W) W = hW(HS);
+                    var ti = HS.indexOf(st.t), s0 = hnoisy(HV[st.t], st.z, 100 * ti + st.sd), k = klasik(s0, st.sd), M = modern(s0);
+                    glyph($('mh-a'), s0); glyph($('mh-b'), k, { on: '#93c5fd' }); glyph($('mh-c'), M.s, { on: '#86efac' });
+                    var ck = hcls(k, HS), cm = hcls(M.s, HS), mk = hdot(k, HV[st.t]) / HN;
+                    $('mh-lb').innerHTML = 'klasik: <b>' + ad(ck) + '</b> ' + (ck === st.t ? '✓' : '✗');
+                    $('mh-lc').innerHTML = 'modern: <b>' + ad(cm) + '</b> ' + (cm === st.t ? '✓' : '✗');
+                    var svg = '', bw = 440 / HS.length;
+                    M.p.forEach(function (v, m) {
+                        var hgt = Math.max(1, v * 82);
+                        svg += '<rect x="' + (m * bw + 4) + '" y="' + (90 - hgt) + '" width="' + (bw - 8) + '" height="' + hgt + '" rx="3" fill="' + (HS[m] === st.t ? '#86efac' : '#64748b') + '"/>' +
+                            '<text x="' + (m * bw + bw / 2) + '" y="106" text-anchor="middle" font-size="12" font-family="monospace" fill="#cbd5e1">' + HS[m] + '</text>';
+                    });
+                    $('mh-p').innerHTML = svg;
+                    var ord = M.p.map(function (v, m) { return m; }).sort(function (a, b) { return M.p[b] - M.p[a] || a - b; }).slice(0, 3);
+                    $('mh-out').innerHTML = 'bellekte 14 harf (α = 0.14)<br>' +
+                        'klasik (W = Σ ξξᵀ / N, sırayla): <b>' + ad(ck) + '</b>, m = ' + fx(mk, 2) + ' ' + (ck === st.t ? '<span class="g">✓</span>' : '<span class="r">✗</span>') + '<br>' +
+                        'modern (tek adım): <b>' + ad(cm) + '</b> ' + (cm === st.t ? '<span class="g">✓</span>' : '<span class="r">✗</span>') + '<br>' +
+                        'en büyük ağırlıklar: ' + ord.map(function (m) { return HS[m] + ' ' + fx(M.p[m], 3); }).join(' · ') + '<br>' +
+                        '<span class="y">14 harf × 5 tohum, doğru dönen:</span><br>klasik 5 · 4 · 2 · 1 / 70, modern 70 · 70 · 66 · 24 / 70 <span class="m">(%10 · 20 · 30 · 40)</span>';
+                }
+                pickButtons($('mh-t'), function (v) { st.t = v; draw(); });
+                $('mh-z').querySelectorAll('button').forEach(function (b) {
+                    b.addEventListener('click', function (e) {
+                        stop(e); b.blur(); var v = b.getAttribute('data-v'), seed = v.charAt(0) === 's';
+                        $('mh-z').querySelectorAll('button').forEach(function (x) { if ((x.getAttribute('data-v').charAt(0) === 's') === seed) x.classList.toggle('on', x === b); });
+                        if (seed) st.sd = +v.slice(1); else st.z = +v; draw();
+                    });
+                });
+                onEnter($('mh-a'), draw);
+                if (isCur($('mh-a'))) draw();
+            })();
+
+            // ================= Slayt ART1: uyanıklık ve sıra =================
+            var ARTX = HS.map(function (k) { return H13H.harf[k].split('').map(Number); });
+            function aand(a, b) { var c = new Array(a.length); for (var i = 0; i < a.length; i++) c[i] = a[i] & b[i]; return c; }
+            function asum(a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return t; }
+            function aeq(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+            function artStep(S, idx) {   // tek girdi; olay kaydı döner
+                var x = ARTX[idx], nx = asum(x), T = S.T;
+                var sc = T.map(function (t) { return asum(aand(x, t)) / (1 + asum(t)); });
+                var cand = T.map(function (t, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a] || a - b; });
+                var tried = [], J = null, kind, lost = 0;
+                for (var q = 0; q < cand.length; q++) {
+                    var j = cand[q], ov = asum(aand(x, T[j]));
+                    if (10 * ov >= S.rho * nx) { J = j; break; }
+                    tried.push([j, sc[j], ov / nx]);
+                }
+                if (J === null) { T.push(x.slice()); J = T.length - 1; S.ch = true; kind = 'yeni'; }
+                else { var nw = aand(x, T[J]); lost = asum(T[J]) - asum(nw); if (lost) { T[J] = nw; S.ch = true; } kind = 'rez'; }
+                if (S.cat[idx] !== J) { S.cat[idx] = J; S.ch = true; }
+                return { idx: idx, kind: kind, J: J, sc: sc, tried: tried, lost: lost, ov: J !== null ? asum(aand(x, T[J])) / nx : 0 };
+            }
+            function artNew(rho, order) { return { rho: rho, order: order, T: [], cat: new Array(14).fill(null), ep: 1, pos: 0, ch: false, done: false, last: null }; }
+            function artAdvance(S) {
+                if (S.done) return null;
+                var ev = artStep(S, S.order[S.pos]); S.last = ev; S.pos++;
+                if (S.pos === S.order.length) { if (!S.ch) S.done = true; else if (S.ep >= 30) S.done = true; else { S.ep++; S.pos = 0; S.ch = false; } }
+                return ev;
+            }
+            function artRun(rho, order) { var S = artNew(rho, order); while (!S.done) artAdvance(S); return S; }
+            var ARTORD = { sira: HS.map(function (k, i) { return i; }) };
+            ARTORD.ters = ARTORD.sira.slice().reverse();
+            [1, 2, 3].forEach(function (sd) { ARTORD['k' + sd] = hperm(14, mulberry32(sd)); });
+            (function () {
+                if (!$('ar-in')) return;
+                var st = { o: 'sira', rho: 7 }, S;
+                function gl(v, px) { var c = document.createElement('canvas'); c.width = c.height = 40; c.className = 'glyph'; c.style.width = c.style.height = px + 'px'; glyph(c, v, { on: '#f9a8d4', off: '#0b1020' }); return c; }
+                function reset() { S = artNew(st.rho, ARTORD[st.o]); draw(); }
+                function grup(j) { return S.order.filter(function (i) { return S.cat[i] === j; }).map(function (i) { return HS[i]; }).join(''); }
+                function draw() {
+                    $('ar-rv').textContent = fx(st.rho / 10, 1);
+                    var box = $('ar-in'); box.innerHTML = '';
+                    S.order.forEach(function (i, q) {
+                        var d = document.createElement('div'); d.className = 'acat ainp' + (S.last && S.last.idx === i && !S.done ? ' cur' : '') + (q < S.pos && !(S.last && S.last.idx === i) ? ' done' : '');
+                        d.appendChild(gl(ARTX[i], 34)); var p = document.createElement('div'); p.className = 'gcap'; p.innerHTML = '<b>' + HS[i] + '</b>'; d.appendChild(p); box.appendChild(d);
+                    });
+                    var cb = $('ar-cat'); cb.innerHTML = '';
+                    S.T.forEach(function (t, j) {
+                        var d = document.createElement('div'); d.className = 'acat' + (S.last && S.last.J === j ? (S.last.kind === 'yeni' ? ' new' : ' hit') : '');
+                        d.appendChild(gl(t, 44)); var p = document.createElement('div'); p.className = 'gcap'; p.innerHTML = 'k' + (j + 1) + '<br><b>' + (grup(j) || '–') + '</b>'; d.appendChild(p); cb.appendChild(d);
+                    });
+                    var h = 'tur <b>' + S.ep + '</b> · girdi ' + S.pos + '/14 · kategori <b>' + S.T.length + '</b><br>';
+                    var e = S.last;
+                    if (e) {
+                        var x = HS[e.idx];
+                        h += 'girdi <b>' + x + '</b>: ';
+                        if (e.tried.length) h += e.tried.map(function (t) { return 'k' + (t[0] + 1) + ' (T = ' + fx(t[1], 2) + ', uyum ' + fx(t[2], 2) + ' &lt; ρ) <span class="r">sıfırla</span>'; }).join(' → ') + ' → ';
+                        h += e.kind === 'yeni' ? '<span class="y">yeni kategori k' + (e.J + 1) + '</span>' :
+                            'k' + (e.J + 1) + ' (T = ' + fx(e.sc[e.J], 2) + ') <span class="g">rezonans</span>' + (e.lost ? ', ' + e.lost + ' bit silindi' : ', prototip aynı');
+                        h += '<br>';
+                    }
+                    if (S.done) h += '<span class="g">durdu: son turda hiçbir prototip ve atama değişmedi</span><br>';
+                    var row = '<tr><td>kategori</td>';
+                    for (var r = 1; r <= 9; r++) { var R = artRun(r, ARTORD[st.o]); row += '<td' + (r === st.rho ? ' style="color:#fde047;font-weight:800;"' : '') + '>' + R.T.length + '</td>'; }
+                    h += '<table class="dtab artt" style="font-size:0.9em;margin:6px 0 0;"><tr><th>ρ</th><th>0.1</th><th>0.2</th><th>0.3</th><th>0.4</th><th>0.5</th><th>0.6</th><th>0.7</th><th>0.8</th><th>0.9</th></tr>' + row + '</tr></table>' +
+                        '<span class="m">bu sırayla, her ρ için sona kadar</span>';
+                    $('ar-out').innerHTML = h;
+                }
+                function run(v) {
+                    if (v === 'r') { reset(); return; }
+                    if (v === '1') artAdvance(S);
+                    else if (v === 't') { var e0 = S.ep; while (!S.done && S.ep === e0) artAdvance(S); }
+                    else while (!S.done) artAdvance(S);
+                    draw();
+                }
+                pickButtons($('ar-o'), function (v) { st.o = v; reset(); });
+                $('ar-r').addEventListener('input', function () { st.rho = +$('ar-r').value; reset(); });
+                $('ar-run').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function (e) { stop(e); b.blur(); run(b.getAttribute('data-v')); }); });
+                reset();
+            })();
+            // Kaydırıcılar: sunum kumandası (PageDown/PageUp) slaytı değiştirsin; bırakınca odak Reveal'e dönsün
+            document.querySelectorAll('.reveal input[type=range]').forEach(function (r) {
+                r.addEventListener('keydown', function (e) {
+                    if (e.key === 'PageDown' || e.key === 'PageUp') {
+                        e.preventDefault(); r.blur();
+                        if (typeof Reveal !== 'undefined') { if (e.key === 'PageDown') Reveal.next(); else Reveal.prev(); }
+                    }
+                });
+                r.addEventListener('change', function () { r.blur(); });
+            });
+
+            // Mini quiz
+            document.querySelectorAll('.quiz').forEach(function (q) {
+                var fb = q.querySelector('.quiz-fb');
+                q.querySelectorAll('.quiz-opt').forEach(function (opt) {
+                    opt.addEventListener('click', function (e) {
+                        stop(e);
+                        if (q.classList.contains('answered')) return;
+                        q.classList.add('answered');
+                        q.querySelectorAll('.quiz-opt').forEach(function (o) { if (o.dataset.correct === '1') o.classList.add('correct'); });
+                        if (opt.dataset.correct === '1') { fb.textContent = '✅ ' + (q.dataset.ok || 'Doğru!'); fb.style.color = '#86efac'; }
+                        else { opt.classList.add('wrong'); fb.textContent = '❌ ' + (q.dataset.no || 'Doğru cevap yeşil.'); fb.style.color = '#fca5a5'; }
+                    });
+                });
+            });
+        })();
     </script>
 </body>
 </html>
