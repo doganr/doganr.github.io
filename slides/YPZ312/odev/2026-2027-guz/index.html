@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Sinir Ağları Ödev — ÇKA Challenge: Gizli Test, Kaggle, Makro-F₁</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/slides-common.css">
+    <style>
+        .math-box { background: rgba(147, 197, 253, 0.06); border: 1px solid rgba(147, 197, 253, 0.22);
+            border-radius: 16px; padding: 12px 22px; margin: 0 auto; font-size: 0.6em; }
+        .katex { color: #e8eefc; }
+        .math-box .katex-display { margin: 0.2em 0; }
+        .dtab { border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 0.5em; }
+        .dtab th, .dtab td { border: 1px solid rgba(255,255,255,0.12); padding: 5px 14px; color: #e2e8f0; text-align: left; }
+        .dtab th { color: #93c5fd; background: rgba(96,165,250,0.08); }
+        .reveal pre code .hljs-comment { color: #a8b3c7; font-style: normal; }
+        .wk { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: #0b1020;
+            background: #93c5fd; border-radius: 6px; padding: 0 6px; font-weight: 800; }
+        .cards-tight .concept-card { padding: 12px 16px; }
+        .cards-tight .concept-card h4 { font-size: 0.66em; margin-bottom: 3px; }
+        .cards-tight .concept-card p { font-size: 0.54em; line-height: 1.45; }
+        .cards-mini .concept-card { padding: 10px 14px; }
+        .cards-mini .concept-card h4 { font-size: 0.6em; margin-bottom: 2px; }
+        .cards-mini .concept-card p { font-size: 0.48em; line-height: 1.45; }
+        .adim { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+            font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.85em; color: #0b1020; background: #93c5fd;
+            margin-right: 6px; vertical-align: middle; }
+        .bant { font-family: 'JetBrains Mono', monospace; font-size: 0.5em; color: #e2e8f0; display: inline-block;
+            background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px; padding: 8px 18px; }
+        .bant b { color: #fde047; }
+        .agirlik { display: flex; width: 760px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.5em; font-weight: 800; color: #0b1020; }
+        .agirlik div { padding: 10px 0; text-align: center; }
+        .svg-wrap svg { width: 100%; height: auto; display: block; }
+        .reveal .concept-card p { margin: 6px 0 0; }
+        /* Kaggle rehberi: sekme çubuğu ve ekrandaki düğme adları */
+        .ktabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 auto 14px; }
+        .ktabs span { font-family: 'JetBrains Mono', monospace; font-size: 0.4em; padding: 3px 10px; border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35); color: #94a3b8; }
+        .ktabs span.on { color: #0b1020; background: #7dd3fc; border-color: #7dd3fc; font-weight: 800; }
+        .kbtn { font-family: 'JetBrains Mono', monospace; font-size: 0.92em; background: #1e293b; border: 1px solid #475569;
+            border-radius: 6px; padding: 0 6px; color: #e2e8f0; white-space: nowrap; }
+        .kt { border-collapse: collapse; margin: 0 auto; font-size: 0.5em; max-width: 1100px; }
+        .kt th, .kt td { border: 1px solid rgba(255, 255, 255, 0.12); padding: 6px 12px; color: #e2e8f0; text-align: left; vertical-align: top; }
+        .kt th { color: #93c5fd; background: rgba(96, 165, 250, 0.08); font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+
+<body>
+
+    <div class="reveal">
+        <img src="../../images/logo.png" class="watermark" alt="Logo">
+        <div class="slides">
+
+            <!-- 1. KAPAK -->
+            <section data-background-gradient="radial-gradient(circle at 50% 38%, #0b1327 0%, #020617 72%)">
+                <div class="glow-sphere" style="width: 620px; height: 620px; top: -12%; left: -12%; background: #1e3a8a;"></div>
+                <div class="glow-sphere" style="width: 520px; height: 520px; bottom: -12%; right: -12%; background: #854d0e; animation-delay: -5s;"></div>
+                <div class="oop-field">
+                    <span class="oop-tok" style="top:15%;left:9%;">makro-F₁</span>
+                    <span class="oop-tok" style="top:70%;left:12%;animation-delay:-3s;">train.csv</span>
+                    <span class="oop-tok" style="top:27%;right:10%;animation-delay:-6s;">gizli test</span>
+                    <span class="oop-tok" style="top:64%;right:12%;animation-delay:-2s;">nn.Sequential</span>
+                    <span class="oop-tok" style="top:13%;right:31%;animation-delay:-8s;">f01 … f30</span>
+                    <span class="oop-tok" style="bottom:13%;left:33%;animation-delay:-5s;">20.12.2026</span>
+                    <span class="oop-tok" style="top:45%;left:5%;animation-delay:-7s;">Kaggle</span>
+                    <span class="oop-tok" style="bottom:17%;right:30%;animation-delay:-4s;">erken durdurma</span>
+                </div>
+                <div class="flex flex-col items-center" style="position:relative;z-index:5;">
+                    <span class="week-number text-base mb-5">Yapay Sinir Ağları · Ödev</span>
+                    <div class="cover-icon mb-6"><i data-lucide="award" style="width:54px;height:54px;"></i></div>
+                    <h1 class="mb-4 leading-tight font-black tracking-tighter text-white">ÇKA <span
+                            class="grad-text">Challenge</span></h1>
+                    <p class="text-slate-400 font-light tracking-[0.3em] uppercase text-sm">Gizli Test · Kaggle · Makro-F₁ ·
+                        Bireysel ya da Takım</p>
+                    <div class="code-tagline mt-6"><span class="blink">▌</span><span><span style="color:#66d9ef;">skor</span> =
+                        <span style="color:#a6e22e;">makro_F1</span>(<span style="color:#f92672;">gizli_test</span>, <span
+                            style="color:#fde047;">ağın_tahmini</span>) &nbsp;<span style="color:#475569;"># sıralamayı bu belirler</span></span></div>
+                </div>
+            </section>
+
+
+            <!-- 2. BU ÖDEV -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="route" style="width:14px;height:14px;"></i> Bu Ödev</span>
+                <h2 class="text-3xl font-black mb-2 uppercase tracking-tighter text-white">Bir Ağ Eğit, <span
+                        class="code-note">Gizli Testte Ölç</span></h2>
+                <p class="code-note mb-4" style="font-size:0.48em;">H6'da ÇKA kurdunuz, H7'de geri yayılımla eğittiniz, H8'de genellemeyi
+                    ölçtünüz. Şimdi hepsini bir yarışmada, hiç görmediğiniz bir test kümesine karşı birlikte kullanacaksınız.</p>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight" style="max-width:1040px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4>🎯 Görev</h4>
+                        <p>30 sayısal öznitelikten (f01 … f30) her satırın <b>6 sınıftan</b> hangisine ait olduğunu tahmin et.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.45);"><h4>📦 Veri</h4>
+                        <p><b>18.000</b> etiketli eğitim satırı ve etiketleri bizde kalan <b>6.000</b> test satırı. Veri yalnız bu ders için
+                            üretildi.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4>🏆 Skor</h4>
+                        <p><b>Makro-F₁</b>, test kümesinin gizli bölümünde. Sıralamayı ve skor puanını bu belirler.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.45);"><h4>📤 Teslim</h4>
+                        <p>Kaggle'a tahmin dosyası (<code>submission.csv</code>), LMS'e <b>kod + kısa rapor</b>, sonra <b>sözlü
+                            savunma</b>. Bireysel ya da en çok 3 kişilik takım.</p></div>
+                </div>
+                <div class="mt-5 fragment fade-in"><span class="bant">⏰ Son teslim: <b>20 Aralık 2026 Pazar, 23:59 (TSİ)</b> ·
+                        Kaggle sonuçları: 21 Aralık</span></div>
+            </section>
+
+
+            <!-- 3. NEDEN GİZLİ TEST -->
+            <section data-background-color="#020617">
+                <span class="chip mb-3"><i data-lucide="history" style="width:14px;height:14px;"></i> Hatırla · Hafta 8</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Neden <span
+                        class="code-note">Gizli Test?</span></h2>
+                <div class="flex items-stretch justify-center gap-3 text-left" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(147,197,253,0.5);"><h4>📚 Eğitim</h4>
+                        <p><code>train.csv</code>: ağırlıkları bununla öğrenirsin. Burada hatasız olmak tek başına bir şey kanıtlamaz
+                            (H8: eğitimde %99, testte %79).</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(251,191,36,0.5);"><h4>🧪 Doğrulama</h4>
+                        <p>Mimariyi, η'yı, epoch sayısını bununla seçersin. Bunu <b>sen</b> ayırırsın: <code>train.csv</code>'nin bir
+                            parçası.</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(244,114,182,0.5);"><h4>🔒 Test</h4>
+                        <p><code>test.csv</code>: etiketleri bizde. Ağın hiç görmediği veride gerçek başarımı, en sonda ve bir kez
+                            ölçer.</p></div>
+                </div>
+                <p class="code-note mt-6 fragment fade-in" style="font-size:0.5em;">Kaggle testi ikiye böler: <b>açık %30</b> (yarışma
+                    boyunca görünür) ve <b>gizli %70</b> (sıralamayı belirler, son teslim tarihinden sonra açılır).</p>
+            </section>
+
+
+            <!-- 4. VERİ SETİ -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="table" style="width:14px;height:14px;"></i> Veri</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Bu Veri <span
+                        class="code-note">Hiçbir Yerde Yok</span></h2>
+                <div class="flex gap-6 items-start justify-center text-left" style="max-width:1100px;margin:0 auto;">
+                    <div style="flex:1;" class="cards-tight">
+                        <div class="concept-card mb-3" style="border-color:rgba(196,181,253,0.45);"><p style="margin:0;">Bu ders için üretilmiş
+                                <b>sentetik</b> bir veri seti: internette, Kaggle'da ya da bir makalede karşılığı yok. Öznitelikler hazır bir
+                                özellik haritası gibi: anlamları gizli, adları <code>f01 … f30</code>. Öznitelik çıkarma yok;
+                                sınıflandırıcı senin ÇKA'n.</p></div>
+                        <table class="dtab" style="margin:0;font-size:0.46em;white-space:nowrap;">
+                            <tr><th>dosya</th><th>satır</th><th>sütunlar</th></tr>
+                            <tr><td>train.csv</td><td>18.000</td><td>id, f01 … f30, sinif</td></tr>
+                            <tr><td>test.csv</td><td>6.000</td><td>id, f01 … f30</td></tr>
+                            <tr><td>sample_submission.csv</td><td>6.000</td><td>id, sinif</td></tr>
+                        </table>
+                    </div>
+                    <div style="width:440px;flex:0 0 auto;">
+                    <div class="svg-wrap fragment fade-up">
+                        <svg viewBox="0 0 470 268" xmlns="http://www.w3.org/2000/svg" role="img"
+                            aria-label="Eğitim verisinde sınıf başına satır sayısı: 0: 4808, 1: 3740, 2: 3068, 3: 2538, 4: 2195, 5: 1651">
+                            <text x="10" y="16" font-size="13" fill="#94a3b8" font-family="JetBrains Mono, monospace">train.csv · sınıf başına satır</text>
+                            <line x1="30" y1="230" x2="460" y2="230" stroke="#475569" stroke-width="1.5" />
+                            <g font-family="JetBrains Mono, monospace" font-weight="800" text-anchor="middle">
+                                <rect x="40" y="50" width="52" height="180" rx="6" fill="#93c5fd" opacity="0.85" /><text x="66" y="42" font-size="13" fill="#e2e8f0">4808</text><text x="66" y="250" font-size="14" fill="#93c5fd">0</text>
+                                <rect x="110" y="90" width="52" height="140" rx="6" fill="#93c5fd" opacity="0.75" /><text x="136" y="82" font-size="13" fill="#e2e8f0">3740</text><text x="136" y="250" font-size="14" fill="#93c5fd">1</text>
+                                <rect x="180" y="115.1" width="52" height="114.9" rx="6" fill="#93c5fd" opacity="0.65" /><text x="206" y="107" font-size="13" fill="#e2e8f0">3068</text><text x="206" y="250" font-size="14" fill="#93c5fd">2</text>
+                                <rect x="250" y="135" width="52" height="95" rx="6" fill="#c4b5fd" opacity="0.7" /><text x="276" y="127" font-size="13" fill="#e2e8f0">2538</text><text x="276" y="250" font-size="14" fill="#c4b5fd">3</text>
+                                <rect x="320" y="147.8" width="52" height="82.2" rx="6" fill="#f9a8d4" opacity="0.75" /><text x="346" y="140" font-size="13" fill="#e2e8f0">2195</text><text x="346" y="250" font-size="14" fill="#f9a8d4">4</text>
+                                <rect x="390" y="168.2" width="52" height="61.8" rx="6" fill="#f472b6" opacity="0.9" /><text x="416" y="160" font-size="13" fill="#e2e8f0">1651</text><text x="416" y="250" font-size="14" fill="#f472b6">5</text>
+                            </g>
+                            <text x="245" y="266" font-size="12" fill="#64748b" text-anchor="middle" font-family="JetBrains Mono, monospace">sinif · dengesiz: en büyüğü en küçüğün ~2.9 katı</text>
+                        </svg>
+                    </div>
+                        <p class="code-note mt-3 fragment fade-in" style="font-size:0.44em;">⚠️ Sütunların ölçekleri çok farklı: kimi 0.05
+                            civarında oynar, kimi yüzlerce. Ölçeklemeden eğitmeye kalkan ağ hiç öğrenemeyebilir (H8).</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 5. DOSYA BİÇİMİ -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> Biçim</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Ne Alırsın, <span
+                        class="code-note">Ne Verirsin?</span></h2>
+                <div class="grid grid-cols-2 gap-5 text-left" style="max-width:1100px;margin:0 auto;">
+                    <div>
+                        <p class="code-note mb-1" style="font-size:0.46em;">📥 <b>train.csv</b> (ilk iki satır, kısaltılmış)</p>
+                        <pre style="margin:0;"><code class="language-plaintext" data-trim style="font-size:0.78em;">id,f01,f02,f03, … ,f29,f30,sinif
+921039,-7.4891,0.1977,0.00450, … ,-6.3407,-14.048,3
+311072,-8.3890,-0.0172,-0.01383, … ,-6.1772,-12.212,4</code></pre>
+                        <p class="code-note mt-3 mb-1" style="font-size:0.46em;">📥 <b>test.csv</b>: aynı sütunlar, <b>sinif yok</b>.</p>
+                    </div>
+                    <div class="fragment fade-up">
+                        <p class="code-note mb-1" style="font-size:0.46em;">📤 <b>submission.csv</b> (Kaggle'a bunu yüklersin)</p>
+                        <pre style="margin:0;"><code class="language-plaintext" data-trim style="font-size:0.78em;">id,sinif
+717261,0
+116522,0
+…            # 6.000 satır + başlık</code></pre>
+                        <p class="code-note mt-3" style="font-size:0.46em;"><code>sample_submission.csv</code> bu biçimde, her satırda
+                            <b>0</b> (çoğunluk sınıfı) ile gelir: biçimi denemek için doğrudan yükleyebilirsin (günlük 5 hakkından birini kullanır).</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini mt-5" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up"><h4>🔤 Başlık</h4><p>Tam olarak <code>id,sinif</code>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🆔 Satırlar</h4><p>test.csv'deki her id <b>tam bir kez</b>; sıra
+                            önemli değil.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔢 Sınıf</h4><p><code>0 … 5</code> arası tam sayı; olasılık değil.</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 6. ÖLÇÜT: MAKRO-F1 -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="scale" style="width:14px;height:14px;"></i> Ölçüt</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Makro-F₁: <span
+                        class="code-note">Her Sınıf Eşit Sayılır</span></h2>
+                <div class="math-box mb-2" style="max-width:860px;">\[ F_{1,k} = \frac{2\,P_k\,R_k}{P_k + R_k}
+                    \qquad\qquad \text{makro-}F_1 = \frac{1}{6}\sum_{k=0}^{5} F_{1,k} \]</div>
+                <p class="code-note mb-4" style="font-size:0.46em;">H8 (Slayt 24 ve 31) ile aynı F₁, her sınıf için ayrı: <b>P<sub>k</sub></b>
+                    (kesinlik): “k” dediklerinin ne kadarı gerçekten k? <b>R<sub>k</sub></b> (duyarlılık): gerçek k'lerin ne kadarını
+                    yakaladın?</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(251,191,36,0.5);"><h4>🤡 “Hepsine 0 de”</h4>
+                        <p>Doğruluk 0.27 olur, makro-F₁ yalnız <b>0.07</b>: beş sınıfın F₁'i sıfır. Doğruluk yanıltır (H8, Slayt 26).</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.5);"><h4>⚖️ Küçük sınıf da sayılır</h4>
+                        <p>Eğitimde 1.651 satırı olan sınıf 5, 4.808 satırlı sınıf 0 kadar ağır basar: küçük sınıfı ihmal eden kaybeder.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>🧮 Kendin ölç</h4>
+                        <p>Doğrulama setinde formülü kendin yaz ya da<br><code>f1_score(d, tahmin, average="macro")</code>.</p></div>
+                </div>
+            </section>
+
+
+            <!-- 7. KAGGLE AKIŞI -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="list-ordered" style="width:14px;height:14px;"></i> Kaggle</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Yarışma <span
+                        class="code-note">Nasıl İşler?</span></h2>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">1</span>Katıl</h4>
+                        <p>Bu sınıfa özel <b>davet bağlantısıyla</b> katıl: bağlantı Kaggle Rehberi'nde, Slayt 16. Hesabın yoksa ücretsiz aç.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">2</span>Takım kur</h4>
+                        <p>Bireysel ya da en çok 3 kişilik takım (Kaggle 10'a izin verse de). Takım adını raporuna da yaz.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">3</span>Teslim et</h4>
+                        <p><code>submission.csv</code> yükle; takım başına günde en çok 5 teslim.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4><span class="adim">4</span>Açık
+                            tablo</h4>
+                        <p>Testin %30'u (1.800 satır): her teslimden sonra anında skor ve geçici sıra.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(251,191,36,0.45);"><h4><span class="adim">5</span>Final
+                            seçimi</h4>
+                        <p>Son teslim tarihinden önce, değerlendirilmesini istediğin en çok 2 teslimi işaretle.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.45);"><h4><span class="adim">6</span>Gizli
+                            tablo</h4>
+                        <p>Kalan %70 (4.200 satır): sıralama ve skor puanı buradan. Son teslim tarihinden sonra açılır.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🧭 Hesap açmaktan final seçimine, ekran ekran anlatım:
+                    <b>Kaggle Rehberi, Slayt 16–21</b>.</p>
+            </section>
+
+
+            <!-- 8. AÇIK TABLO TUZAĞI -->
+            <section>
+                <span class="chip mb-2" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="triangle-alert" style="width:14px;height:14px;"></i> Tuzak</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Açık Tabloya <span
+                        class="code-note">Göre Ayar Yapma</span></h2>
+                <p class="code-note mb-4" style="font-size:0.48em;max-width:1000px;margin-left:auto;margin-right:auto;">Açık tablo yalnız
+                    1.800 satır: aynı model, satırlar biraz değişse ±0.01 oynar. Her teslimde açık skora bakıp ayar yapmak, H8'deki
+                    “teste bakarak model seçme” tuzağının ta kendisi: açıkta yükselir, gizlide düşersin.</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>✅ Doğrulamaya güven</h4>
+                        <p><code>train.csv</code>'den sınıf oranlarını koruyarak bir doğrulama seti (ya da k-kat, H8 Slayt 22) ayır;
+                            kararlarını onunla ver.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(251,191,36,0.5);"><h4>🎢 Sarsıntı normal</h4>
+                        <p>Gizli tablo açılınca sıralar değişir. Açık ve doğrulama skorun birbirine yakınsa modelin sağlamdır.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.5);"><h4>🎯 Akıllı final</h4>
+                        <p>Biri doğrulamada en iyi, biri en sade ve kararlı model: iki farklı teslimi işaretle.</p></div>
+                </div>
+            </section>
+
+
+            <!-- 9. KURALLAR -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="ban" style="width:14px;height:14px;"></i> Kurallar</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Serbest Olan, <span
+                        class="code-note">Yasak Olan</span></h2>
+                <div class="grid grid-cols-2 gap-4 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(52,211,153,0.5);"><h4>✅ Serbest</h4>
+                        <p>• PyTorch ile <b>kendi kurduğun yapay sinir ağı</b>: katman, nöron, aktivasyon, kayıp, optimizer senin
+                            seçimin.</p>
+                        <p>• Birden çok ağ eğitip tahminlerini birleştirmek (topluluk).</p>
+                        <p>• Veriyi okumak, bölmek, ölçeklemek ve başarımı ölçmek için pandas, NumPy ve sklearn'in yalnız yardımcıları
+                                (StandardScaler, StratifiedKFold, f1_score).</p>
+                        <p>• Yapay zekâ araçları, yardımcı olarak ve raporda beyan ederek (Slayt 14).</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.5);"><h4>⛔ Yasak</h4>
+                        <p>• Hazır sınıflandırıcılar: sklearn (RandomForest, SVM, LogisticRegression, MLPClassifier …), XGBoost,
+                            LightGBM; PyTorch dışı ağ kütüphaneleri (Keras/TensorFlow).</p>
+                        <p>• Dış veri, önceden eğitilmiş hazır modeller ve AutoML araçları.</p>
+                        <p>• test.csv'yi eğitimde kullanmak: yalnız tahmin için; ölçek ve diğer istatistikler
+                                train.csv'den.</p>
+                        <p>• Takımlar arasında kod ya da tahmin paylaşmak (Kaggle forumunda herkese açık paylaşım dahil); birden fazla Kaggle hesabı.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.48em;">📎 <b>Kod + kısa rapor zorunlu:</b> kodun
+                    çalıştırıldığında final teslimindeki skoru aynen ya da çok yakın üretmeli (<code>torch.manual_seed</code> sabit; Slayt 12).</p>
+            </section>
+
+
+            <!-- 10. BAŞLANGIÇ KODU -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="code-2" style="width:14px;height:14px;"></i> Başlangıç Kodu · PyTorch</span>
+                <h2 class="text-2xl font-black mb-2 uppercase tracking-tighter text-white">Başlangıç Kodu <span
+                        class="code-note">Ne Yapıyor?</span></h2>
+                <p class="code-note mb-3" style="font-size:0.44em;">Hazır not defterini indir, Kaggle'da aç, <b>Run All</b>: altı adımda ilk
+                    teslim dosyan hazır. Doğrulama yok, tek gizli katman: geliştirmek senin işin (Slayt 11).</p>
+                <div class="grid grid-cols-3 gap-3 text-left cards-mini" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4><span class="adim">1</span>Veriyi oku</h4>
+                        <p><code>pd.read_csv("train.csv")</code><br>18.000 eğitim, 6.000 test satırı.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4><span class="adim">2</span>Tensöre çevir</h4>
+                        <p><code>X</code>: 30 öznitelik (f01 … f30)<br><code>d</code>: hedef sınıf (0 … 5)</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.5);"><h4><span class="adim">3</span>Ölçekle</h4>
+                        <p><code>X = (X - mu) / sd</code><br>μ ve σ <b>yalnız eğitimden</b>; aynısı teste.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.5);"><h4><span class="adim">4</span>Ağı kur</h4>
+                        <p><code>30 → 64 → ReLU → 6</code><br>Tek gizli katman; kayıp: çapraz entropi.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.5);"><h4><span class="adim">5</span>Eğit</h4>
+                        <p><code>zero_grad → kayıp → backward → step</code><br>300 epoch · SGD (η = 0.1, momentum 0.9)</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4><span class="adim">6</span>Tahmin et, yaz</h4>
+                        <p><code>argmax → submission.csv</code><br>Her test satırına en yüksek skorlu sınıf.</p></div>
+                </div>
+                <div class="mt-4 fragment fade-in"><span class="bant" style="font-size:0.44em;">📓 Satır satır açıklamalı:
+                        <a href="baslangic_kodu.ipynb" download style="color:#7dd3fc;text-decoration:underline;">baslangic_kodu.ipynb</a> ·
+                        Kaggle'da açmak: Slayt 18 · Açık tabloda <b>≈ 0.78</b></span></div>
+            </section>
+
+
+            <!-- 11. GELİŞTİRME FİKİRLERİ -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.4);color:#6ee7b7;">
+                    <i data-lucide="rocket" style="width:14px;height:14px;"></i> Geliştir</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Skoru Nasıl <span
+                        class="code-note">Artırırsın?</span></h2>
+                <div class="grid grid-cols-4 gap-3 text-left cards-mini" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>🧪 Doğrulama <span class="wk">H8</span></h4>
+                        <p>train.csv'nin %15–20'sini sınıf oranlarını koruyarak ayır; her kararı orada makro-F₁ ile ver.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.5);"><h4>🛑 Frenler <span class="wk">H8</span></h4>
+                        <p>Ezberi frenle: <b>erken durdurma</b>, <b>L2</b> (<code>weight_decay</code>) ve <b>dropout</b> (<code>nn.Dropout</code>; ölçerken <code>eval()</code>).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🧱 Kapasite <span class="wk">H6</span></h4>
+                        <p>Daha geniş ya da daha derin bir ÇKA dene; frensiz büyük ağ ezberler.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📈 Eğrileri çiz <span class="wk">H8</span></h4>
+                        <p>Her epoch eğitim ve doğrulama kaybını kaydet: açık büyüyorsa fren zamanı.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🎲 Mini-yığın <span class="wk">H7</span></h4>
+                        <p>Toplu GD yerine küçük yığınlar; η'yı doğrulamada seç.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>⚖️ Dengesizlik <span class="wk">H8</span></h4>
+                        <p>Kayıpta küçük sınıflara daha çok ağırlık ver (<code>weight=…</code>); makro-F₁'e etkisini ölç.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🤝 Topluluk</h4>
+                        <p>Farklı tohumlarla birkaç ağ eğit, olasılıklarını ortala: tek ağdan genellikle daha kararlı.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>📏 Ölçek <span class="wk">H8</span></h4>
+                        <p><code>mu, sd</code> yalnız eğitim parçasından; doğrulamaya ve teste aynısını uygula.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.48em;color:#7dd3fc;">İpucu: her seferinde tek bir şeyi değiştir,
+                    doğrulama makro-F₁'ini ve ne denediğini not et; raporun hazır olur.</p>
+            </section>
+
+
+            <!-- 12. RAPOR VE KOD -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="pen-line" style="width:14px;height:14px;"></i> Rapor · Kod</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Kod + <span
+                        class="code-note">Kısa Rapor</span></h2>
+                <div class="grid grid-cols-2 gap-4 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.45);"><h4>📄 Rapor (PDF, en çok 4 sayfa)</h4>
+                        <p>1 · Kaggle takım adı; üyelerin adı, numarası, Kaggle kullanıcı adı; kim ne yaptı<br>2 · Veriyi tanıma: sınıf
+                            dağılımı, ölçekler<br>3 · Ön işleme ve doğrulama stratejisi<br>4 · Mimari ve eğitim: katmanlar, aktivasyon, kayıp,
+                            optimizer, η, yığın, epoch, fren<br>5 · Sonuçlar: doğrulama makro-F₁, karışıklık matrisi, açık skor<br>6 · Ne denedin,
+                            ne işe yaramadı? En az 3 denemelik tablo: ayar, doğrulama skoru, Kaggle skoru<br>7 · Yapay zekâ beyanı: hangi araç, hangi kısım, ne için</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4>💻 Kod (.py ya da .ipynb)</h4>
+                        <p>• Tek komutla baştan sona çalışmalı: veriyi okur, eğitir, <code>submission.csv</code> yazar.</p>
+                        <p>• Tohum sabit (<code>torch.manual_seed</code>): kodun, final teslimlerinin skorunu aynen ya da çok yakın
+                                (makro-F₁ farkı en çok 0.01) üretmeli; üretmezse Kaggle puanı yok. İki final seçtiysen hangisinin hangi ayardan
+                                çıktığını raporda yaz.</p>
+                        <p>• Sözlü savunmada kodunu canlı çalıştıracaksın: eğitim uzun sürüyorsa tek modelli hızlı bir ayar hazırla.</p>
+                        <p>• Teslim: üniversitenin LMS'i, takım başına tek .zip (kod + rapor PDF). Son tarih Kaggle ile aynı:
+                            <b>20 Aralık, 23:59</b>.</p></div>
+                </div>
+            </section>
+
+
+            <!-- 13. NOTLANDIRMA -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="graduation-cap" style="width:14px;height:14px;"></i> Notlandırma</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Ödev Notun <span
+                        class="code-note">Nasıl Hesaplanır?</span></h2>
+                <p class="code-note mb-2" style="font-size:0.46em;">Dönem sonu genel not</p>
+                <div class="agirlik mb-5">
+                    <div style="width:25%;background:#93c5fd;">Vize %25</div>
+                    <div style="width:25%;background:#fde047;">Ödev %25</div>
+                    <div style="width:50%;background:#c4b5fd;">Final %50</div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1080px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.5);"><h4>🏆 Kaggle skoru · 40 puan</h4>
+                        <p>Takım puanı, gizli tablodaki makro-F₁: başlangıç kodu (0.784) <b>10</b>, sınıfın en iyisi <b>40</b>, arası
+                            doğrusal. Altında kalan geçerli teslim 5–10; teslim yoksa 0.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.5);"><h4>📄 Rapor + kod · 10 puan</h4>
+                        <p>Takım puanı. En az 3 denemelik tablo, yapay zekâ beyanı, baştan sona çalışan kod.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>🎤 Sözlü savunma · 50 puan</h4>
+                        <p>Bireysel. Kendi kodun, kavram ve canlı değişiklik: üç soru, her biri 0–3 puan; toplam 9 puan 50'ye orantılanır (Slayt 14).</p></div>
+                </div>
+                <div class="mt-3 fragment fade-in" style="max-width:1000px;margin-left:auto;margin-right:auto;"><span class="bant"
+                        style="font-size:0.44em;display:block;line-height:1.6;">⚖️ <b>Kod final skorunu üretmiyorsa</b> Kaggle puanı verilmez;
+                        “sınıfın en iyisi” kurallara uygun teslimlerden seçilir.<br><b>Eşik kuralı:</b> sözlüde hem “kendi kodun” hem
+                        “canlı değişiklik” sorusundan 0 alanın Kaggle ve rapor + kod puanları yarıya iner.</span></div>
+            </section>
+
+
+            <!-- 14. YAPAY ZEKÂ VE SÖZLÜ SAVUNMA -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="brain-circuit" style="width:14px;height:14px;"></i> Yapay Zekâ · Sözlü Savunma</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Yapay Zekâ Serbest, <span
+                        class="code-note">Anlamak Şart</span></h2>
+                <div class="flex gap-4 items-stretch justify-center text-left cards-tight" style="max-width:1120px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="flex:0 0 36%;border-color:rgba(196,181,253,0.5);"><h4>🤖 Yapay zekâ</h4>
+                        <p>• ChatGPT, Copilot, Claude …: <b>yardımcı olarak serbest</b>.</p>
+                        <p>• Raporda <b>beyan zorunlu</b>: hangi araç, hangi kısım, ne için? Beyan puan kaybettirmez.</p>
+                        <p>• Kodu kim yazmış olursa olsun, sözlüde <b>her satırını açıklayabilmelisin</b>.</p></div>
+                    <div style="flex:1;" class="flex flex-col gap-3">
+                        <div class="concept-card fragment fade-up" style="border-color:rgba(147,197,253,0.5);"><h4><span class="adim">1</span>Kendi
+                                kodun</h4>
+                            <p>Kodundan rastgele bir bölüm: ne yapıyor, neden böyle yazdın?</p></div>
+                        <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.5);"><h4><span class="adim">2</span>Kavram</h4>
+                            <p>H5–H8 ve bu slaytlardan rastgele bir soru.</p></div>
+                        <div class="concept-card fragment fade-up" style="border-color:rgba(244,114,182,0.5);"><h4><span class="adim">3</span>Canlı
+                                değişiklik</h4>
+                            <p>Kodunda küçük bir değişiklik: çalıştırmadan önce ne olacağını tahmin et, sonra sonucu yorumla.</p></div>
+                    </div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;max-width:1060px;margin-left:auto;margin-right:auto;">🎤
+                    Her öğrenci bireysel, ~5 dakika. Her soru önceden belirlenmiş anahtar noktalarla 0–3 puan. Formül ezberi yok: kodun ve
+                    raporun önünde. Takımda <b>herkes kodun tamamından sorumlu</b>.</p>
+            </section>
+
+
+            <!-- 15. TAKVİM -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="timer" style="width:14px;height:14px;"></i> Takvim</span>
+                <h2 class="text-2xl font-black mb-5 uppercase tracking-tighter text-white">Önemli <span
+                        class="code-note">Tarihler</span></h2>
+                <div class="flex items-stretch justify-center gap-3 text-left cards-tight" style="max-width:1140px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="flex:1;"><h4>📣 Başlangıç</h4>
+                        <p><b style="color:#7dd3fc;">30 Kasım 2026 Pazartesi</b><br>Duyuru ve Kaggle açılışı (sabah).</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(250,204,21,0.6);"><h4>⏰ Son teslim</h4>
+                        <p><b style="color:#fde047;">20 Aralık 2026 Pazar, 23:59 (TSİ)</b><br>Kaggle tahminleri ve LMS'e kod + rapor.</p></div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(134,239,172,0.6);"><h4>🏁 Kaggle sonuçları</h4>
+                        <p><b style="color:#86efac;">21 Aralık 2026 Pazartesi</b><br>Gizli tablo açılır, herkes yerini ve skorunu görür.</p>
+                    </div>
+                    <div class="fragment fade-in" style="align-self:center;font-size:1.1em;color:#64748b;">→</div>
+                    <div class="concept-card fragment fade-up" style="flex:1;border-color:rgba(196,181,253,0.6);"><h4>🎤 Sözlü savunma</h4>
+                        <p>Kaggle sonuçlarından sonra. Tarihler ayrıca duyurulacak.</p>
+                    </div>
+                </div>
+                <p class="code-note mt-6 fragment fade-in" style="font-size:0.48em;">⏳ Son güne bırakma: günlük teslim hakkın sınırlı.
+                    Kaggle'daki saat farklı görünürse hatırla: TSİ = UTC + 3.</p>
+            </section>
+
+
+            <!-- 16. KAGGLE REHBERİ 1: HESAP VE KATILIM -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="link" style="width:14px;height:14px;"></i> Kaggle Rehberi · 1/6</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Hesap Aç, <span
+                        class="code-note">Yarışmaya Katıl</span></h2>
+                <div class="ktabs"><span>Overview</span><span>Data</span><span>Code</span><span>Models</span><span>Discussion</span><span>Leaderboard</span><span
+                        class="on">Rules</span><span>Team</span><span>Submissions</span></div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">1</span>Hesap aç</h4>
+                        <p><b>kaggle.com</b> → <span class="kbtn">Register</span>: Google hesabınla ya da e-postayla, ücretsiz.</p>
+                        <p><b>Tek hesap:</b> birden fazla hesapla katılmak yasak.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.45);"><h4><span class="adim">2</span>Telefonu
+                            doğrula</h4>
+                        <p>Kaggle, veri indirmek ya da teslim göndermek için telefon doğrulaması isteyebilir: profil → <span
+                                class="kbtn">Settings</span> → <span class="kbtn">Phone Verification</span>.</p>
+                        <p>Kod gelmezse numarayı <b>+90</b> ile yaz, biraz bekle. <b>İlk gün yap.</b></p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.45);"><h4><span class="adim">3</span>Katıl</h4>
+                        <p><a href="https://www.kaggle.com/t/df307de04ec54b21b43393eccf5e542f" target="_blank" rel="noopener" style="color:#86efac;text-decoration:underline;font-weight:700;">👉 Davet bağlantısını aç</a> → yarışma sayfası → <span class="kbtn">Join Competition</span> →
+                            kuralları oku ve kabul et.</p>
+                        <p>Bağlantı yalnız bu sınıf için: dersi almayanlar yarışmadan çıkarılır. Katıldıktan sonra <a href="https://www.kaggle.com/competitions/ypz-312-cka-challenge-2026" target="_blank" rel="noopener" style="color:#7dd3fc;text-decoration:underline;">yarışma sayfası</a> doğrudan açılır.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🔑 Kuralları kabul etmeden veriyi indiremez, teslim
+                    gönderemezsin. Kurallar <span class="kbtn">Rules</span> sekmesinde: Türkçe ders kuralları en üstte.</p>
+            </section>
+
+
+            <!-- 17. KAGGLE REHBERİ 2: TAKIM -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="users" style="width:14px;height:14px;"></i> Kaggle Rehberi · 2/6</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Takımını <span class="code-note">Kur</span></h2>
+                <div class="ktabs"><span>Overview</span><span>Data</span><span>Code</span><span>Models</span><span>Discussion</span><span>Leaderboard</span><span>Rules</span><span
+                        class="on">Team</span><span>Submissions</span></div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">1</span>Herkes ayrı katılır</h4>
+                        <p>Her üye kendi hesabıyla katılıp kuralları kabul eder (Slayt 16). Başta herkes <b>tek kişilik bir takımdır</b>.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">2</span>Birleş</h4>
+                        <p><span class="kbtn">Team</span> sekmesinde arkadaşının takımını bul, <b>birleşme isteği</b> gönder; o da kendi
+                            <span class="kbtn">Team</span> sekmesinden kabul eder.</p></div>
+                    <div class="concept-card fragment fade-up"><h4><span class="adim">3</span>Takıma ad ver</h4>
+                        <p><span class="kbtn">Team</span> sekmesinden takım adını değiştir. Aynı adı raporunun ilk sayfasına yaz.</p></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-left cards-tight mt-3" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.55);"><h4>⚠️ En çok 3 kişi</h4>
+                        <p>Kaggle teknik olarak 10 kişiye izin veriyor; <b>bu derste sınır 3</b>. Daha büyük takım kural ihlalidir.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.5);"><h4>⏳ Erken birleşin</h4>
+                        <p>İki takımın o güne kadarki teslim toplamı <b>5 × geçen gün</b> sayısını aşarsa Kaggle birleşmeye izin vermez: ilk teslimlerden önce birleşin.</p></div>
+                </div>
+            </section>
+
+
+            <!-- 18. KAGGLE REHBERİ 3: ÇALIŞMA ORTAMI -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="cpu" style="width:14px;height:14px;"></i> Kaggle Rehberi · 3/6</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Nerede <span class="code-note">Çalışacaksın?</span></h2>
+                <div class="ktabs"><span>Overview</span><span class="on">Data</span><span class="on">Code</span><span>Models</span><span>Discussion</span><span>Leaderboard</span><span>Rules</span><span>Team</span><span>Submissions</span></div>
+                <div class="grid grid-cols-2 gap-4 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(125,211,252,0.5);"><h4>☁️ A · Kaggle not defteri (kurulum yok)</h4>
+                        <p>1 · <span class="kbtn">Code</span> sekmesi → <span class="kbtn">New Notebook</span>: veri sağdaki
+                            <span class="kbtn">Input</span> panelinde hazır.</p>
+                        <p>2 · <span class="kbtn">File</span> → <span class="kbtn">Import Notebook</span> → <code>baslangic_kodu.ipynb</code> (Slayt 10).</p>
+                        <p>3 · <span class="kbtn">Run All</span>. Hızlandırıcı <b>None</b> yeter; GPU gerekmez.</p>
+                        <p>4 · Not defterin <b>Private</b> kalsın: herkese açmak kopya sayılır.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(196,181,253,0.5);"><h4>💻 B · Kendi bilgisayarın ya da Colab</h4>
+                        <p>1 · <span class="kbtn">Data</span> sekmesi → <span class="kbtn">Download All</span> (zip) ve aç.</p>
+                        <p>2 · <code>train.csv</code> ve <code>test.csv</code>'yi kodla <b>aynı klasöre</b> koy.</p>
+                        <p>3 · Gerekirse kur: <code>pip install torch pandas</code></p>
+                        <p>4 · Çalıştır → <code>submission.csv</code> aynı klasöre yazılır.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">🧭 İkisi de aynı kod: başlangıç not defteri veri klasörünü
+                    kendisi bulur. Eğitim CPU'da saniyeler sürer.</p>
+            </section>
+
+
+            <!-- 19. KAGGLE REHBERİ 4: TESLİM -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2"><i data-lucide="package-check" style="width:14px;height:14px;"></i> Kaggle Rehberi · 4/6</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Tahminini <span class="code-note">Gönder</span></h2>
+                <div class="ktabs"><span>Overview</span><span>Data</span><span class="on">Code</span><span>Models</span><span>Discussion</span><span>Leaderboard</span><span>Rules</span><span>Team</span><span
+                        class="on">Submissions</span></div>
+                <div class="grid grid-cols-2 gap-4 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.5);"><h4>📤 Yol 1 · Dosyayı yükle</h4>
+                        <p>1 · Yarışma sayfasında <span class="kbtn">Submit Prediction</span>.</p>
+                        <p>2 · <code>submission.csv</code>'yi sürükle bırak.</p>
+                        <p>3 · Açıklamaya <b>ne denediğini</b> kısaca yaz (ör. “2×128, L2 λ = 1e-4”): raporundaki deneme tablosu hazır olur.</p>
+                        <p>4 · <span class="kbtn">Submit</span>.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(125,211,252,0.5);"><h4>📓 Yol 2 · Not defterinden</h4>
+                        <p>1 · Not defterinde <span class="kbtn">Save Version</span> → <span class="kbtn">Save &amp; Run All</span>.</p>
+                        <p>2 · Çalışma bitince not defterinin sayfasında <span class="kbtn">Output</span> bölümü.</p>
+                        <p>3 · <code>submission.csv</code> → <span class="kbtn">Submit</span>.</p>
+                        <p>Ya da dosyayı indirip Yol 1'le yükle.</p></div>
+                </div>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">⏱️ Birkaç saniye sonra <span class="kbtn">Submissions</span>
+                    sekmesinde <b>açık skorun</b> görünür. <b>Error</b> görürsen mesajı oku: çoğu zaman başlık ya da satır sayısıdır (Slayt 21).</p>
+            </section>
+
+
+            <!-- 20. KAGGLE REHBERİ 5: SKOR VE FİNAL -->
+            <section>
+                <span class="chip mb-2"><i data-lucide="trending-up" style="width:14px;height:14px;"></i> Kaggle Rehberi · 5/6</span>
+                <h2 class="text-2xl font-black mb-3 uppercase tracking-tighter text-white">Skorunu Oku, <span class="code-note">Finalini Seç</span></h2>
+                <div class="ktabs"><span>Overview</span><span>Data</span><span>Code</span><span>Models</span><span>Discussion</span><span class="on">Leaderboard</span><span>Rules</span><span>Team</span><span
+                        class="on">Submissions</span></div>
+                <div class="grid grid-cols-3 gap-3 text-left cards-tight" style="max-width:1100px;margin:0 auto;">
+                    <div class="concept-card fragment fade-up"><h4>📋 Submissions</h4>
+                        <p>Bütün teslimlerin, durumları ve <b>açık skorları</b>. Gizli skorlar yarışma bitince açılır.</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🏁 Leaderboard</h4>
+                        <p>Takımının en iyi açık skoru ve sıran. Yalnız 1.800 satır: ±0.01 oynar, ona göre ayar yapma (Slayt 8).</p></div>
+                    <div class="concept-card fragment fade-up"><h4>🔢 Günlük hak</h4>
+                        <p>Takım başına günde 5 teslim. Kaggle günü UTC'ye göre sayar: hak <b>TSİ 03:00</b>'te yenilenir.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(250,204,21,0.55);"><h4>✅ Final seçimi</h4>
+                        <p><span class="kbtn">Submissions</span> sekmesinde en çok <b>2</b> teslimini final olarak işaretle. Seçmezsen Kaggle seçer.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(248,113,113,0.55);"><h4>⏰ Son teslim</h4>
+                        <p><b>20 Aralık 23:59 TSİ</b>. Kaggle saati UTC gösterebilir: <b>20:59 UTC</b>. Son güne bırakma.</p></div>
+                    <div class="concept-card fragment fade-up" style="border-color:rgba(134,239,172,0.55);"><h4>🔓 Sonuç</h4>
+                        <p><b>21 Aralık 08:00 TSİ</b>: gizli tablo açılır, gerçek sıran ve skorun görünür.</p></div>
+                </div>
+            </section>
+
+
+            <!-- 21. KAGGLE REHBERİ 6: SIK SORUNLAR -->
+            <section data-background-color="#020617">
+                <span class="chip mb-2" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);color:#fde047;">
+                    <i data-lucide="triangle-alert" style="width:14px;height:14px;"></i> Kaggle Rehberi · 6/6</span>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tighter text-white">Bir Şey <span class="code-note">Ters Giderse</span></h2>
+                <table class="kt fragment fade-up">
+                    <tr><th>Belirti</th><th>Muhtemel neden → ne yap?</th></tr>
+                    <tr><td>📱 Doğrulama kodu gelmiyor</td><td>Numarayı +90 ile yaz, birkaç dakika bekle, başka tarayıcı dene, VPN'i kapat.</td></tr>
+                    <tr><td>🔒 Veri inmiyor, teslim düğmesi yok</td><td>Kuralları kabul etmedin (<span class="kbtn">Rules</span> sekmesi) ya da telefon doğrulaması eksik (Slayt 16).</td></tr>
+                    <tr><td>❌ Teslim “Error” verdi</td><td>Başlık tam olarak <code>id,sinif</code> mi? 6.000 satır mı? <code>sinif</code> 0…5 arası tam sayı mı?</td></tr>
+                    <tr><td>📉 Skor ≈ 0.07</td><td>Ağ herkese aynı sınıfı söylüyor: ölçeklemeyi unuttun ya da eğitim çalışmadı (Slayt 10).</td></tr>
+                    <tr><td>🔢 Günlük hak bitti</td><td>TSİ 03:00'ü bekle. Bu yüzden son güne bırakma.</td></tr>
+                    <tr><td>👥 Yanlış takımla birleştim</td><td>Kaggle'da birleşme geri alınamayabilir: hemen ders kanalından asistana yaz.</td></tr>
+                </table>
+                <p class="code-note mt-4 fragment fade-in" style="font-size:0.46em;">💬 Çözemediğin bir sorun mu var? Ekran görüntüsüyle
+                    ders kanalından asistana yaz. <b>Kodunu</b> forumda paylaşma: kopya sayılır.</p>
+            </section>
+
+
+            <!-- 22. KAPANIŞ -->
+            <section>
+                <div class="flex flex-col items-center">
+                    <span class="chip mb-6"><i data-lucide="arrow-right-circle" style="width:14px;height:14px;"></i>
+                        Haydi Başla</span>
+                    <h2 class="text-4xl font-black mb-4 tracking-tighter text-white">Bol Şans, <span
+                            class="grad-text">En İyi Ağ Kazansın</span></h2>
+                    <p class="code-note mb-6" style="max-width:820px;">Önce başlangıç kodunu çalıştır ve açık tabloda ≈ 0.78'i gör. Sonra
+                        doğrulama setini kur ve her seferinde tek bir şeyi değiştir. Skor kadar, neyi neden denediğin de önemli.</p>
+                    <div class="math-box mb-8" style="max-width:620px;">\[ \text{makro-}F_1 = \frac{1}{6}\sum_{k=0}^{5}
+                        \frac{2\,P_k\,R_k}{P_k + R_k} \]</div>
+                    <a href="../../index.html" class="nav-link">← Ders Ana Sayfasına Dön</a>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script src="../../js/main.js"></script>
+    <script>
+        initReveal({
+            transition: 'slide', backgroundTransition: 'fade', margin: 0.06, slideNumber: 'c/t',
+            plugins: (typeof RevealHighlight !== 'undefined' ? [RevealHighlight] : [])
+        });
+        function renderMath() {
+            if (typeof renderMathInElement === 'undefined') return;
+            renderMathInElement(document.querySelector('.reveal .slides'), {
+                delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+                throwOnError: false
+            });
+        }
+        if (typeof Reveal !== 'undefined' && Reveal.on) { Reveal.on('ready', renderMath); }
+        else { window.addEventListener('load', renderMath); }
+    </script>
+</body>
+
+</html>
